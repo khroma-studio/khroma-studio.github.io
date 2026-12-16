@@ -87,7 +87,14 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
   const b = claimed?.[0];
   if (!b) return 'já tratada';
   try {
-    const c = { ...b.clients, first_name: nome(b.clients.first_name.trim()) }, s = b.services, when = longDay(b.day), d = b.day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
+    // vários serviços na mesma marcação: junta os nomes pela ordem escolhida (ex.: "Gelinho + Nail art")
+    const ids: number[] = [b.service_id, ...(b.extra_ids ?? [])];
+    let s = b.services;
+    if (ids.length > 1) {
+      const rows: { id: number; name: string }[] = await rest(`services?id=in.(${ids.map(Number).join(',')})&select=id,name`);
+      s = { ...s, name: ids.map(i => rows.find(r => r.id === i)?.name).filter(Boolean).join(' + ') || s.name };
+    }
+    const c = { ...b.clients, first_name: nome(b.clients.first_name.trim()) }, when = longDay(b.day), d = b.day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
     const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(studio + ' · ' + s.name)
       + '&dates=' + d + 'T' + t(b.start_min) + '/' + d + 'T' + t(b.end_min) + '&ctz=Europe/Lisbon&details=' + encodeURIComponent('Remarcar ou cancelar: ' + APP);
     const price = eur(b.price);

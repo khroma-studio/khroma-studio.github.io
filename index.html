@@ -60,7 +60,7 @@ const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, to
 const db = U.sb();
 const TK = 'cartao-token';
 let token = null, known = false; try { token = localStorage.getItem(TK); known = !!localStorage.getItem(TK + '-ja'); } catch (e) {}
-let info = null, me = null, taken = [], closed = {}, ui = { tab: ['inicio', 'marcar', 'marcacoes', 'cartao'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio', step: 1, mode: null, day: null, start: null, svc: null, busy: false };
+let info = null, me = null, taken = [], closed = {}, ui = { tab: ['inicio', 'marcar', 'marcacoes', 'cartao'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio', step: 1, mode: null, day: null, start: null, svcs: [], busy: false };
 if (known) ui.mode = 'login';
 
 if (!db) { $('cli').innerHTML = '<p class="center">A app ainda não está ligada à base de dados. Preenche o ficheiro config.js.</p>'; }
@@ -79,7 +79,8 @@ document.addEventListener('click', e => {
 async function loadInfo() {
   const { data, error } = await db.rpc('public_info'); if (error) throw error;
   info = data; document.title = info.settings.name + ' · Marcações';
-  if (ui.svc == null && info.services[0]) ui.svc = info.services[0].id;
+  ui.svcs = ui.svcs.filter(id => svcById(id));
+  if (!info.multi && !ui.svcs.length && info.services[0]) ui.svcs = [info.services[0].id];
 }
 async function loadMe() {
   if (!token) { me = null; return; }
@@ -95,6 +96,13 @@ async function loadTaken() {
 }
 const dur = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 : '') : m + ' min';
 const svcById = id => info.services.find(s => s.id === id);
+// vários serviços na mesma marcação (só depois de o estúdio correr supabase/varios-servicos.sql)
+const MAXS = 4;
+const multi = () => !!(info && info.multi);
+function combo(ids) {
+  const l = ids.map(svcById).filter(Boolean); if (!l.length) return null;
+  return { ids: l.map(x => x.id), first: l[0].name, name: l.map(x => x.name).join(' + '), minutes: l.reduce((a, x) => a + x.minutes, 0), price: l.reduce((a, x) => a + Number(x.price), 0) };
+}
 
 // ---------- ícones de linha (mesmo traço em toda a app) ----------
 const IC = {
@@ -166,7 +174,8 @@ function entryBox(intro) {
   </div>`;
 }
 function svcCard(x, mode) {
-  return `<div class="sc ${mode === 'pick' && x.id === ui.svc ? 'sel' : ''}" ${mode === 'pick' ? `role="radio" tabindex="0" aria-checked="${x.id === ui.svc}" data-svc="${x.id}"` : ''}>
+  const on = mode === 'pick' && ui.svcs.includes(x.id);
+  return `<div class="sc ${on ? 'sel' : ''}" ${mode === 'pick' ? `role="${multi() ? 'checkbox' : 'radio'}" tabindex="0" aria-checked="${on}" data-svc="${x.id}"` : ''}>
     <span class="sci">${SVI(x.name)}</span>
     <span class="scb"><b>${esc(x.name)}</b>${x.description ? `<small>${esc(x.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${dur(x.minutes)}</span></span>
     <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">Reservar</button>`}</span>
@@ -182,7 +191,7 @@ function nextCard(b) {
       : `<span class="tag ok">CONFIRMADA ✓</span>`}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
       : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
-      ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service })}>${ic('cal', 16)} Calendário</a>`}</div>
+      ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service, minutes: b.minutes })}>${ic('cal', 16)} Calendário</a>`}</div>
   </div>`;
 }
 function galleryBox() {
@@ -242,7 +251,8 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const maxDay = iso(addD(new Date(), 365));
   const ok = d => d >= today() && d <= maxDay && parse(d).getDay() !== 0 && !closed[d];
   const nFree = d => s ? freeSlots(set, d, s.minutes, tk).length : 1;
-  if (!ui.day || !ok(ui.day)) { let d = new Date(); for (let i = 0; i < 60; i++, d = addD(new Date(), i)) { const x = iso(d); if (ok(x) && nFree(x)) { ui.day = x; break; } } if (!ui.day) ui.day = today(); }
+  // dia escolhido sozinho: volta a procurar se, com os serviços escolhidos, já não tiver horas livres
+  if (!ui.day || !ok(ui.day) || (ui.dayAuto && s && !nFree(ui.day))) { ui.day = null; ui.dayAuto = true; let d = new Date(); for (let i = 0; i < 60; i++, d = addD(new Date(), i)) { const x = iso(d); if (ok(x) && nFree(x)) { ui.day = x; break; } } if (!ui.day) ui.day = today(); ui.ym = ymOf(ui.day); }
   if (!ui.ym) ui.ym = ymOf(ui.day);
   const free = s ? freeSlots(set, ui.day, s.minutes, tk) : [];
   if (!free.includes(ui.start)) ui.start = null;
@@ -252,8 +262,10 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
     ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(mv.service)}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
   const price = s ? (disc ? s.price / 2 : s.price) : 0;
-  if (ui.step === 1) return head + `<h2 class="sth">Que serviço queres?</h2>
-    <div class="scs" id="svc" role="radiogroup" aria-label="Serviço">${info.services.map(x => svcCard(x, 'pick')).join('')}</div>
+  if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
+    ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
+    <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${info.services.map(x => svcCard(x, 'pick')).join('')}</div>
+    ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price)}</b></p>` : ''}
     ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2)}</b> em vez de <s>${eur(s.price)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
@@ -261,8 +273,8 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
     const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : parse(d).getDay() === 0 ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' }; };
     const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
     const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
-    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.name).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)} ${mv ? '' : '<u>mudar</u>'}</button>
-      ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor do serviço), por <b>MB Way</b> para o <b>${MBWAY}</b>.</p>` : ''}
+    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)} ${mv ? '' : '<u>mudar</u>'}</button>
+      ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor ${s.ids && s.ids.length > 1 ? 'dos serviços' : 'do serviço'}), por <b>MB Way</b> para o <b>${MBWAY}</b>.</p>` : ''}
       <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
       ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
         : `<div class="strip" id="strip">${strip.map(x => `<button type="button" class="dy ${x.cls} ${x.d === ui.day ? 'sel' : ''}" data-day="${x.d}" ${x.o ? '' : 'disabled'} aria-pressed="${x.d === ui.day}"><small>${WD[parse(x.d).getDay()]}</small><b>${parse(x.d).getDate()}</b><small>${MO[parse(x.d).getMonth()]}</small><i></i></button>`).join('')}</div>`}
@@ -273,7 +285,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const dep = who && who.caucao && !mv;
   return head + `<h2 class="sth">Confirma a tua marcação</h2>
     <div class="rcpt">
-      <div class="rr">${ic('polish')}<span>Serviço</span><b>${esc(s.name)}</b></div>
+      <div class="rr">${ic('polish')}<span>${s.ids && s.ids.length > 1 ? 'Serviços' : 'Serviço'}</span><b>${esc(s.name)}</b></div>
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(ui.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(ui.start)} – ${hm(ui.start + s.minutes)}</b></div>
       <div class="rr tot">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${disc && !mv ? `<s class="muted">${eur(s.price)}</s> ` : ''}${eur(price)}</b></div>
@@ -300,7 +312,7 @@ function scrDone() {
     <h2>${dep ? 'Hora reservada' : l.moved ? 'Horário alterado!' : 'Marcação confirmada!'}</h2>
     <p class="muted" style="margin:0 0 14px">${dep ? 'Falta só a caução para confirmar.' : 'Vais receber a confirmação por email.'}</p>
     <div class="rcpt" style="text-align:left">
-      <div class="rr">${ic('polish')}<span>Serviço</span><b>${esc(l.service)}</b></div>
+      <div class="rr">${ic('polish')}<span>${/ \+ /.test(l.service) ? 'Serviços' : 'Serviço'}</span><b>${esc(l.service)}</b></div>
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(l.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(l.start)}</b></div>
     </div>
@@ -340,8 +352,9 @@ function render() {
   if (!info) return;
   const set = info.settings, who = me, up = who ? (who.bookings || []) : [];
   const mv = ui.move && me && up.find(b => b.id === ui.move.id); if (!mv) ui.move = null;
-  if (mv) { const ms = info.services.find(v => v.name === mv.service); if (ms) ui.svc = ms.id; }
-  const s = svcById(ui.svc);
+  let s = combo(ui.svcs);
+  if (mv) { const ms = info.services.find(v => v.name === mv.service); s = { first: mv.service, name: mv.service, minutes: mv.minutes || (ms ? ms.minutes : 60), price: Number(mv.price) }; }
+  ui.cur = s;
   const tk = mv ? taken.filter(t => !(t.day === mv.day && t.start_min === mv.start_min)) : taken;
   const left = who ? Math.max(0, N - 1 - who.stamps) : 0, prize = set.prize.toLowerCase();
   const disc = who && who.stamps >= N - 1 && !up.length && !mv;
@@ -355,22 +368,22 @@ function render() {
 function bind(who) {
   const c = $('cli');
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = b.dataset.go; if (t === 'marcar') { ui.done = null; if (!ui.move) ui.step = ui.step || 1; } if (t !== 'marcar') ui.done = null; go(t); });
-  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svc = +b.dataset.res; ui.start = null; go('marcar', { step: 2 }); });
+  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; go('marcar', { step: 2 }); });
   // promo: roda sozinha
   clearInterval(window.__promoT);
   const pr = $('promo'); if (pr) { const dots = c.querySelectorAll('[data-dot]'), n = dots.length, upd = () => { const i = Math.round(pr.scrollLeft / pr.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }; pr.onscroll = upd; upd();
     let hold = 0; pr.ontouchstart = pr.onmouseenter = () => { hold = Date.now(); };
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) window.__promoT = setInterval(() => { if (Date.now() - hold < 8000 || document.hidden) return; const i = (Math.round(pr.scrollLeft / pr.clientWidth) + 1) % n; pr.scrollTo({ left: i * pr.clientWidth, behavior: 'smooth' }); }, 5000); }
   // marcar
-  if ($('svc')) $('svc').onclick = e => { const b = e.target.closest('[data-svc]'); if (b && !ui.move) { ui.svc = +b.dataset.svc; ui.start = null; render(); } };
+  if ($('svc')) $('svc').onclick = e => { const b = e.target.closest('[data-svc]'); if (b && !ui.move) { pickSvc(+b.dataset.svc); ui.start = null; render(); const f = $('svc') && $('svc').querySelector(`[data-svc="${b.dataset.svc}"]`); if (f) f.focus(); } };
   if ($('svc')) $('svc').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.svc) { e.preventDefault(); e.target.click(); } };
   if ($('next1')) $('next1').onclick = () => go('marcar', { step: 2 });
   if ($('chSvc')) $('chSvc').onclick = () => { if (!ui.move) go('marcar', { step: 1 }); };
   if ($('tgMonth')) $('tgMonth').onclick = () => { ui.showMonth = !ui.showMonth; ui.ym = ymOf(ui.day); render(); };
-  if ($('strip')) { $('strip').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) { ui.day = b.dataset.day; ui.start = null; render(); } }; const sel = $('strip').querySelector('.sel'); if (sel) $('strip').scrollLeft = sel.offsetLeft - $('strip').clientWidth / 2 + sel.clientWidth / 2; }
+  if ($('strip')) { $('strip').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) { ui.day = b.dataset.day; ui.dayAuto = false; ui.start = null; render(); } }; const sel = $('strip').querySelector('.sel'); if (sel) $('strip').scrollLeft = sel.offsetLeft - $('strip').clientWidth / 2 + sel.clientWidth / 2; }
   if ($('days')) $('days').onclick = e => {
     const nv = e.target.closest('[data-calnav]'); if (nv) { ui.ym = ymAdd(ui.ym, +nv.dataset.calnav); render(); return; }
-    const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { ui.day = b.dataset.cal; ui.start = null; ui.showMonth = false; render(); }
+    const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { ui.day = b.dataset.cal; ui.dayAuto = false; ui.start = null; ui.showMonth = false; render(); }
   };
   if ($('slots')) $('slots').onclick = e => { const b = e.target.closest('[data-start]'); if (b) { ui.start = +b.dataset.start; render(); const n = $('next2'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } };
   if ($('next2')) $('next2').onclick = () => go('marcar', { step: 3 });
@@ -381,7 +394,7 @@ function bind(who) {
   // marcações
   c.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
     const bk = (me.bookings || []).find(x => x.id === b.dataset.move); if (!bk) return;
-    ui.move = { id: bk.id }; ui.day = bk.day; ui.ym = ymOf(bk.day); ui.start = null; ui.done = null; go('marcar', { step: 2 });
+    ui.move = { id: bk.id }; ui.day = bk.day; ui.dayAuto = false; ui.ym = ymOf(bk.day); ui.start = null; ui.done = null; go('marcar', { step: 2 });
   });
   c.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
     if (!confirm('Cancelar esta marcação?')) return;
@@ -422,7 +435,7 @@ function bind(who) {
     const { data, error } = await db.rpc('register_client', { p_first: $('rF').value, p_last: $('rL').value, p_phone: $('rP').value, p_email: $('rE').value });
     if (error) { ui.busy = false; toast(errMsg(error)); render(); return; }
     token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
-    const r = await db.rpc('book', { p_token: token, p_day: ui.day, p_start: ui.start, p_service: ui.svc });
+    const r = await db.rpc('book', bookArgs());
     ui.busy = false;
     if (r.error) { toast('Cartão criado. ' + errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
     setLast(); ui.start = null; await refresh(); finishDone();
@@ -437,7 +450,7 @@ async function book() {
     if (r.error) { toast(errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
     setLast(); ui.last.moved = true; ui.move = null; ui.start = null; await refresh(); finishDone(); return;
   }
-  const { error } = await db.rpc('book', { p_token: token, p_day: ui.day, p_start: ui.start, p_service: ui.svc });
+  const { error } = await db.rpc('book', bookArgs());
   ui.busy = false;
   if (error) { toast(errMsg(error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
   setLast(); ui.start = null; await refresh(); finishDone();
@@ -449,10 +462,22 @@ function finishDone() {
 }
 
 function goOk() { const o = document.querySelector('.okbox'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-function setLast() { const sv = info.services.find(v => v.id === ui.svc); ui.last = { day: ui.day, start: ui.start, service: sv ? sv.name : '' }; }
+function pickSvc(id) {
+  if (!multi()) { ui.svcs = [id]; return; }
+  if (ui.svcs.includes(id)) ui.svcs = ui.svcs.filter(x => x !== id);
+  else if (ui.svcs.length >= MAXS) toast(`Podes escolher até ${MAXS} serviços.`);
+  else ui.svcs = ui.svcs.concat(id);
+}
+// o 1.º serviço vai em p_service; os outros em p_extra (só se houver)
+function bookArgs() {
+  const [first, ...rest] = ui.svcs, a = { p_token: token, p_day: ui.day, p_start: ui.start, p_service: first };
+  if (rest.length) a.p_extra = rest;
+  return a;
+}
+function setLast() { const sv = ui.cur; ui.last = { day: ui.day, start: ui.start, service: sv ? sv.name : '', minutes: sv ? sv.minutes : 60 }; }
 function calA(x) { const h = cal(x); return `href="${esc(h)}"` + (h.startsWith('data:') ? '' : ' target="_blank" rel="noopener"'); }
 function cal(x) {
-  const sv = info.services.find(v => v.name === x.service), min = sv ? sv.minutes : 60;
+  const sv = info.services.find(v => v.name === x.service), min = x.minutes || (sv ? sv.minutes : 60);
   return calLink(info.settings.name, x.service, x.day, x.start, x.start + min, new URL('./', location.href).href);
 }
 async function refresh() {

@@ -83,3 +83,10 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 - Quando um produto chega ao mínimo aparece "A TERMINAR", um aviso no topo da agenda e um número no separador Estúdio.
 - Botões − / + para acertos rápidos e **Repor** quando chega encomenda.
 - Para funcionar, corre uma vez `supabase/stock.sql` no SQL Editor.
+
+## Vários serviços na mesma marcação
+- A cliente pode escolher até 4 serviços na mesma marcação (por exemplo, gelinho + nail art).
+- A marcação dura a soma dos tempos e custa a soma dos preços. Na 10.ª visita, os 50% de desconto são sobre o total.
+- O painel, o email de confirmação, o lembrete e o stock mostram e contam todos os serviços.
+- Para funcionar, corre uma vez `supabase/varios-servicos.sql` no SQL Editor. Até lá, a app continua a deixar escolher só um serviço.
+- Para os emails mostrarem todos os serviços, atualiza também a função `confirmar-marcacao` (Edge Functions → confirmar-marcacao → Code → cola o novo `index.ts` → Deploy updates).

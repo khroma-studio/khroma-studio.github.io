@@ -239,6 +239,8 @@ const isBlocked = c => blocked.some(b => b.value === ckey(c.email) || b.value ==
 const blockedWho = v => clients.find(c => ckey(c.email) === v || ckey(c.phone) === v);
 const cli = id => clients.find(c => c.id === id) || { first_name: '?', last_name: '', stamps: 0, phone: '' };
 const svc = id => svcs.find(s => s.id === id) || { name: '?', minutes: 30, price: 0 };
+// todos os serviços de uma marcação (o 1.º em service_id, os outros em extra_ids)
+const bsv = b => { const l = [b.service_id, ...(b.extra_ids || [])].map(svc); return { list: l, name: l.map(x => x.name).join(' + '), minutes: l.reduce((a, x) => a + x.minutes, 0), price: l.reduce((a, x) => a + Number(x.price), 0) }; };
 const fullName = c => nome(c.first_name) + ' ' + nome(c.last_name);
 const live = b => b.status === 'marcada' || b.status === 'caucao';
 const upcoming = id => bookings.filter(b => b.client_id === id && live(b) && b.day >= today());
@@ -311,7 +313,7 @@ const LS = 'az-confirmadas', localConf = () => { try { return JSON.parse(localSt
 const isConf = b => 'confirmed' in b ? !!b.confirmed : localConf().includes(b.id);
 const toConfirm = () => bookings.filter(b => b.status === 'marcada' && b.day >= today() && !isConf(b)).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
 function confMsg(b) {
-  const c = cli(b.client_id), s = svc(b.service_id);
+  const c = cli(b.client_id), s = bsv(b);
   return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}\n💶 ${eur(b.price)}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
 }
 const confLink = b => 'https://wa.me/' + encodeURIComponent(cli(b.client_id).phone) + '?text=' + encodeURIComponent(confMsg(b));
@@ -341,11 +343,11 @@ function render() {
   $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : '';
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
   $('vDia').setAttribute('aria-pressed', ui.view !== 'sem'); $('vSem').setAttribute('aria-pressed', ui.view === 'sem');
-  $('agenda').innerHTML = list.length ? list.map(b => { const c = cli(b.client_id), s = svc(b.service_id), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
+  $('agenda').innerHTML = list.length ? list.map(b => { const c = cli(b.client_id), s = bsv(b), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
     return `<div class="bk"><div class="t">${hm(b.start_min)}</div><div>
       <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
       ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
-      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(svc(b.service_id).price / 2)}</span>
+      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(s.price / 2)}</span>
       ${!done && disc ? ' <span class="tag y">10.ª VISITA -50%</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
@@ -356,7 +358,7 @@ function render() {
     $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[5]).toUpperCase().replace(/^\S+ /, '');
     $('agenda').innerHTML = `<div class="row" style="justify-content:space-between;margin:6px 0 8px"><button class="alt" data-wk="-7" style="min-height:36px;font-size:13px">‹ Semana anterior</button><button class="alt" data-wk="7" style="min-height:36px;font-size:13px">Semana seguinte ›</button></div>
     <div class="wk">${days.map(d => { const l = bookings.filter(b => b.day === d && active(b)).sort((a, b) => a.start_min - b.start_min);
-      return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${l.map(b => { const c = cli(b.client_id), s = svc(b.service_id);
+      return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${l.map(b => { const c = cli(b.client_id), s = bsv(b);
         return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
   }
 
@@ -364,7 +366,7 @@ function render() {
     : '<p class="muted">Ninguém para avisar hoje.</p>';
 
   const tc = deposits();
-  $('pc').innerHTML = tc.length ? tc.map(b => { const c = cli(b.client_id); return `<div class="cl"><div><b>${esc(fullName(c))}</b> <span class="tag red">${faltas(c)} FALTAS</span><br><span class="muted">${nice(b.day)}, ${hm(b.start_min)} · ${esc(svc(b.service_id).name)} · caução <b>${eur(b.price)}</b></span></div><div class="cact"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div></div>`; }).join('')
+  $('pc').innerHTML = tc.length ? tc.map(b => { const c = cli(b.client_id); return `<div class="cl"><div><b>${esc(fullName(c))}</b> <span class="tag red">${faltas(c)} FALTAS</span><br><span class="muted">${nice(b.day)}, ${hm(b.start_min)} · ${esc(bsv(b).name)} · caução <b>${eur(b.price)}</b></span></div><div class="cact"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div></div>`; }).join('')
     : '<p class="muted">Nenhuma marcação à espera de caução ✓</p>';
   $('pcN').textContent = tc.length ? tc.length + ' por pagar' : '';
   badge('tbA', tc.length + dueL.length);
@@ -437,7 +439,7 @@ async function report() {
   const occ = [...done, ...fut], usedMin = occ.reduce((a, b) => a + b.end_min - b.start_min, 0);
   let openMin = 0; for (let d = parse(d1); iso(d) <= d2; d = addD(d, 1)) if (d.getDay() !== 0 && !closed[iso(d)]) openMin += (set.close_min - set.open_min) - (set.lunch_end - set.lunch_start);
   const occP = openMin ? Math.round(usedMin / openMin * 100) : 0;
-  const by = {}; occ.concat(miss).forEach(b => { const n = svc(b.service_id).name; (by[n] = by[n] || { n: 0, v: 0 }).n++; if (b.status === 'concluida') by[n].v += Number(b.price); });
+  const by = {}; occ.concat(miss).forEach(b => { const s = bsv(b); s.list.forEach(x => { const n = x.name; (by[n] = by[n] || { n: 0, v: 0 }).n++; if (b.status === 'concluida') by[n].v += s.price ? Number(b.price) * Number(x.price) / s.price : Number(b.price) / s.list.length; }); });
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n), max = top.length ? top[0][1].n : 1;
   const newC = clients.filter(c => String(c.created_at).slice(0, 7) === repYm).length;
   const people = new Set(done.map(b => b.client_id)).size;
@@ -472,7 +474,7 @@ async function loadReviews() {
   const avg = reviews.length ? reviews.reduce((a, v) => a + v.stars, 0) / reviews.length : 0;
   $('rvN').textContent = reviews.length ? '★ ' + avg.toFixed(1).replace('.', ',') + ' · ' + reviews.length : '';
   $('rvList').innerHTML = reviews.length ? reviews.map(v => { const c = cli(v.client_id), b = bookings.find(x => x.id === v.booking_id);
-    return `<div class="cl"><div><b>${esc(fullName(c))}</b> <span class="stars-ro">${'★'.repeat(v.stars)}</span><span style="color:#d9cbb9">${'★'.repeat(5 - v.stars)}</span><br>${v.comment ? `<span>“${esc(v.comment)}”</span><br>` : ''}<span class="muted" style="font-size:13px">${nice(String(v.created_at).slice(0, 10))}${b ? ' · ' + esc(svc(b.service_id).name) : ''}</span></div>
+    return `<div class="cl"><div><b>${esc(fullName(c))}</b> <span class="stars-ro">${'★'.repeat(v.stars)}</span><span style="color:#d9cbb9">${'★'.repeat(5 - v.stars)}</span><br>${v.comment ? `<span>“${esc(v.comment)}”</span><br>` : ''}<span class="muted" style="font-size:13px">${nice(String(v.created_at).slice(0, 10))}${b ? ' · ' + esc(bsv(b).name) : ''}</span></div>
       <button class="${v.visible ? 'gr' : 'alt'}" data-rvis="${v.booking_id}" aria-pressed="${v.visible}">${v.visible ? 'Na app ✓' : 'Mostrar na app'}</button></div>`; }).join('')
     : '<p class="muted">Ainda sem avaliações.</p>';
 }
