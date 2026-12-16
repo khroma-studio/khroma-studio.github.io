@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHRÔMA · Nail &amp; Beauty · Andy Zanotty</title>
+<meta name="description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 10.ª visita tem 50% de desconto.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="KHRÔMA · Nail &amp; Beauty">
+<meta property="og:title" content="KHRÔMA · Nail &amp; Beauty · Andy Zanotty">
+<meta property="og:description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 10.ª visita tem 50% de desconto.">
+<meta property="og:url" content="https://khroma-studio.github.io/">
+<meta property="og:image" content="https://khroma-studio.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KHRÔMA Nail &amp; Beauty: marca online e cartão fidelidade">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://khroma-studio.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KHRÔMA">
+</head>
+<body class="cliapp">
+<div class="top ed kh">
+  <div class="brand"><h1 id="ttl" class="khh"><img class="khl" src="logo/khroma-preto.png" alt="KHRÔMA · Nail &amp; Beauty · Andy Zanotty" width="900" height="323"></h1><div class="s2">NAIL &amp; BEAUTY</div><div class="s3">ANDY ZANOTTY</div></div>
+</div>
+<main class="cliwrap">
+  <div class="install" id="install" hidden>
+    <img src="icons/icon-192.png" alt="" width="48" height="48">
+    <div><b>Instala a app</b><span id="instTxt">Fica no teu telemóvel, com o cartão e as marcações sempre à mão.</span></div>
+    <button class="pk" id="instB">Instalar</button>
+    <button class="x" id="instX" aria-label="Fechar">×</button>
+  </div><div class="scr"><div id="cli"><div class="skel" aria-busy="true" aria-label="A carregar">
+    <div class="sk sk-t"></div><div class="sk sk-h"></div>
+    <div class="sk sk-loy"></div>
+    <div class="sk sk-next"></div>
+    <div class="sk sk-t" style="margin-top:22px"></div>
+    <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
+    <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
+    <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
+    <p class="muted center sk-slow" id="skSlow" hidden>A ligação está lenta… só mais um momento.</p>
+  </div></div></div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, bottle, pad, diff } = U;
+const db = U.sb();
+const TK = 'cartao-token';
+let token = null, known = false; try { token = localStorage.getItem(TK); known = !!localStorage.getItem(TK + '-ja'); } catch (e) {}
+let info = null, me = null, taken = [], closed = {}, ui = { tab: ['inicio', 'marcar', 'marcacoes', 'cartao'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio', step: 1, mode: null, day: null, start: null, svc: null, busy: false };
+if (known) ui.mode = 'login';
+
+if (!db) { $('cli').innerHTML = '<p class="center">A app ainda não está ligada à base de dados. Preenche o ficheiro config.js.</p>'; }
+
+// galeria e avaliações (não bloqueiam a app se ainda não existirem)
+let gal = [], revs = null;
+const galUrl = p => window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');
+async function loadExtras() {
+  try { const g = await db.from('gallery').select('path,caption').order('ord').order('created_at', { ascending: false }).limit(30); gal = g.error ? [] : g.data || []; } catch (e) { gal = []; }
+  try { const v = await db.rpc('public_reviews'); revs = v.error ? null : v.data; } catch (e) { revs = null; }
+}
+// ver foto em grande
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (b) { const g = gal[+b.dataset.g], d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<img src="${esc(galUrl(g.path))}" alt="">${g.caption ? `<p>${esc(g.caption)}</p>` : ''}<button aria-label="Fechar">✕</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); }
+});
+async function loadInfo() {
+  const { data, error } = await db.rpc('public_info'); if (error) throw error;
+  info = data; document.title = info.settings.name + ' · Marcações';
+  if (ui.svc == null && info.services[0]) ui.svc = info.services[0].id;
+}
+async function loadMe() {
+  if (!token) { me = null; return; }
+  const { data, error } = await db.rpc('my_card', { p_token: token }); if (error) throw error;
+  me = data; if (!me) { token = null; try { localStorage.removeItem(TK); } catch (e) {} }
+}
+async function loadTaken() {
+  const d1 = today(), d2 = iso(addD(new Date(), 365));
+  const [r, c] = await Promise.all([db.rpc('taken_slots', { d1, d2 }), db.rpc('closed_days_list', { d1, d2 })]);
+  if (r.error) throw r.error;
+  taken = r.data || [];
+  closed = {}; if (c && !c.error) (c.data || []).forEach(x => closed[x.day] = x.reason);
+}
+const dur = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 : '') : m + ' min';
+const svcById = id => info.services.find(s => s.id === id);
+
+// ---------- ícones de linha (mesmo traço em toda a app) ----------
+const IC = {
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  plus: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+  list: '<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  polish: '<path d="M9.5 3.5h5v4h-5z"/><path d="M8 7.5h8l1 3v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8z"/><path d="M9.5 14h5"/>',
+  euro: '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><path d="M5 10.5h8M5 13.5h8"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',
+  back: '<path d="M14.5 6 8.5 12l6 6"/>',
+  chev: '<path d="M9.5 6l6 6-6 6"/>',
+  ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+  out: '<path d="M14 4.5h4.5v15H14"/><path d="M10 8l-4 4 4 4M6 12h9"/>',
+  star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>'
+};
+const ic = (n, s = 20) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+// ícone do serviço conforme o nome: dedo com unha amendoada + sinal (novas ✦, manutenção ↻, nail art pincel/decoração, pés, remoção, verniz)
+const SVI = (() => {
+  const finger = '<path d="M3.6 23v-9.3a5.4 5.4 0 0 1 10.8 0V23"/><path d="M6.8 20.2h4.4" opacity=".45"/>';
+  const nail = art => '<path d="M9 2.2c-2 1.3-3.1 4-3.1 7v4.1a1.1 1.1 0 0 0 1.1 1.1h4a1.1 1.1 0 0 0 1.1-1.1V9.2c0-3-1.1-5.7-3.1-7z" fill="currentColor" fill-opacity=".2"/>' +
+    (art ? '<path d="M9 2.2c-1.4.9-2.4 2.5-2.8 4.4 1.8.8 3.8.8 5.6 0-.4-1.9-1.4-3.5-2.8-4.4z" fill="currentColor" stroke="none"/><circle cx="9" cy="10.2" r=".9" fill="currentColor" stroke="none"/>' : '');
+  const spark = '<path d="M19 2.4l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z" fill="currentColor" fill-opacity=".3"/><path d="M20.6 12.2v2.6M19.3 13.5h2.6"/>';
+  const refill = '<path d="M22.2 7.4a3.6 3.6 0 1 1-1.1-2.6"/><path d="M21.6 2.2v2.8h-2.8"/>';
+  const brush = '<path d="M22.4 2.4l-4.6 6"/><path d="M17.8 8.4c-1.2-.4-2.5.4-2.7 1.6l-.4 2 2-.4c1.2-.2 2-1.5 1.6-2.7"/>';
+  const minus = '<path d="M17 6.5h5.5"/>';
+  const foot = '<path d="M9.3 22.6c-2.6 0-3.9-2.1-3.6-4.6.3-2.4 1.5-4.1 1.5-6.9 0-2.6 1.4-4.4 3.5-4.4 2.4 0 3.4 2 3.2 4.6-.2 2.5-1.1 4.1-1.1 6.6 0 2.8-1.1 4.7-3.5 4.7z" fill="currentColor" fill-opacity=".2"/><ellipse cx="12.6" cy="3.6" rx="1.7" ry="1.9"/><circle cx="16" cy="5" r="1.3"/><circle cx="18.2" cy="7.4" r="1.1"/><circle cx="19.4" cy="10.2" r="1"/>';
+  const bottle = '<path d="M10 1.8h4v5h-4z"/><path d="M7.5 6.8h9l1 3.2v8.6a2.6 2.6 0 0 1-2.6 2.6H9.1a2.6 2.6 0 0 1-2.6-2.6V10z"/><path d="M7.6 11.4h8.8v7.2a1.2 1.2 0 0 1-1.2 1.2H8.8a1.2 1.2 0 0 1-1.2-1.2z" fill="currentColor" fill-opacity=".25" stroke="none"/>';
+  const wrap = d => `<svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return name => {
+    const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const art = /nail ?art|decora|desenh|arte/.test(n);
+    if (/\bpes?\b|pedicur/.test(n)) return wrap(foot);
+    if (/remoc|retir/.test(n)) return wrap(finger + nail(false) + minus);
+    if (/manut|refor|preench|reparo/.test(n)) return wrap(finger + nail(art) + refill);
+    if (/nova|aplica|alonga|extens|constru/.test(n)) return wrap(finger + nail(art) + spark);
+    if (art) return wrap(finger + nail(true) + brush);
+    if (/verniz|gelinho|semi|esmalt/.test(n)) return wrap(bottle);
+    if (/gel|acril|unha/.test(n)) return wrap(finger + nail(false) + spark);
+    return wrap(bottle);
+  };
+})();
+const IG = 'https://www.instagram.com/nail.beauty_az/';
+// número MB Way do estúdio para as cauções
+const MBWAY = '939 226 238';
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-mbw]')) return;
+  try { await navigator.clipboard.writeText(MBWAY.replace(/\s/g, '')); toast('Número MB Way copiado'); } catch (x) { toast('MB Way: ' + MBWAY); }
+});
+const notice = () => (info.settings.min_notice_hours || 24);
+const go = (tab, extra) => { Object.assign(ui, { tab }, extra || {}); try { history.replaceState(null, '', '#' + tab); } catch (e) {} render(); window.scrollTo({ top: 0 }); };
+
+// ---------- blocos reutilizados ----------
+function entryBox(intro) {
+  return `<div class="box entry">
+    ${intro ? `<p class="muted" style="margin:0 0 10px">${intro}</p>` : ''}
+    <div class="segm" role="group" aria-label="Entrar">
+      <button type="button" id="mLogin" aria-pressed="${ui.mode === 'login'}">Já sou cliente</button>
+      <button type="button" id="mNew" aria-pressed="${ui.mode === 'new'}">Sou nova cliente</button>
+    </div>
+    ${ui.mode === 'login' ? `<form id="loginF" style="margin-top:6px">
+      <label for="lE">O teu email</label><input id="lE" type="email" required autocomplete="email" placeholder="O email com que te registaste">
+      <button class="pk big" id="lB" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A entrar…' : 'Entrar'}</button>
+      <p class="muted" style="margin:10px 0 0;font-size:14px">Primeira vez? Toca em <b>Sou nova cliente</b>.</p>
+    </form>` : ui.mode === 'new' ? `<p class="muted" style="margin:10px 0 0">Escolhe o serviço, o dia e a hora. No fim pedimos os teus dados, só uma vez.</p>
+      <button type="button" class="pk big" id="goBook">Começar a marcar</button>` : ''}
+  </div>`;
+}
+function svcCard(x, mode) {
+  return `<div class="sc ${mode === 'pick' && x.id === ui.svc ? 'sel' : ''}" ${mode === 'pick' ? `role="radio" tabindex="0" aria-checked="${x.id === ui.svc}" data-svc="${x.id}"` : ''}>
+    <span class="sci">${SVI(x.name)}</span>
+    <span class="scb"><b>${esc(x.name)}</b>${x.description ? `<small>${esc(x.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${dur(x.minutes)}</span></span>
+    <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">Reservar</button>`}</span>
+  </div>`;
+}
+function nextCard(b) {
+  const dep = b.status === 'caucao';
+  return `<div class="nextc">
+    <div class="nk">${dep ? 'RESERVA · FALTA A CAUÇÃO' : 'A TUA PRÓXIMA MARCAÇÃO'}</div>
+    <div class="nd">${esc(nice(b.day))}</div>
+    <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(b.service)}</div>
+    ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${MBWAY}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
+      : `<span class="tag ok">CONFIRMADA ✓</span>`}
+    <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
+      : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
+      ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service })}>${ic('cal', 16)} Calendário</a>`}</div>
+  </div>`;
+}
+function galleryBox() {
+  return `<div class="box"><div class="sh"><h3>Os nossos trabalhos</h3></div>${gal.length ? `<div class="gal">${gal.map((g, i) => `<button type="button" class="gimg" data-g="${i}" aria-label="${esc(g.caption || 'Ver foto')}"><img src="${esc(galUrl(g.path))}" alt="${esc(g.caption)}" loading="lazy"></button>`).join('')}</div>` : '<p class="muted" style="margin:0">Nail art, gel e muito brilho. Vê os trabalhos mais recentes no Instagram.</p>'}
+    <a class="ig" href="${IG}" target="_blank" rel="noopener">${ic('ig', 20)}Ver mais no Instagram</a></div>`;
+}
+function reviewsBox() {
+  if (!(revs && revs.list && revs.list.length)) return '';
+  return `<div class="box"><div class="sh"><h3>O que dizem as clientes</h3><span class="muted"><span class="stars-ro">★</span> ${String(revs.avg).replace('.', ',')} · ${revs.count}</span></div><div class="revs">${revs.list.map(v => `<div class="rv"><span class="stars-ro">${'★'.repeat(v.stars)}</span>${v.comment ? `<p>“${esc(v.comment)}”</p>` : ''}<small class="muted">${esc(v.name)}</small></div>`).join('')}</div></div>`;
+}
+function promo(who, left, prize) {
+  const s = [
+    { k: 'CARTÃO FIDELIDADE', t: who ? (left ? `Faltam ${left} visita${left > 1 ? 's' : ''} para teres ${prize}` : `A tua próxima visita tem ${prize}!`) : `A 10.ª visita tem ${prize}`, b: who ? 'Ver o meu cartão' : 'Começar', a: who ? 'data-go="cartao"' : 'data-go="marcar"' },
+    { k: 'NOVIDADES', t: 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
+    { k: 'MARCAÇÃO ONLINE', t: 'Marca em 1 minuto, a qualquer hora do dia', b: 'Marcar agora', a: 'data-go="marcar"' }
+  ];
+  return `<div class="promo" id="promo">${s.map(x => `<div class="ps"><span class="pk2">${x.k}</span><b>${esc(x.t)}</b>${x.link ? `<a class="pb" ${x.a}>${x.b} ›</a>` : `<button type="button" class="pb" ${x.a}>${x.b} ›</button>`}</div>`).join('')}</div>
+    <div class="dots" aria-hidden="true">${s.map((_, i) => `<i data-dot="${i}"></i>`).join('')}</div>`;
+}
+function reviewForm(who) {
+  if (!(who && who.to_review && ui.revSkip !== who.to_review.id)) return '';
+  return `<form class="box rev" id="revF" data-bid="${esc(who.to_review.id)}"><h3>Como correu a tua visita?</h3><p class="muted" style="margin:0 0 8px">${esc(nice(who.to_review.day))} · ${esc(who.to_review.service)}</p>
+    <div class="stars" role="radiogroup" aria-label="Estrelas">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${ui.stars === n}" aria-label="${n} estrela${n > 1 ? 's' : ''}" data-star="${n}" class="${n <= (ui.stars || 0) ? 'on' : ''}">★</button>`).join('')}</div>
+    <label for="revC">Comentário (opcional)</label><textarea id="revC" rows="2" maxlength="500" placeholder="O que gostaste mais?"></textarea>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="pk" id="revB" ${ui.stars ? '' : 'disabled'}>Enviar avaliação</button><button type="button" class="alt" id="revX">Agora não</button></div></form>`;
+}
+
+// ---------- ecrãs ----------
+function loyStrip(who, left, prize) {
+  const st = who ? Math.min(who.stamps, N) : 0, win = who && !left;
+  const msg = !who ? `Regista-te e ganha <b>${esc(prize)}</b> na 10.ª visita` : win ? `<b>A tua próxima visita tem ${esc(prize)}!</b>` : `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para <b>${esc(prize)}</b>`;
+  return `<button class="loy${win ? ' win' : ''}" data-go="cartao" aria-label="Abrir o cartão fidelidade"><span class="lt">${ic('card', 18)} Cartão fidelidade<b>${st}/${N}</b></span><span class="lst">${Array.from({ length: N }, (_, i) => `<i class="${i < st ? 'on' : ''}${i === N - 1 ? ' pz' : ''}">${i === N - 1 ? '%' : ''}</i>`).join('')}</span><span class="lm"><span>${msg}</span><em>›</em></span></button>`;
+}
+function scrInicio(who, up, set, left, prize) {
+  const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
+  if (!who) return `<div class="hero"><span class="kick">BEM-VINDA 💅</span><h2>${esc(set.name.split('|')[0].trim())}</h2><p class="muted">Marca a tua visita e junta carimbos. A 10.ª visita tem ${esc(prize)}.</p></div>
+    ${loyStrip(null, 0, prize)}
+    ${entryBox()}
+    ${promo(null, left, prize)}
+    <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Ver todos ›</button></div>
+    <div class="scs">${info.services.map(x => svcCard(x)).join('')}</div>
+    ${galleryBox()}${reviewsBox()}`;
+  return `<div class="hello"><div><span class="muted">Olá,</span><h2>${esc(nome(who.first_name))} ✨</h2></div><button class="avatar" data-go="cartao" aria-label="O meu cartão">${esc(nome(who.first_name)[0] || '?')}</button></div>
+    ${loyStrip(who, left, prize)}
+    ${up.length ? nextCard(up[0]) : `<div class="nextc empty"><div class="nk">SEM MARCAÇÕES</div><div class="nd" style="font-size:26px">Está na hora de te mimares?</div><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
+    ${up.length > 1 ? `<button class="lnk" data-go="marcacoes" style="margin:8px 0 0">+ ${up.length - 1} outra marcação ›</button>` : ''}
+    ${due ? `<div class="notif"><div class="ic2">${bottle(false)}</div><div><b>Hora da manutenção!</b>${left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${esc(prize)} 💅` : `A tua próxima visita tem ${esc(prize)} 💅`}</div></div>` : ''}
+    ${reviewForm(who)}
+    ${promo(who, left, prize)}
+    <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Marcar ›</button></div>
+    <div class="scs">${info.services.map(x => svcCard(x)).join('')}</div>
+    ${galleryBox()}${reviewsBox()}`;
+}
+
+function scrMarcar(who, up, set, mv, s, tk, disc) {
+  if (ui.done) return scrDone();
+  const maxDay = iso(addD(new Date(), 365));
+  const ok = d => d >= today() && d <= maxDay && parse(d).getDay() !== 0 && !closed[d];
+  const nFree = d => s ? freeSlots(set, d, s.minutes, tk).length : 1;
+  if (!ui.day || !ok(ui.day)) { let d = new Date(); for (let i = 0; i < 60; i++, d = addD(new Date(), i)) { const x = iso(d); if (ok(x) && nFree(x)) { ui.day = x; break; } } if (!ui.day) ui.day = today(); }
+  if (!ui.ym) ui.ym = ymOf(ui.day);
+  const free = s ? freeSlots(set, ui.day, s.minutes, tk) : [];
+  if (!free.includes(ui.start)) ui.start = null;
+  if (ui.step > 1 && !s) ui.step = 1;
+  if (ui.step > 2 && ui.start == null) ui.step = 2;
+  const steps = ['Serviço', 'Dia e hora', 'Confirmar'];
+  const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
+    ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(mv.service)}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
+  const price = s ? (disc ? s.price / 2 : s.price) : 0;
+  if (ui.step === 1) return head + `<h2 class="sth">Que serviço queres?</h2>
+    <div class="scs" id="svc" role="radiogroup" aria-label="Serviço">${info.services.map(x => svcCard(x, 'pick')).join('')}</div>
+    ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2)}</b> em vez de <s>${eur(s.price)}</s></p>` : ''}
+    <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
+  if (ui.step === 2) {
+    const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (parse(d).getDay() === 0) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && n > 0, cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
+    const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : parse(d).getDay() === 0 ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' }; };
+    const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
+    const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
+    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.name).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)} ${mv ? '' : '<u>mudar</u>'}</button>
+      ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor do serviço), por <b>MB Way</b> para o <b>${MBWAY}</b>.</p>` : ''}
+      <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
+      ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
+        : `<div class="strip" id="strip">${strip.map(x => `<button type="button" class="dy ${x.cls} ${x.d === ui.day ? 'sel' : ''}" data-day="${x.d}" ${x.o ? '' : 'disabled'} aria-pressed="${x.d === ui.day}"><small>${WD[parse(x.d).getDay()]}</small><b>${parse(x.d).getDate()}</b><small>${MO[parse(x.d).getMonth()]}</small><i></i></button>`).join('')}</div>`}
+      <div class="slots" id="slots">${free.length ? (am.length ? `<p class="slh">Manhã</p>${pills(am)}` : '') + (pm.length ? `<p class="slh">Tarde</p>${pills(pm)}` : '') : '<p class="muted" style="margin:0;grid-column:1/-1">Sem horas livres neste dia. Escolhe outro.</p>'}</div>
+      <div class="cta"><button class="alt" id="back" aria-label="Voltar">${ic('back', 18)}</button><button class="pk big" id="next2" ${ui.start != null ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
+  }
+  // passo 3: resumo tipo recibo
+  const dep = who && who.caucao && !mv;
+  return head + `<h2 class="sth">Confirma a tua marcação</h2>
+    <div class="rcpt">
+      <div class="rr">${ic('polish')}<span>Serviço</span><b>${esc(s.name)}</b></div>
+      <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(ui.day))}</b></div>
+      <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(ui.start)} – ${hm(ui.start + s.minutes)}</b></div>
+      <div class="rr tot">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${disc && !mv ? `<s class="muted">${eur(s.price)}</s> ` : ''}${eur(price)}</b></div>
+      <p class="pol">${ic('info', 16)} Podes alterar ou cancelar na app até ${notice()} horas antes. Depois disso, fala com o estúdio.${dep ? ` A hora fica reservada até o estúdio receber a caução por MB Way (${MBWAY}).` : ''}</p>
+    </div>
+    ${who ? '' : `<form class="box" id="regF">
+      <h3>Os teus dados</h3><p class="muted" style="margin:0">Só precisas de preencher uma vez. Ficas logo com o cartão fidelidade.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px">
+        <div><label for="rF">Primeiro nome</label><input id="rF" required maxlength="60" autocomplete="given-name" placeholder="Ex.: Ana"></div>
+        <div><label for="rL">Último nome</label><input id="rL" required maxlength="60" autocomplete="family-name" placeholder="Ex.: Martins"></div>
+      </div>
+      <label for="rP">Contacto (WhatsApp)</label><input id="rP" type="tel" required inputmode="tel" autocomplete="tel" pattern="[0-9 +()-]{9,}" title="Pelo menos 9 algarismos" placeholder="Ex.: 912 345 678">
+      <label for="rE">Email</label><input id="rE" type="email" required autocomplete="email" placeholder="Ex.: ana@email.com">
+      <p class="muted" style="font-size:13px;margin:10px 0 0">Já tens cartão? <button type="button" class="lnk" id="toLogin">Entra com o teu email</button></p>
+    </form>`}
+    <div class="cta"><button class="alt" id="back" aria-label="Voltar">${ic('back', 18)}</button>${who
+      ? `<button class="pk big" id="book" ${ui.busy ? 'disabled' : ''}>${ui.busy ? (mv ? 'A alterar…' : 'A marcar…') : mv ? 'Mudar para este horário' : dep ? 'Reservar (com caução)' : 'Confirmar marcação'}</button>`
+      : `<button class="pk big" id="regB" form="regF" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A marcar…' : 'Marcar e criar o meu cartão'}</button>`}</div>`;
+}
+function scrDone() {
+  const l = ui.done, dep = l.status === 'caucao';
+  return `<div class="done okbox" role="status">
+    <svg class="chk" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+    <h2>${dep ? 'Hora reservada' : l.moved ? 'Horário alterado!' : 'Marcação confirmada!'}</h2>
+    <p class="muted" style="margin:0 0 14px">${dep ? 'Falta só a caução para confirmar.' : 'Vais receber a confirmação por email.'}</p>
+    <div class="rcpt" style="text-align:left">
+      <div class="rr">${ic('polish')}<span>Serviço</span><b>${esc(l.service)}</b></div>
+      <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(l.day))}</b></div>
+      <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(l.start)}</b></div>
+    </div>
+    ${dep ? `<p class="dep">Paga a caução de <b>${eur(l.price)}</b> por <b>MB Way</b> para o <b>${MBWAY}</b>. Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
+      : `<a class="wa big" ${calA(l)}>${ic('cal', 18)} Adicionar ao calendário</a>`}
+    <button class="alt big" data-go="marcacoes">Ver as minhas marcações</button>
+    <button class="lnk" data-go="inicio" style="margin-top:10px">Voltar ao início</button>
+  </div>`;
+}
+function scrMarcacoes(who, up) {
+  if (!who) return `<h2 class="sth">As minhas marcações</h2>${entryBox('Entra para veres, alterares ou cancelares as tuas marcações.')}`;
+  const h = who.history || [];
+  return `<h2 class="sth">As minhas marcações</h2>
+    ${up.length ? up.map(b => nextCard(b)).join('') : `<div class="box center"><p class="muted" style="margin:0 0 10px">Não tens marcações futuras.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
+    ${up.length ? `<p class="muted pol">${ic('info', 16)} Podes alterar ou cancelar até ${notice()} horas antes.</p>` : ''}
+    ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · -50%' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
+}
+function scrCartao(who, set, left, prize) {
+  if (!who) return `<h2 class="sth">Cartão fidelidade</h2>${card(set.name, 'O teu nome', 0)}<p class="muted center">A cada visita, um carimbo. A 10.ª visita tem ${esc(prize)}.</p>${entryBox()}`;
+  const visits = (who.history || []).filter(x => x.status === 'concluida').length;
+  return `<h2 class="sth">O meu cartão</h2>
+    ${card(set.name, nome(who.first_name) + ' ' + nome(who.last_name), who.stamps)}
+    <p class="center" style="margin:12px 0 0">${left ? `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para teres ${esc(prize)}` : `<b>A tua próxima visita tem ${esc(prize)}!</b>`}</p>
+    <div class="box"><div class="cl"><span>Nome</span><b>${esc(nome(who.first_name) + ' ' + nome(who.last_name))}</b></div>
+      <div class="cl"><span>Visitas feitas</span><b>${visits}</b></div>
+      <div class="cl"><span>Carimbos</span><b>${Math.min(who.stamps, N)}/${N}</b></div></div>
+    <a class="ig" href="${IG}" target="_blank" rel="noopener">${ic('ig', 20)}Segue-nos no Instagram</a>
+    <button class="alt big" id="out">${ic('out', 18)} Sair</button>`;
+}
+function tabbar(who, up) {
+  const t = [['inicio', 'Início', 'home'], ['marcacoes', 'Marcações', 'list'], ['marcar', 'Marcar', 'plus'], ['cartao', 'Cartão', 'card']];
+  const order = [t[0], t[1], t[2], t[3]];
+  return `<nav class="tbar" aria-label="Navegação">${[order[0], order[2], order[1], order[3]].map(([k, l, i]) => `<button class="${k === 'marcar' ? 'mid' : ''}" data-go="${k}" aria-current="${ui.tab === k ? 'page' : 'false'}"><span>${ic(i, k === 'marcar' ? 24 : 22)}</span>${l}${k === 'marcacoes' && up.length ? `<em>${up.length}</em>` : ''}</button>`).join('')}</nav>`;
+}
+
+function render() {
+  if (!info) return;
+  const set = info.settings, who = me, up = who ? (who.bookings || []) : [];
+  const mv = ui.move && me && up.find(b => b.id === ui.move.id); if (!mv) ui.move = null;
+  if (mv) { const ms = info.services.find(v => v.name === mv.service); if (ms) ui.svc = ms.id; }
+  const s = svcById(ui.svc);
+  const tk = mv ? taken.filter(t => !(t.day === mv.day && t.start_min === mv.start_min)) : taken;
+  const left = who ? Math.max(0, N - 1 - who.stamps) : 0, prize = set.prize.toLowerCase();
+  const disc = who && who.stamps >= N - 1 && !up.length && !mv;
+  const keep = {}; ['rF', 'rL', 'rP', 'rE', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
+  const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
+  $('cli').innerHTML = `<div class="view v-${ui.tab}">${body}</div>${tabbar(who, up)}`;
+  for (const k in keep) if ($(k)) $(k).value = keep[k];
+  bind(who);
+}
+
+function bind(who) {
+  const c = $('cli');
+  c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = b.dataset.go; if (t === 'marcar') { ui.done = null; if (!ui.move) ui.step = ui.step || 1; } if (t !== 'marcar') ui.done = null; go(t); });
+  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svc = +b.dataset.res; ui.start = null; go('marcar', { step: 2 }); });
+  // promo: roda sozinha
+  clearInterval(window.__promoT);
+  const pr = $('promo'); if (pr) { const dots = c.querySelectorAll('[data-dot]'), n = dots.length, upd = () => { const i = Math.round(pr.scrollLeft / pr.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }; pr.onscroll = upd; upd();
+    let hold = 0; pr.ontouchstart = pr.onmouseenter = () => { hold = Date.now(); };
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) window.__promoT = setInterval(() => { if (Date.now() - hold < 8000 || document.hidden) return; const i = (Math.round(pr.scrollLeft / pr.clientWidth) + 1) % n; pr.scrollTo({ left: i * pr.clientWidth, behavior: 'smooth' }); }, 5000); }
+  // marcar
+  if ($('svc')) $('svc').onclick = e => { const b = e.target.closest('[data-svc]'); if (b && !ui.move) { ui.svc = +b.dataset.svc; ui.start = null; render(); } };
+  if ($('svc')) $('svc').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.svc) { e.preventDefault(); e.target.click(); } };
+  if ($('next1')) $('next1').onclick = () => go('marcar', { step: 2 });
+  if ($('chSvc')) $('chSvc').onclick = () => { if (!ui.move) go('marcar', { step: 1 }); };
+  if ($('tgMonth')) $('tgMonth').onclick = () => { ui.showMonth = !ui.showMonth; ui.ym = ymOf(ui.day); render(); };
+  if ($('strip')) { $('strip').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) { ui.day = b.dataset.day; ui.start = null; render(); } }; const sel = $('strip').querySelector('.sel'); if (sel) $('strip').scrollLeft = sel.offsetLeft - $('strip').clientWidth / 2 + sel.clientWidth / 2; }
+  if ($('days')) $('days').onclick = e => {
+    const nv = e.target.closest('[data-calnav]'); if (nv) { ui.ym = ymAdd(ui.ym, +nv.dataset.calnav); render(); return; }
+    const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { ui.day = b.dataset.cal; ui.start = null; ui.showMonth = false; render(); }
+  };
+  if ($('slots')) $('slots').onclick = e => { const b = e.target.closest('[data-start]'); if (b) { ui.start = +b.dataset.start; render(); const n = $('next2'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } };
+  if ($('next2')) $('next2').onclick = () => go('marcar', { step: 3 });
+  if ($('back')) $('back').onclick = () => go('marcar', { step: Math.max(ui.move ? 2 : 1, ui.step - 1) });
+  if ($('mvX')) $('mvX').onclick = () => { ui.move = null; ui.start = null; go('marcacoes'); };
+  if ($('book')) $('book').onclick = book;
+  if ($('toLogin')) $('toLogin').onclick = () => { ui.mode = 'login'; go('inicio'); setTimeout(() => $('lE') && $('lE').focus(), 50); };
+  // marcações
+  c.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
+    const bk = (me.bookings || []).find(x => x.id === b.dataset.move); if (!bk) return;
+    ui.move = { id: bk.id }; ui.day = bk.day; ui.ym = ymOf(bk.day); ui.start = null; ui.done = null; go('marcar', { step: 2 });
+  });
+  c.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    if (!confirm('Cancelar esta marcação?')) return;
+    b.disabled = true;
+    const { error } = await db.rpc('cancel_booking', { p_token: token, p_booking: b.dataset.cancel });
+    if (error) { toast(errMsg(error)); b.disabled = false; return; }
+    toast('Marcação cancelada'); await refresh();
+  });
+  if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
+  // avaliação
+  if ($('revF')) {
+    $('revF').querySelectorAll('[data-star]').forEach(b => b.onclick = () => { const v = $('revC').value; ui.stars = +b.dataset.star; render(); $('revC').value = v; });
+    $('revX').onclick = () => { ui.revSkip = who.to_review.id; ui.stars = 0; render(); };
+    $('revF').onsubmit = async e => {
+      e.preventDefault(); if (!ui.stars) return; $('revB').disabled = true;
+      const { error } = await db.rpc('leave_review', { p_token: token, p_booking: $('revF').dataset.bid, p_stars: ui.stars, p_comment: $('revC').value });
+      if (error) { $('revB').disabled = false; return toast(errMsg(error)); }
+      ui.stars = 0; toast('Obrigada pela avaliação 💛'); await refresh();
+    };
+  }
+  // entrar / registar
+  if ($('mLogin')) $('mLogin').onclick = () => { ui.mode = 'login'; render(); setTimeout(() => $('lE') && $('lE').focus(), 50); };
+  if ($('mNew')) $('mNew').onclick = () => { ui.mode = 'new'; render(); };
+  if ($('goBook')) $('goBook').onclick = () => go('marcar', { step: 1 });
+  if ($('loginF')) $('loginF').onsubmit = async e => {
+    e.preventDefault(); const em = $('lE').value.trim(); ui.busy = true; $('lB').disabled = true; $('lB').textContent = 'A entrar…';
+    // Entrar só com o email: register_client devolve o cartão se o email já existir;
+    // se não existir, o contacto vazio faz falhar o registo, por isso nada é criado.
+    const { data, error } = await db.rpc('register_client', { p_first: '-', p_last: '-', p_phone: '', p_email: em });
+    ui.busy = false;
+    if (error) { const m = (error.message || '') + (error.details || ''); toast(/phone|check|23514/.test(m + error.code) ? 'Não encontrámos esse email. Se é a primeira vez, toca em «Sou nova cliente».' : errMsg(error)); render(); if ($('lE')) $('lE').value = em; return; }
+    token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
+    await refresh(); toast('Olá, ' + nome(me ? me.first_name : '') + '!');
+    if (ui.tab === 'marcar') render(); else go(ui.tab);
+  };
+  if ($('regF')) $('regF').onsubmit = async e => {
+    e.preventDefault(); ui.busy = true; const b = $('regB'); b.disabled = true; b.textContent = 'A guardar…';
+    const { data, error } = await db.rpc('register_client', { p_first: $('rF').value, p_last: $('rL').value, p_phone: $('rP').value, p_email: $('rE').value });
+    if (error) { ui.busy = false; toast(errMsg(error)); render(); return; }
+    token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
+    const r = await db.rpc('book', { p_token: token, p_day: ui.day, p_start: ui.start, p_service: ui.svc });
+    ui.busy = false;
+    if (r.error) { toast('Cartão criado. ' + errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
+    setLast(); ui.start = null; await refresh(); finishDone();
+  };
+}
+
+async function book() {
+  ui.busy = true; render();
+  if (ui.move) {
+    const r = await db.rpc('reschedule_booking', { p_token: token, p_booking: ui.move.id, p_day: ui.day, p_start: ui.start });
+    ui.busy = false;
+    if (r.error) { toast(errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
+    setLast(); ui.last.moved = true; ui.move = null; ui.start = null; await refresh(); finishDone(); return;
+  }
+  const { error } = await db.rpc('book', { p_token: token, p_day: ui.day, p_start: ui.start, p_service: ui.svc });
+  ui.busy = false;
+  if (error) { toast(errMsg(error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
+  setLast(); ui.start = null; await refresh(); finishDone();
+}
+// depois de marcar: ecrã de sucesso com o visto animado
+function finishDone() {
+  const l = ui.last, b = me && (me.bookings || []).find(x => x.day === l.day && x.start_min === l.start);
+  ui.done = { ...l, status: b ? b.status : 'marcada', price: b ? b.price : 0 }; ui.step = 1; go('marcar');
+}
+
+function goOk() { const o = document.querySelector('.okbox'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function setLast() { const sv = info.services.find(v => v.id === ui.svc); ui.last = { day: ui.day, start: ui.start, service: sv ? sv.name : '' }; }
+function calA(x) { const h = cal(x); return `href="${esc(h)}"` + (h.startsWith('data:') ? '' : ' target="_blank" rel="noopener"'); }
+function cal(x) {
+  const sv = info.services.find(v => v.name === x.service), min = sv ? sv.minutes : 60;
+  return calLink(info.settings.name, x.service, x.day, x.start, x.start + min, new URL('./', location.href).href);
+}
+async function refresh() {
+  try { await Promise.all([loadMe(), loadTaken()]); render(); }
+  catch (e) { toast(errMsg(e)); }
+}
+if (db) {
+  // arranque: esqueleto animado enquanto carrega; aviso se demorar; botão para tentar outra vez se falhar
+  const boot = async () => {
+    const slow = setTimeout(() => { const x = $('skSlow'); if (x) x.hidden = false; }, 6000);
+    try {
+      await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
+      await Promise.all([refresh(), loadExtras()]); render();
+    } catch (e) {
+      $('cli').innerHTML = `<div class="box center offl">${ic('info', 30)}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
+      $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };
+    } finally { clearTimeout(slow); }
+  };
+  const SKEL = $('cli').innerHTML;
+  boot();
+  addEventListener('online', () => { if (!info) { $('cli').innerHTML = SKEL; boot(); } });
+  // as horas ocupadas por outras pessoas desaparecem sozinhas
+  setInterval(() => { if (!document.hidden && !ui.busy && info && !document.activeElement?.matches('input,select')) loadTaken().then(render).catch(() => {}); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && info) refresh(); });
+}
+}
+</script>
+<script>
+// ---- instalar como app ----
+{
+  const box = U.$('install'), btn = U.$('instB'), txt = U.$('instTxt');
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let closed = false; try { closed = localStorage.getItem('install-closed') === '1'; } catch (e) {}
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone && !closed) box.hidden = false; });
+  // dentro do Instagram/Facebook não dá para instalar: pede para abrir no navegador
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok/i.test(navigator.userAgent);
+  const shareIc = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const addIc = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  const guide = () => {
+    const d = document.createElement('div'); d.className = 'sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Como instalar');
+    const steps = inApp
+      ? [['⋯', 'Toca nos <b>três pontinhos</b> no canto de cima.'], ['↗', `Escolhe <b>Abrir no ${ios ? 'Safari' : 'navegador'}</b>.`], ['✓', 'Lá, volta a abrir este guia e instala a app.']]
+      : ios
+      ? [[shareIc, 'Toca em <b>Partilhar</b>, o quadrado com a seta para cima (em baixo no Safari, ou ao lado do endereço).'], [addIc, 'Desce e escolhe <b>Adicionar ao ecrã principal</b>.'], ['✓', 'Toca em <b>Adicionar</b>. A app fica no teu ecrã, com o cartão e as marcações.']]
+      : [['⋮', 'Toca no <b>menu ⋮</b> do navegador.'], [addIc, 'Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.'], ['✓', 'Confirma. A app fica no teu ecrã.']];
+    d.innerHTML = `<div class="shc"><button class="x" aria-label="Fechar">×</button><h3>${inApp ? 'Abre no navegador' : 'Instalar no telemóvel'}</h3>
+      <ol>${steps.map(([i, t]) => `<li><span class="si">${i}</span><span>${t}</span></li>`).join('')}</ol>
+      ${inApp ? '<button class="alt big" id="cpLink">Copiar o link</button>' : ''}${ios && !inApp ? '<div class="arrowdn" aria-hidden="true">↓</div>' : ''}</div>`;
+    document.body.appendChild(d);
+    const close = () => d.remove();
+    d.onclick = e => { if (e.target === d || e.target.closest('.x')) close(); };
+    const cp = d.querySelector('#cpLink'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); U.toast('Link copiado'); } catch (e) { U.toast(location.href.split('#')[0]); } };
+    d.querySelector('.x').focus();
+  };
+  if ((ios || inApp) && !standalone && !closed) {
+    box.hidden = false;
+    txt.innerHTML = inApp ? 'Abre este link no navegador para instalares a app.' : 'Fica no teu ecrã, como uma app. Vê como em 3 passos.';
+    btn.textContent = inApp ? 'Como?' : 'Ver como';
+  }
+  btn.onclick = async () => {
+    if (!deferred) return guide();
+    deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === 'accepted') box.hidden = true;
+  };
+  U.$('instX').onclick = () => { box.hidden = true; try { localStorage.setItem('install-closed', '1'); } catch (e) {} };
+  addEventListener('appinstalled', () => { box.hidden = true; U.toast('App instalada'); });
+}
+</script>
+</body>
+</html>

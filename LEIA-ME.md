@@ -1,0 +1,85 @@
+# Marcações + cartão fidelidade
+
+Duas páginas:
+- **index.html** – app da cliente (o QR da mesa aponta para aqui): registo, cartão de 10 visitas (10.ª com 50%), marcações.
+- **estudio.html** – painel do estúdio (só com o teu email e palavra-passe): agenda, concluir visitas, faltas, avisos por WhatsApp, todas as clientes, serviços, preços e horário.
+
+Os dados ficam numa base de dados Supabase **tua**. Uma hora marcada desaparece logo para todas as outras pessoas, e o tempo que o serviço dura fica bloqueado.
+
+## 1. Criar a base de dados (Supabase, grátis)
+1. Cria conta em https://supabase.com e um projeto novo (região: Europe/Frankfurt ou Paris).
+2. Abre **SQL Editor > New query**, cola o conteúdo de `supabase.sql`, troca `O-TEU-EMAIL@exemplo.pt` (última linha) pelo teu email e carrega em **Run**.
+3. **Authentication > Users > Add user > Create new user**: o teu email (o mesmo) e uma palavra-passe. Marca "Auto Confirm User".
+4. **Authentication > Sign In / Providers**: desliga **Allow new users to sign up**. Assim só tu entras no painel.
+5. **Project Settings > API**: copia o **Project URL** e a chave **anon public** para o ficheiro `config.js`.
+
+## 2. Pôr online
+Qualquer alojamento de páginas estáticas serve (GitHub Pages, Netlify, Cloudflare Pages). Com GitHub Pages: no repositório, **Settings > Pages > Deploy from a branch > main / root**. O endereço fica `https://<utilizador>.github.io/<repositório>/`.
+
+- Cliente: `https://.../` (é este o endereço do QR)
+- Painel: `https://.../estudio.html`
+
+## O que tens acesso
+- No painel: tudo o que o estúdio precisa no dia a dia.
+- No Supabase (**Table Editor**): todas as tabelas — `clients`, `bookings`, `services`, `settings`, `admins` — para ver, corrigir ou exportar em CSV.
+- Para dar acesso ao painel a outra pessoa: adiciona o email dela à tabela `admins` e cria-lhe o utilizador em Authentication.
+
+## Regras que a base de dados garante
+- Duas marcações nunca se sobrepõem (mesmo que duas clientes carreguem ao mesmo tempo).
+- Cada serviço ocupa o seu tempo; não se marca no almoço, ao domingo, fora do horário nem no passado.
+- Cada cliente só vê o seu próprio cartão; no máximo 2 marcações futuras por cliente.
+- 9 carimbos → a marcação seguinte sai a 50% e, ao concluir, o cartão recomeça.
+
+## App no telemóvel da cliente
+A página da cliente instala-se como app (ícone AZ, ecrã inteiro, sem barra do browser):
+- **Android (Chrome):** aparece o aviso "Instala a app" com o botão **Instalar**.
+- **iPhone (Safari):** o aviso explica: Partilhar > Adicionar ao ecrã principal.
+Só funciona com a app online num endereço https (o GitHub Pages já é https). Ficheiros: `manifest.webmanifest`, `sw.js`, pasta `icons/`.
+
+## Email automático de confirmação
+A pasta `supabase/functions/confirmar-marcacao` tem a função que envia, do teu Gmail, um email de confirmação a cada marcação nova (com o anexo para o calendário).
+1. Google: ativa a Verificação em dois passos e cria uma **Palavra-passe de aplicação** (myaccount.google.com/apppasswords).
+2. Supabase **Edge Functions > Secrets**: `GMAIL_USER` = o teu Gmail; `GMAIL_APP_PASSWORD` = a palavra-passe de aplicação.
+3. **Edge Functions > Deploy a new function > Via Editor**: nome `confirmar-marcacao`, cola o `index.ts`, **Deploy**. Nas definições da função, desliga **Verify JWT**.
+4. **SQL Editor**: cola `supabase/email.sql` e carrega em **Run** (também envia o email a quem já tem marcação).
+
+## Lembrete na véspera
+Todos os dias às 17h (18h no verão) quem tem marcação no dia seguinte recebe um email de lembrete. Depois de atualizares a função `confirmar-marcacao`, corre uma vez `supabase/lembretes.sql` no SQL Editor.
+
+## Clientes bloqueadas
+Corre uma vez `supabase/bloqueios.sql` no SQL Editor. No painel, em **Clientes bloqueadas**, bloqueias um email ou telemóvel (ou carregas em **Bloquear** na lista de clientes). Quem estiver bloqueado não consegue marcar pela app; tu continuas a poder marcá-la no painel.
+
+## Dias fechados (feriados, férias, folgas)
+Corre uma vez `supabase/dias-fechados.sql` no SQL Editor. Já fecha os feriados nacionais de 2026 a 2028.
+No painel, em **Dias fechados**, fechas outros dias (com um motivo), reabres dias e acrescentas os feriados dos anos seguintes.
+
+## Alterar horário pela app
+A cliente toca em **Alterar** numa marcação, escolhe o novo dia e a nova hora (o mesmo serviço e o mesmo preço) e confirma.
+A marcação volta a aparecer em "Por confirmar" no painel e a cliente recebe um email novo com o horário novo.
+Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
+
+## Confirmação automática e caução por faltas
+- As marcações feitas pela app (e as alterações de horário) ficam logo **confirmadas**; a cliente recebe o email.
+- Clientes com **mais de 3 faltas**: a hora fica reservada como **"Aguarda caução"** (o valor do serviço). No painel, separador Agenda, carregas em **Caução paga ✓** e a marcação fica confirmada (e sai o email).
+- Em Clientes vês as faltas de cada uma e podes **Perdoar faltas** (a contagem volta a 0).
+- Para funcionar, corre uma vez `supabase/faltas-caucao.sql` no SQL Editor. O limite está em `settings.max_faltas` (3).
+
+## Bloco 1: histórico, regra das 24h, ficha e resumo
+- **Cliente:** vê o histórico das visitas feitas e das faltas. Só pode alterar ou cancelar pela app até 24 horas antes (`settings.min_notice_hours`); depois disso tem de falar com o estúdio. Uma reserva à espera de caução pode ser cancelada sempre.
+- **Painel → Clientes → Ficha:** alergias, preferências e notas privadas. As alergias aparecem também na agenda, em vermelho.
+- **Painel → Resumo:** faturado no mês (visitas concluídas), por fazer, visitas, valor médio, ocupação, faltas, clientes novas e serviços mais procurados.
+- Para funcionar, corre uma vez `supabase/bloco1.sql` no SQL Editor.
+
+## Bloco 2: galeria, avaliações, limpeza e vista semanal
+- **Painel → Estúdio → Galeria de trabalhos:** adicionar fotos (reduzidas automaticamente), legenda e apagar. Aparecem na app em "Os nossos trabalhos".
+- **Avaliações:** depois de carregares em **Concluir**, a cliente vê "Como correu a tua visita?" (1 a 5 estrelas e comentário). Em **Resumo → Avaliações** escolhes as que aparecem na app.
+- **Tempo de limpeza:** em Estúdio → Definições (minutos). Fica bloqueado depois de cada marcação nova.
+- **Agenda → Semana:** vista de segunda a sábado; tocar numa marcação abre esse dia.
+- Para funcionar, corre uma vez `supabase/bloco2.sql` no SQL Editor.
+
+## Controlo de stock
+- **Painel → Estúdio → Stock:** produtos com a quantidade atual, o mínimo e o gasto por visita de cada serviço.
+- Ao carregar em **Concluir** numa visita, o gasto desse serviço é descontado sozinho.
+- Quando um produto chega ao mínimo aparece "A TERMINAR", um aviso no topo da agenda e um número no separador Estúdio.
+- Botões − / + para acertos rápidos e **Repor** quando chega encomenda.
+- Para funcionar, corre uma vez `supabase/stock.sql` no SQL Editor.

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · KHRÔMA</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="estudio.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body class="estapp">
+<div class="top ed kh">
+  <div class="brand"><div class="k">PAINEL DO ESTÚDIO</div><h1 id="ttl" class="khh"><img class="khl" src="logo/khroma-preto.png" alt="KHRÔMA · Nail &amp; Beauty · Andy Zanotty" width="900" height="323"></h1><div class="s2">NAIL &amp; BEAUTY</div><div class="s3">ANDY ZANOTTY</div></div>
+  <div class="row" style="gap:8px"><button class="alt" id="instalar" hidden>⬇ Instalar</button>
+  <button class="alt" id="logout" hidden>Sair</button></div>
+</div>
+
+<section class="login" id="loginBox" hidden>
+  <form class="box" id="loginF">
+    <h3>Entrar no painel</h3>
+    <label for="lE">Email</label><input id="lE" type="email" required autocomplete="username">
+    <label for="lP">Palavra-passe</label><input id="lP" type="password" required autocomplete="current-password">
+    <button class="pk" style="width:100%;margin-top:16px">Entrar</button>
+    <p class="err" id="lErr"></p>
+  </form>
+</section>
+
+<main id="panel" hidden style="max-width:1300px;margin:0 auto;padding:16px max(4vw,16px) 48px">
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Secções do painel">
+    <button role="tab" data-tab="agenda"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h3M8 16.5h6"/></svg><span class="tl">Agenda</span><span class="bdg" id="tbA" hidden></span></button>
+    <button role="tab" data-tab="marcar"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg><span class="tl">Marcar</span></button>
+    <button role="tab" data-tab="clientes"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M15.5 5.2a3.3 3.3 0 0 1 0 6.6M17.5 14.8c2 .6 3.4 2.2 4 4.7"/></svg><span class="tl">Clientes</span><span class="bdg" id="tbC" hidden></span></button>
+    <button role="tab" data-tab="resumo"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="tl">Resumo</span></button>
+    <button role="tab" data-tab="estudio"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg><span class="tl">Estúdio</span><span class="bdg" id="tbE" hidden></span></button>
+  </nav>
+  <section class="tabp" data-tab="agenda">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button></span><span class="tag" id="agDay"></span></span></div>
+      <div id="agDays"></div>
+      <div id="agClosed"></div>
+      <div id="agenda"></div>
+      <button class="alt" id="agBook" style="width:100%;margin-top:12px" hidden>+ Marcar neste dia</button>
+    </div>
+    <div class="stack">
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h3>Aguardam caução</h3><span class="muted" id="pcN"></span></div>
+      <p class="muted" style="margin:0 0 6px">Clientes com mais faltas do que o limite: a hora fica reservada, mas só fica confirmada quando carregares em <b>Caução paga</b>. As outras marcações ficam confirmadas sozinhas.</p>
+      <div id="pc"></div>
+    </div>
+    <div class="box">
+      <h3>Avisar na hora certa</h3>
+      <p class="muted" style="margin:0 0 6px">Clientes cuja unha já está a crescer e sem marcação futura.</p>
+      <div id="due"></div>
+    </div>
+    </div>
+  </div>
+  </section>
+  <section class="tabp" data-tab="marcar" hidden>
+  <div class="grid2 one">
+    <div class="box" id="bookBox">
+      <h3>Marcar cliente</h3>
+      <p class="muted" style="margin:0 0 8px">Para marcações por telefone, mensagem ou ao balcão.</p>
+      <div class="segm" role="group" aria-label="Tipo de cliente">
+        <button type="button" id="mOld" aria-pressed="true">Cliente registada</button>
+        <button type="button" id="mNew" aria-pressed="false">Nova cliente</button>
+      </div>
+      <div id="pOld">
+        <label for="nQ">Procurar cliente</label><input id="nQ" type="search" placeholder="Nome, contacto ou email" autocomplete="off">
+        <label for="nC">Cliente</label><select id="nC"></select>
+      </div>
+      <div id="pNew" hidden>
+        <div class="two"><span><label for="xF">Nome</label><input id="xF" autocomplete="off" placeholder="Ex.: Ana"></span>
+        <span><label for="xL">Apelido</label><input id="xL" autocomplete="off" placeholder="Ex.: Martins"></span></div>
+        <label for="xP">Contacto (WhatsApp)</label><input id="xP" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: 912 345 678">
+        <label for="xE">Email</label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
+      </div>
+      <label for="nS">Serviço</label><select id="nS"></select>
+      <div class="lbl">Dia</div><input id="nD" type="hidden"><div id="nCal"></div><div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div>
+      <div class="lbl" id="nHl">Horas livres</div>
+      <div class="slots" id="nH" role="group" aria-labelledby="nHl"></div>
+      <p class="muted" id="nInfo" style="margin:8px 0 0"></p>
+      <button class="pk" id="nB" style="margin-top:12px;width:100%">Marcar</button>
+    </div>
+  </div>
+  </section>
+  <section class="tabp" data-tab="clientes" hidden>
+  <div class="grid2 cli">
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h3>Clientes</h3><span class="muted" id="cCount"></span></div>
+      <input id="q" type="search" placeholder="Procurar por nome, contacto ou email" aria-label="Procurar clientes">
+      <div id="clients" style="margin-top:8px"></div>
+    </div>
+    <div class="stack">
+    <div class="box" id="blkBox">
+      <h3>Clientes bloqueadas</h3>
+      <p class="muted" style="margin:0 0 6px">Quem tiver este email ou telemóvel não consegue marcar pela app. Tu continuas a poder marcá-la aqui no painel.</p>
+      <label for="bV">Email ou telemóvel</label><input id="bV" maxlength="120" autocomplete="off" placeholder="Ex.: nome@gmail.com ou 912 345 678">
+      <label for="bR">Motivo (só tu vês)</label><input id="bR" maxlength="80" placeholder="Ex.: Faltou sem avisar">
+      <button class="pk" id="bB" style="width:100%;margin-top:12px">Bloquear</button>
+      <div id="bList" style="margin-top:10px"></div>
+    </div>
+    </div>
+  </div>
+  </section>
+  <section class="tabp" data-tab="resumo" hidden>
+  <div class="box">
+    <div class="calh"><button class="calnav" id="rPrev" aria-label="Mês anterior">‹</button><b id="rMes"></b><button class="calnav" id="rNext" aria-label="Mês seguinte">›</button></div>
+    <div id="rep"><p class="muted">A carregar…</p></div>
+  </div>
+  <div class="box">
+    <div class="row" style="justify-content:space-between"><h3>Avaliações das clientes</h3><span class="muted" id="rvN"></span></div>
+    <p class="muted" style="margin:0 0 6px">A cliente pode avaliar a visita na app depois de carregares em <b>Concluir</b>. Escolhe as que aparecem na app.</p>
+    <div id="rvList"></div>
+  </div>
+  </section>
+  <section class="tabp" data-tab="estudio" hidden>
+  <nav class="subnav" id="subnav" aria-label="Partes do estúdio">
+    <button type="button" data-sub="stock">Stock<span class="bdg" id="tbS" hidden></span></button>
+    <button type="button" data-sub="horario">Horário</button>
+    <button type="button" data-sub="servicos">Serviços</button>
+    <button type="button" data-sub="galeria">Galeria</button>
+  </nav>
+  <div class="subp" data-sub="stock">
+  <div class="box" id="stockBox">
+    <div class="row" style="justify-content:space-between"><h3>Stock</h3><button class="alt" id="pAdd" style="min-height:38px;font-size:14px">+ Produto</button></div>
+    <p class="muted" style="margin:0 0 6px">Quando carregas em <b>Concluir</b> numa visita, o que esse serviço gasta é descontado sozinho. Avisa quando um produto chega ao mínimo.</p>
+    <div id="pList"></div>
+  </div>
+  </div>
+  <div class="subp" data-sub="horario" hidden>
+  <div class="grid2">
+    <div class="box">
+      <h3>Horário de trabalho</h3>
+      <p class="muted" style="margin:0 0 6px">Segunda a sábado. As clientes só veem as horas livres dentro deste horário.</p>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
+          <div><label for="sOpen">Abre</label><input id="sOpen" type="time"></div>
+          <div><label for="sClose">Fecha</label><input id="sClose" type="time"></div>
+          <div><label for="sL1">Almoço das</label><input id="sL1" type="time"></div>
+          <div><label for="sL2">às</label><input id="sL2" type="time"></div>
+        </div>
+        <label for="sBuf">Tempo de limpeza entre clientes (minutos)</label><input id="sBuf" type="number" min="0" max="60" step="5" placeholder="0">
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Fica bloqueado depois de cada marcação, para higienizar. 0 = sem pausa.</p>
+        <button class="pk" id="save" style="width:100%;margin-top:16px">Guardar horário</button>
+    </div>
+    <div class="box" id="closedBox">
+      <h3>Dias fechados</h3>
+      <p class="muted" style="margin:0 0 6px">Feriados, férias e folgas. Nestes dias ninguém consegue marcar.</p>
+      <div class="two"><span><label for="cD1">De</label><input id="cD1" type="date"></span><span><label for="cD2">Até (opcional)</label><input id="cD2" type="date"></span></div>
+      <label for="cR">Motivo</label><input id="cR" maxlength="60" placeholder="Ex.: Férias, Feriado municipal">
+      <button class="pk" id="cB" style="width:100%;margin-top:12px">Fechar estes dias</button>
+      <button class="alt" id="cH" style="width:100%;margin-top:8px"></button>
+      <div id="cList" style="margin-top:10px"></div>
+    </div>
+  </div>
+  </div>
+  <div class="subp" data-sub="servicos" hidden>
+  <div class="grid2 cli">
+    <div class="box">
+      <h3>Serviços e preços</h3>
+      <p class="muted" style="margin:0 0 6px">O que as clientes podem marcar na app, com a duração e o preço.</p>
+        <div class="muted svc" style="border:0"><span>Nome e descrição</span><span>Min</span><span>Preço €</span><span></span></div>
+        <div id="svcs"></div>
+        <button class="alt" id="addSvc" style="margin-top:8px">+ Serviço</button>
+        <button class="pk" data-save style="width:100%;margin-top:16px">Guardar serviços</button>
+    </div>
+    <div class="box">
+      <h3>Estúdio e cartão</h3>
+        <label for="sName">Nome do estúdio</label><input id="sName">
+        <label for="sPrize">Prémio na 10.ª visita</label><input id="sPrize">
+        <label for="sDays">Aviso de manutenção ao fim de (dias)</label><input id="sDays" type="number" min="7" max="60">
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Passados estes dias sem marcação, a cliente aparece em <b>Avisar na hora certa</b>.</p>
+        <button class="pk" data-save style="width:100%;margin-top:16px">Guardar</button>
+    </div>
+  </div>
+  </div>
+  <div class="subp" data-sub="galeria" hidden>
+  <div class="grid2 cli">
+    <div class="box" id="galBox">
+      <h3>Galeria de trabalhos</h3>
+      <p class="muted" style="margin:0 0 6px">As fotos aparecem na app das clientes em "Os nossos trabalhos". Podes escolher várias de uma vez; são reduzidas automaticamente.</p>
+      <label class="pk upl" for="gF">+ Adicionar fotos</label><input id="gF" type="file" accept="image/*" multiple hidden>
+      <div id="gList"></div>
+    </div>
+    <div class="box">
+      <h3>QR na mesa</h3>
+      <p class="muted" style="margin:0">Imprime e põe na mesa. A cliente lê uma vez e fica com o cartão e as marcações.</p>
+      <div class="qr" id="qr" aria-label="QR code da app da cliente"></div>
+      <p class="muted center" id="cliUrl" style="overflow-wrap:anywhere"></p>
+    </div>
+  </div>
+  </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const { feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots } = U;
+const db = U.sb();
+let set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
+const toMin = v => { const [h, m] = (v || '0:0').split(':').map(Number); return h * 60 + m; };
+const cliUrl = new URL('./', location.href).href;
+
+async function loadAll() {
+  const ms = ui.agYm + '-01', me = iso(new Date(+ui.agYm.slice(0, 4), +ui.agYm.slice(5, 7), 0));
+  const a7 = iso(addD(new Date(), -7)), a60 = iso(addD(new Date(), 365));
+  const ms7 = iso(addD(parse(ms), -7)), me7 = iso(addD(parse(me), 7)); // semana que atravessa o mês
+  const from = ms7 < a7 ? ms7 : a7, to = me7 > a60 ? me7 : a60;
+  const [a, b, c, d] = await Promise.all([
+    db.from('settings').select('*').eq('id', 1).single(),
+    db.from('services').select('*').order('ord'),
+    db.from('clients').select('*').order('created_at', { ascending: false }),
+    db.from('bookings').select('*').gte('day', from).lte('day', to)
+  ]);
+  for (const r of [a, b, c, d]) if (r.error) throw r.error;
+  set = a.data; svcs = b.data; clients = c.data; bookings = d.data;
+  const cd = await db.from('closed_days').select('*').gte('day', from < today() ? from : iso(addD(new Date(), -31))).order('day');
+  closedOK = !cd.error; closed = {}; (cd.data || []).forEach(x => closed[x.day] = x.reason);
+  let bl; try { bl = await db.from('blocked_contacts').select('*').order('created_at', { ascending: false }); } catch (e) { bl = { error: e }; }
+  blockedOK = !!bl && !bl.error; blocked = (bl && bl.data) || [];
+  try { const [pr, sp] = await Promise.all([db.from('products').select('*').order('ord').order('name'), db.from('service_products').select('*')]);
+    stockOK = !pr.error; products = pr.data || []; svcProd = (sp && sp.data) || []; } catch (e) { stockOK = false; products = []; svcProd = []; }
+  const fl = await db.from('bookings').select('client_id,day').eq('status', 'faltou');
+  faltasAll = fl.error ? [] : fl.data || [];
+}
+// email em minúsculas; telemóvel só algarismos, com 351 à frente (como no registo)
+const ckey = v => { v = String(v || '').trim(); if (v.includes('@')) return v.toLowerCase(); const d = v.replace(/\D/g, ''); return d.length === 9 ? '351' + d : d; };
+const isBlocked = c => blocked.some(b => b.value === ckey(c.email) || b.value === ckey(c.phone));
+const blockedWho = v => clients.find(c => ckey(c.email) === v || ckey(c.phone) === v);
+const cli = id => clients.find(c => c.id === id) || { first_name: '?', last_name: '', stamps: 0, phone: '' };
+const svc = id => svcs.find(s => s.id === id) || { name: '?', minutes: 30, price: 0 };
+const fullName = c => nome(c.first_name) + ' ' + nome(c.last_name);
+const live = b => b.status === 'marcada' || b.status === 'caucao';
+const upcoming = id => bookings.filter(b => b.client_id === id && live(b) && b.day >= today());
+// faltas de cada cliente (desde a última vez que as perdoaste) e quem precisa de caução
+let faltasAll = [];
+// ---------- Stock ----------
+let products = [], svcProd = [], stockOK = true;
+const low = () => products.filter(p => Number(p.qty) <= Number(p.min_qty));
+const qf = v => (Math.round(Number(v) * 100) / 100).toLocaleString('pt-PT');
+function stockForm(p) {
+  const amt = sid => { const x = svcProd.find(r => r.product_id === (p && p.id) && r.service_id === sid); return x ? qf(x.amount) : ''; };
+  return `<form class="ficha" id="pForm" data-pid="${p ? p.id : ''}">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:0 10px"><div><label for="pN">Produto</label><input id="pN" required maxlength="80" value="${esc(p ? p.name : '')}" placeholder="Ex.: Gel construtor"></div>
+      <div><label for="pU">Unidade</label><input id="pU" maxlength="12" value="${esc(p ? p.unit : 'un')}" placeholder="un, g, ml, frasco"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div><label for="pQ">Tenho agora</label><input id="pQ" type="number" step="0.5" min="0" value="${p ? qf(p.qty).replace(',', '.') : ''}" required></div>
+      <div><label for="pM">Avisar quando chegar a</label><input id="pM" type="number" step="0.5" min="0" value="${p ? qf(p.min_qty).replace(',', '.') : ''}" placeholder="Ex.: 2"></div></div>
+    <label>Gasto por visita <span class="muted" style="font-weight:400">(deixa vazio se o serviço não usa)</span></label>
+    ${svcs.filter(x => x.active !== false).map(x => `<div class="sprow"><span>${esc(x.name)}</span><input type="number" step="0.5" min="0" data-spa="${x.id}" value="${String(amt(x.id)).replace(',', '.')}" placeholder="0" aria-label="Gasto em ${esc(x.name)}"></div>`).join('')}
+    <div class="row" style="justify-content:space-between;margin-top:12px">${p ? `<button type="button" class="alt" data-pdel="${p.id}">Apagar produto</button>` : '<span></span>'}<span class="row" style="gap:8px"><button type="button" class="alt" id="pX">Cancelar</button><button class="pk">Guardar</button></span></div>
+  </form>`;
+}
+function renderStock() {
+  badge('tbE', low().length);
+  if (!stockOK) { $('pList').innerHTML = '<p class="muted">Para usar o stock, corre primeiro <b>supabase/stock.sql</b> no SQL Editor.</p>'; $('pAdd').hidden = true; return; }
+  $('pAdd').hidden = false;
+  const rows = products.map((p, i) => { const lo = Number(p.qty) <= Number(p.min_qty), uses = svcProd.filter(r => r.product_id === p.id).map(r => svc(r.service_id).name);
+    return ui.pEdit === p.id ? stockForm(p) : `<div class="cl stk ${lo ? 'lo' : ''}"><div class="pmv"><button type="button" class="alt mv" data-pup="${p.id}" aria-label="Subir ${esc(p.name)}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="alt mv" data-pdn="${p.id}" aria-label="Descer ${esc(p.name)}" ${i === products.length - 1 ? 'disabled' : ''}>▼</button></div><div class="pinf"><b>${esc(p.name)}</b> ${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}<br>
+      <span class="muted" style="font-size:13px">Mínimo ${qf(p.min_qty)} ${esc(p.unit)}${uses.length ? ' · gasto em: ' + esc(uses.join(', ')) : ' · sem gasto automático'}</span></div>
+      <div class="row" style="gap:6px"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)} <small>${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button><button class="alt" data-prep="${p.id}" style="min-height:38px;font-size:13px">Repor</button><button class="alt" data-pedit="${p.id}" style="min-height:38px;font-size:13px">Editar</button></div></div>`; });
+  $('pList').innerHTML = (ui.pEdit === 'novo' ? stockForm(null) : '') + (rows.length ? rows.join('') : ui.pEdit === 'novo' ? '' : '<p class="muted">Ainda sem produtos. Carrega em <b>+ Produto</b> (ex.: gel construtor, top coat, limas, algodão).</p>');
+  if ($('pX')) $('pX').onclick = () => { ui.pEdit = null; renderStock(); };
+}
+async function setQty(id, q) { const p = products.find(x => x.id === id); q = Math.max(0, Math.round(q * 100) / 100);
+  const r = await db.from('products').update({ qty: q }).eq('id', id); if (r.error) return toast(errMsg(r.error)); p.qty = q; renderStock(); render(); }
+// mudar a ordem: troca com o vizinho e grava a nova ordem de todos
+async function moveProd(id, dir) { const i = products.findIndex(x => x.id === id), j = i + dir; if (i < 0 || j < 0 || j >= products.length) return;
+  [products[i], products[j]] = [products[j], products[i]]; renderStock();
+  const ch = products.map((p, k) => ({ p, k: k + 1 })).filter(x => x.p.ord !== x.k);
+  const rs = await Promise.all(ch.map(x => db.from('products').update({ ord: x.k }).eq('id', x.p.id)));
+  const bad = rs.find(r => r.error); if (bad) { toast(errMsg(bad.error)); return reload(); } ch.forEach(x => { x.p.ord = x.k; });
+  const b = document.querySelector(`[data-${dir < 0 ? 'pup' : 'pdn'}="${id}"]`); if (b && !b.disabled) b.focus(); }
+$('pAdd').onclick = () => { ui.pEdit = 'novo'; renderStock(); $('pN').focus(); };
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('#pForm'); if (!f) return; e.preventDefault();
+  const v = { name: $('pN').value.trim(), unit: $('pU').value.trim() || 'un', qty: Math.max(0, +$('pQ').value || 0), min_qty: Math.max(0, +$('pM').value || 0) };
+  let id = f.dataset.pid;
+  const r = id ? await db.from('products').update(v).eq('id', id) : await db.from('products').insert({ ...v, ord: products.reduce((m, x) => Math.max(m, x.ord || 0), 0) + 1 }).select().single();
+  if (r.error) return toast(errMsg(r.error)); if (!id) id = r.data.id;
+  const set_ = [...f.querySelectorAll('[data-spa]')].map(i => ({ service_id: +i.dataset.spa, product_id: id, amount: +i.value || 0 }));
+  const del = set_.filter(x => !x.amount).map(x => x.service_id), up = set_.filter(x => x.amount > 0);
+  if (del.length) { const d = await db.from('service_products').delete().eq('product_id', id).in('service_id', del); if (d.error) return toast(errMsg(d.error)); }
+  if (up.length) { const u = await db.from('service_products').upsert(up); if (u.error) return toast(errMsg(u.error)); }
+  ui.pEdit = null; toast('Produto guardado'); reload();
+});
+const faltas = c => faltasAll.filter(f => f.client_id === c.id && (!c.faltas_desde || f.day >= c.faltas_desde)).length;
+const maxF = () => set.max_faltas ?? 3;
+const needsDep = c => faltas(c) > maxF();
+const deposits = () => bookings.filter(b => b.status === 'caucao' && b.day >= today()).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
+const isDue = c => c.last_visit && diff(c.last_visit, today()) >= set.reminder_days - 2 && !upcoming(c.id).length;
+
+function waLink(c) {
+  const left = Math.max(0, N - 1 - c.stamps), p = set.prize.toLowerCase();
+  const msg = left ? `Olá ${nome(c.first_name)}! Hora da manutenção! Faltam só ${left} visita${left > 1 ? 's' : ''} pro seu ${p} 💅 Marca aqui: ${cliUrl}`
+                   : `Olá ${nome(c.first_name)}! Hora da manutenção! A sua próxima visita tem ${p} 💅 Marca aqui: ${cliUrl}`;
+  return 'https://wa.me/' + encodeURIComponent(c.phone) + '?text=' + encodeURIComponent(msg);
+}
+
+// Confirmações: guardadas na base de dados (coluna confirmed); sem a coluna, ficam neste aparelho
+const LS = 'az-confirmadas', localConf = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } };
+const isConf = b => 'confirmed' in b ? !!b.confirmed : localConf().includes(b.id);
+const toConfirm = () => bookings.filter(b => b.status === 'marcada' && b.day >= today() && !isConf(b)).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
+function confMsg(b) {
+  const c = cli(b.client_id), s = svc(b.service_id);
+  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}\n💶 ${eur(b.price)}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
+}
+const confLink = b => 'https://wa.me/' + encodeURIComponent(cli(b.client_id).phone) + '?text=' + encodeURIComponent(confMsg(b));
+async function markConf(id) {
+  const b = bookings.find(x => x.id === id); if (!b || isConf(b)) return;
+  if ('confirmed' in b) { const r = await db.from('bookings').update({ confirmed: true }).eq('id', id); if (r.error) return toast(errMsg(r.error)); b.confirmed = true; }
+  else localStorage.setItem(LS, JSON.stringify([...localConf(), id].slice(-500)));
+  render();
+}
+const confBtn = (b, label) => `<a class="wa" href="${esc(confLink(b))}" target="_blank" rel="noopener" data-conf="${b.id}">${label}</a>`;
+
+function render() {
+  const t = today(), active = b => b.status !== 'cancelada';
+  const dueL = clients.filter(isDue);
+  $('kpis').innerHTML = [
+    [bookings.filter(b => b.day === t && active(b)).length, 'marcações hoje'],
+    [bookings.filter(b => live(b) && b.day >= t).length, 'marcações futuras'],
+    [deposits().length, 'aguardam caução', deposits().length ? 'hot' : ''],
+    [dueL.length, 'para avisar'],
+    ...(low().length ? [[low().length, 'produto(s) a terminar', 'hot']] : []),
+    [clients.filter(c => c.stamps >= 2 || c.last_visit).length + '/' + clients.length, 'clientes com visitas']
+  ].map(k => `<div class="kpi ${k[2] || ''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+
+  const cnt = d => bookings.filter(b => b.day === d && active(b)).length;
+  $('agDays').innerHTML = month(ui.agYm, ui.agDay, d => { const n = cnt(d); return { cls: (n ? 'tem' : '') + (closed[d] ? ' fech' : ''), badge: n || null, label: closed[d] ? 'fechado: ' + closed[d] : n ? n + ' marcações' : (parse(d).getDay() === 0 ? 'domingo' : '') }; }, true, true);
+  $('agDay').textContent = ui.agDay === t ? 'HOJE' : nice(ui.agDay).toUpperCase();
+  $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : '';
+  const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
+  $('vDia').setAttribute('aria-pressed', ui.view !== 'sem'); $('vSem').setAttribute('aria-pressed', ui.view === 'sem');
+  $('agenda').innerHTML = list.length ? list.map(b => { const c = cli(b.client_id), s = svc(b.service_id), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
+    return `<div class="bk"><div class="t">${hm(b.start_min)}</div><div>
+      <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
+      ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
+      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(svc(b.service_id).price / 2)}</span>
+      ${!done && disc ? ' <span class="tag y">10.ª VISITA -50%</span>' : ''}
+      ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
+      ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
+      ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-del="${b.id}">Cancelar</button></div>`}
+    </div></div>`; }).join('') : '<p class="muted">Sem marcações neste dia.</p>';
+  if (ui.view === 'sem') {
+    const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i)));
+    $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[5]).toUpperCase().replace(/^\S+ /, '');
+    $('agenda').innerHTML = `<div class="row" style="justify-content:space-between;margin:6px 0 8px"><button class="alt" data-wk="-7" style="min-height:36px;font-size:13px">‹ Semana anterior</button><button class="alt" data-wk="7" style="min-height:36px;font-size:13px">Semana seguinte ›</button></div>
+    <div class="wk">${days.map(d => { const l = bookings.filter(b => b.day === d && active(b)).sort((a, b) => a.start_min - b.start_min);
+      return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${l.map(b => { const c = cli(b.client_id), s = svc(b.service_id);
+        return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
+  }
+
+  $('due').innerHTML = dueL.length ? dueL.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b><br><span class="muted">Última visita há ${diff(c.last_visit, t)} dias · ${Math.min(c.stamps, N)}/${N}</span></div><a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener">Avisar no WhatsApp</a></div>`).join('')
+    : '<p class="muted">Ninguém para avisar hoje.</p>';
+
+  const tc = deposits();
+  $('pc').innerHTML = tc.length ? tc.map(b => { const c = cli(b.client_id); return `<div class="cl"><div><b>${esc(fullName(c))}</b> <span class="tag red">${faltas(c)} FALTAS</span><br><span class="muted">${nice(b.day)}, ${hm(b.start_min)} · ${esc(svc(b.service_id).name)} · caução <b>${eur(b.price)}</b></span></div><div class="cact"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div></div>`; }).join('')
+    : '<p class="muted">Nenhuma marcação à espera de caução ✓</p>';
+  $('pcN').textContent = tc.length ? tc.length + ' por pagar' : '';
+  badge('tbA', tc.length + dueL.length);
+  $('agBook').hidden = !(ui.agDay >= t && !closed[ui.agDay] && parse(ui.agDay).getDay() !== 0);
+  $('agBook').textContent = '+ Marcar ' + (ui.agDay === t ? 'hoje' : 'neste dia');
+  renderClosed(); renderBlocked(); renderStock();
+  renderClients();
+
+  fillBook();
+}
+const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n || ''; if (id === 'tbE') badge('tbS', n); };
+const TABS = ['agenda', 'marcar', 'clientes', 'resumo', 'estudio'];
+function tab(n) {
+  if (!TABS.includes(n)) n = 'agenda';
+  document.querySelectorAll('.tabp').forEach(x => x.hidden = x.dataset.tab !== n);
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === n)));
+  try { localStorage.setItem('painel-tab', n); } catch (e) {}
+  if (location.hash !== '#' + n) history.replaceState(null, '', '#' + n);
+  if (n === 'resumo' && set) { report().catch(() => {}); loadReviews().catch(() => {}); }
+  if (n === 'estudio' && set) loadGallery().catch(() => {});
+}
+const SUBS = ['stock', 'horario', 'servicos', 'galeria'];
+function sub(n) {
+  if (!SUBS.includes(n)) n = 'stock';
+  document.querySelectorAll('.subp').forEach(x => x.hidden = x.dataset.sub !== n);
+  document.querySelectorAll('#subnav [data-sub]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sub === n)));
+  try { localStorage.setItem('painel-sub', n); } catch (e) {}
+  if (n === 'galeria' && set) loadGallery().catch(() => {});
+}
+$('subnav').onclick = e => { const b = e.target.closest('[data-sub]'); if (b) sub(b.dataset.sub); };
+document.addEventListener('click', e => { if (e.target.closest('[data-save]')) $('save').click(); });
+{ let s0; try { s0 = localStorage.getItem('painel-sub'); } catch (e) {} sub(s0); }
+$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab(b.dataset.tab); window.scrollTo({ top: 0 }); } };
+$('agBook').onclick = () => { $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); render(); tab('marcar'); window.scrollTo({ top: 0 }); };
+{ let t0 = location.hash.slice(1); try { t0 = t0 || localStorage.getItem('painel-tab'); } catch (e) {} tab(t0); }
+function renderClients() {
+  const q = ui.q.trim().toLowerCase();
+  const l = clients.filter(c => !q || (fullName(c) + ' ' + c.phone + ' ' + c.email).toLowerCase().includes(q));
+  $('cCount').textContent = clients.length ? clients.length + ' no total' : '';
+  $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
+    : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">+${esc(c.phone)} · ${esc(c.email)}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
+      <div class="cact"><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
+    : '<p class="muted">Nenhuma cliente encontrada.</p>';
+}
+// Ficha de cliente: só tu vês (alergias aparecem também na agenda)
+function fichaForm(c) {
+  if (!('allergies' in c)) return `<div class="ficha"><p class="muted" style="margin:0">Para usar a ficha, corre primeiro <b>supabase/bloco1.sql</b> no SQL Editor.</p></div>`;
+  const vis = bookings.filter(b => b.client_id === c.id && b.status === 'concluida').length;
+  return `<form class="ficha" data-fid="${c.id}">
+    <label for="fA">⚠ Alergias e cuidados</label><textarea id="fA" rows="2" maxlength="500" placeholder="Ex.: alergia ao acrílico, unhas frágeis">${esc(c.allergies)}</textarea>
+    <label for="fP">💅 Preferências</label><textarea id="fP" rows="2" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
+    <label for="fN">🔒 Notas privadas</label><textarea id="fN" rows="3" maxlength="1500" placeholder="Só tu vês isto">${esc(c.notes)}</textarea>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted" style="font-size:13px">Cliente desde ${nice(String(c.created_at).slice(0, 10))}${vis ? ' · ' + vis + ' visita(s) feitas recentemente' : ''}</span><button class="pk">Guardar ficha</button></div>
+  </form>`;
+}
+
+// Resumo do mês: faturação, visitas, faltas, serviços mais procurados e ocupação
+let repYm = ymOf(today());
+async function report() {
+  const [y, m] = repYm.split('-').map(Number), d1 = repYm + '-01', d2 = iso(new Date(y, m, 0));
+  const p1 = iso(new Date(y, m - 2, 1)), p2 = iso(new Date(y, m - 1, 0));
+  $('rMes').textContent = MOL[m - 1][0].toUpperCase() + MOL[m - 1].slice(1) + ' ' + y;
+  const r = await db.from('bookings').select('*').gte('day', p1).lte('day', d2);
+  if (r.error) { $('rep').innerHTML = `<p class="muted">${esc(errMsg(r.error))}</p>`; return; }
+  const all = r.data || [], cur = all.filter(b => b.day >= d1 && b.day <= d2), prev = all.filter(b => b.day <= p2);
+  const sum = l => l.reduce((a, b) => a + Number(b.price), 0);
+  const done = cur.filter(b => b.status === 'concluida'), fut = cur.filter(b => (b.status === 'marcada' || b.status === 'caucao') && b.day >= today());
+  const miss = cur.filter(b => b.status === 'faltou'), canc = cur.filter(b => b.status === 'cancelada');
+  const fat = sum(done), fatPrev = sum(prev.filter(b => b.status === 'concluida')), prevNo = sum(fut);
+  const occ = [...done, ...fut], usedMin = occ.reduce((a, b) => a + b.end_min - b.start_min, 0);
+  let openMin = 0; for (let d = parse(d1); iso(d) <= d2; d = addD(d, 1)) if (d.getDay() !== 0 && !closed[iso(d)]) openMin += (set.close_min - set.open_min) - (set.lunch_end - set.lunch_start);
+  const occP = openMin ? Math.round(usedMin / openMin * 100) : 0;
+  const by = {}; occ.concat(miss).forEach(b => { const n = svc(b.service_id).name; (by[n] = by[n] || { n: 0, v: 0 }).n++; if (b.status === 'concluida') by[n].v += Number(b.price); });
+  const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n), max = top.length ? top[0][1].n : 1;
+  const newC = clients.filter(c => String(c.created_at).slice(0, 7) === repYm).length;
+  const people = new Set(done.map(b => b.client_id)).size;
+  const delta = fatPrev ? Math.round((fat - fatPrev) / fatPrev * 100) : null;
+  const k = (v, l, x) => `<div class="kpi"><b>${v}</b><span>${l}</span>${x ? `<small>${x}</small>` : ''}</div>`;
+  $('rep').innerHTML = `
+    <div class="kpis rk">
+      ${k(eur(fat), 'faturado (visitas feitas)', delta == null ? '' : (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + '% vs. mês anterior')}
+      ${k(eur(prevNo), 'ainda por fazer', fut.length + ' marcação(ões)')}
+      ${k(done.length, 'visitas feitas', people + ' cliente(s) diferentes')}
+      ${k(done.length ? eur(fat / done.length) : '–', 'valor médio por visita')}
+      ${k(occP + '%', 'ocupação da agenda', Math.round(usedMin / 60) + ' h de ' + Math.round(openMin / 60) + ' h')}
+      ${k(miss.length, 'faltas', canc.length + ' cancelada(s)')}
+      ${k(newC, 'clientes novas')}
+    </div>
+    <h3 style="margin-top:18px">Serviços mais procurados</h3>
+    ${top.length ? top.map(([n, v]) => `<div class="rbar"><div class="row" style="justify-content:space-between"><b>${esc(n)}</b><span class="muted">${v.n} marcação(ões)${v.v ? ' · ' + eur(v.v) : ''}</span></div><i style="width:${Math.max(4, v.n / max * 100)}%"></i></div>`).join('') : '<p class="muted">Sem marcações neste mês.</p>'}
+    <p class="muted" style="font-size:13px;margin-top:14px">O faturado conta só as visitas concluídas, com o preço registado (já com os -50% da 10.ª visita). Não substitui a faturação certificada.</p>`;
+}
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form.ficha[data-fid]'); if (!f) return; e.preventDefault();
+  const id = f.dataset.fid, v = { allergies: $('fA').value.trim(), prefs: $('fP').value.trim(), notes: $('fN').value.trim() };
+  const r = await db.from('clients').update(v).eq('id', id); if (r.error) return toast(errMsg(r.error));
+  Object.assign(cli(id), v); ui.ficha = null; toast('Ficha guardada'); render();
+});
+// ---------- Avaliações ----------
+let reviews = [];
+async function loadReviews() {
+  const r = await db.from('reviews').select('*').order('created_at', { ascending: false }).limit(100);
+  if (r.error) { $('rvList').innerHTML = '<p class="muted">Para ver as avaliações, corre primeiro <b>supabase/bloco2.sql</b> no SQL Editor.</p>'; return; }
+  reviews = r.data || [];
+  const avg = reviews.length ? reviews.reduce((a, v) => a + v.stars, 0) / reviews.length : 0;
+  $('rvN').textContent = reviews.length ? '★ ' + avg.toFixed(1).replace('.', ',') + ' · ' + reviews.length : '';
+  $('rvList').innerHTML = reviews.length ? reviews.map(v => { const c = cli(v.client_id), b = bookings.find(x => x.id === v.booking_id);
+    return `<div class="cl"><div><b>${esc(fullName(c))}</b> <span class="stars-ro">${'★'.repeat(v.stars)}</span><span style="color:#d9cbb9">${'★'.repeat(5 - v.stars)}</span><br>${v.comment ? `<span>“${esc(v.comment)}”</span><br>` : ''}<span class="muted" style="font-size:13px">${nice(String(v.created_at).slice(0, 10))}${b ? ' · ' + esc(svc(b.service_id).name) : ''}</span></div>
+      <button class="${v.visible ? 'gr' : 'alt'}" data-rvis="${v.booking_id}" aria-pressed="${v.visible}">${v.visible ? 'Na app ✓' : 'Mostrar na app'}</button></div>`; }).join('')
+    : '<p class="muted">Ainda sem avaliações.</p>';
+}
+// ---------- Galeria ----------
+let galRows = [];
+const galUrl = p => window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');
+async function loadGallery() {
+  const r = await db.from('gallery').select('*').order('ord').order('created_at', { ascending: false });
+  if (r.error) { $('gList').innerHTML = '<p class="muted">Para usar a galeria, corre primeiro <b>supabase/bloco2.sql</b> no SQL Editor.</p>'; return; }
+  galRows = r.data || [];
+  $('gList').innerHTML = galRows.length ? `<div class="galp">${galRows.map(g => `<figure><img src="${esc(galUrl(g.path))}" alt="" loading="lazy"><input value="${esc(g.caption)}" maxlength="80" placeholder="Legenda" data-gcap="${g.id}" aria-label="Legenda"><button class="alt" data-gdel="${g.id}">Apagar</button></figure>`).join('')}</div>` : '<p class="muted" style="margin-top:10px">Ainda sem fotos.</p>';
+}
+// reduz a foto para no máximo 1600 px (JPEG), para carregar depressa no telemóvel
+function shrink(file) {
+  return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(new Error('foto')), 'image/jpeg', 0.84); };
+    img.onerror = () => no(new Error('Não foi possível ler a foto')); img.src = u; });
+}
+$('gF').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  let n = 0; toast('A enviar ' + files.length + ' foto(s)…');
+  for (const f of files) {
+    try { const blob = await shrink(f), path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const up = await db.storage.from('galeria').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+      const ins = await db.from('gallery').insert({ path }); if (ins.error) throw ins.error; n++;
+    } catch (x) { toast('Uma foto falhou: ' + (x.message || x)); }
+  }
+  if (n) toast(n + ' foto(s) adicionada(s)'); loadGallery();
+};
+$('gList').addEventListener('change', async e => { const i = e.target.closest('[data-gcap]'); if (!i) return;
+  const r = await db.from('gallery').update({ caption: i.value.trim() }).eq('id', i.dataset.gcap); toast(r.error ? errMsg(r.error) : 'Legenda guardada'); });
+
+$('rPrev').onclick = () => { repYm = ymAdd(repYm, -1); report(); };
+$('rNext').onclick = () => { repYm = ymAdd(repYm, 1); report(); };
+
+function fillSettings() {
+  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = set.prize;
+  $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
+  $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);
+  $('svcs').innerHTML = svcs.filter(s => s.active !== false).map(s => `<div class="svc" data-id="${s.id}"><span><input value="${esc(s.name)}" aria-label="Nome do serviço" data-f="name"><input value="${esc(s.description || '')}" placeholder="Descrição" aria-label="Descrição" data-f="description" style="margin-top:4px;font-size:14px"></span><input type="number" min="15" max="300" step="5" value="${s.minutes}" aria-label="Minutos" data-f="minutes"><input type="number" min="0" step="0.5" value="${s.price}" aria-label="Preço" data-f="price"><span class="pmv"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></span></div>`).join(''); svcArrows();
+}
+
+async function act(fn, ok) {
+  try { const r = await fn(); if (r && r.error) throw r.error; if (ok) toast(ok); await reload(); }
+  catch (e) { toast(errMsg(e)); }
+}
+async function reload() { try { await loadAll(); render(); } catch (e) { toast(errMsg(e)); } }
+
+$('panel').addEventListener('click', e => {
+  const a = e.target.closest('a[data-conf]'); if (a) { setTimeout(() => markConf(a.dataset.conf), 300); return; }
+  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (d.delc) { const c = cli(d.delc), n = upcoming(c.id).length;
+    if (!confirm(`Apagar ${fullName(c)}?\n\nApaga também o cartão${n ? ' e ' + n + ' marcação(ões) futura(s)' : ''} e o histórico de marcações. Não dá para desfazer.`)) return;
+    act(() => db.from('clients').delete().eq('id', c.id), fullName(c) + ' apagada'); return; }
+  if (d.blk) { const c = cli(d.blk), n = upcoming(c.id).length;
+    if (!confirm(`Bloquear ${fullName(c)}?\n\nDeixa de conseguir marcar pela app (email e telemóvel).${n ? '\n\nTem ' + n + ' marcação(ões) futura(s): essas não são canceladas sozinhas.' : ''}`)) return;
+    const rows = [...new Set([ckey(c.email), ckey(c.phone)].filter(v => v.length >= 3))].map(value => ({ value, reason: fullName(c) }));
+    act(() => db.from('blocked_contacts').upsert(rows), fullName(c) + ' bloqueada'); return; }
+  if (d.unblk) { const c = cli(d.unblk); act(() => db.from('blocked_contacts').delete().in('value', [ckey(c.email), ckey(c.phone)]), fullName(c) + ' desbloqueada'); return; }
+  if (d.pm) { const p = products.find(x => x.id === d.pm); setQty(p.id, Number(p.qty) - 1); return; }
+  if (d.pp) { const p = products.find(x => x.id === d.pp); setQty(p.id, Number(p.qty) + 1); return; }
+  if (d.prep) { const p = products.find(x => x.id === d.prep), n = prompt(`Quanto chegou de ${p.name} (${p.unit})?`, ''); if (n == null) return; const k = +String(n).replace(',', '.'); if (!(k > 0)) return toast('Escreve um número maior que 0'); setQty(p.id, Number(p.qty) + k).then(() => toast(`+${qf(k)} ${p.unit} de ${p.name}`)); return; }
+  if (d.pup) { moveProd(d.pup, -1); return; }
+  if (d.pdn) { moveProd(d.pdn, 1); return; }
+  if (d.pedit) { ui.pEdit = d.pedit; renderStock(); return; }
+  if (d.pdel) { const p = products.find(x => x.id === d.pdel); if (!confirm(`Apagar ${p.name} do stock?`)) return; ui.pEdit = null; act(() => db.from('products').delete().eq('id', p.id), 'Produto apagado'); return; }
+  if (d.gdel) { const g = galRows.find(x => x.id === d.gdel); if (!g || !confirm('Apagar esta foto da galeria?')) return;
+    (async () => { await db.storage.from('galeria').remove([g.path]); const r = await db.from('gallery').delete().eq('id', g.id); toast(r.error ? errMsg(r.error) : 'Foto apagada'); loadGallery(); })(); return; }
+  if (d.rvis) { const v = reviews.find(x => x.booking_id === d.rvis);
+    (async () => { const r = await db.from('reviews').update({ visible: !v.visible }).eq('booking_id', v.booking_id); if (r.error) return toast(errMsg(r.error)); toast(v.visible ? 'Escondida da app' : 'Aparece na app'); loadReviews(); })(); return; }
+  if (d.ficha) { ui.ficha = ui.ficha === d.ficha ? null : d.ficha; renderClients(); if (ui.ficha && $('fA')) $('fA').focus(); return; }
+  if (d.forgive) { const c = cli(d.forgive);
+    if (!confirm(`Perdoar as ${faltas(c)} falta(s) de ${fullName(c)}?\n\nA contagem volta a 0 e deixa de pedir caução. O histórico fica guardado.`)) return;
+    act(() => db.from('clients').update({ faltas_desde: iso(addD(new Date(), 1)) }).eq('id', c.id), 'Faltas perdoadas'); return; }
+  if (d.dep) { t.disabled = true; act(() => db.from('bookings').update({ status: 'marcada', deposit_paid_at: new Date().toISOString(), confirmed: true }).eq('id', d.dep), 'Caução recebida: marcação confirmada'); return; }
+  if (d.unb) { act(() => db.from('blocked_contacts').delete().eq('value', d.unb), 'Desbloqueado'); return; }
+  if (d.reopen) { const ds = d.reopen.split(','); if (ds.length > 1 && !confirm('Reabrir ' + ds.length + ' dias?')) return; act(() => db.from('closed_days').delete().in('day', ds), ds.length === 1 ? 'Dia reaberto' : ds.length + ' dias reabertos'); }
+  else if (d.calnav && t.closest('#agDays')) { ui.agYm = ymAdd(ui.agYm, +d.calnav); reload(); }
+  else if (d.wk) { ui.agDay = iso(addD(parse(ui.agDay), +d.wk)); if (ymOf(ui.agDay) !== ui.agYm) { ui.agYm = ymOf(ui.agDay); reload(); } else render(); }
+  else if (d.wday) { ui.view = 'dia'; ui.agDay = d.wday; try { localStorage.setItem('painel-vista', 'dia'); } catch (e) {} render(); }
+  else if (t.id === 'vDia' || t.id === 'vSem') { ui.view = t.id === 'vSem' ? 'sem' : 'dia'; try { localStorage.setItem('painel-vista', ui.view); } catch (e) {} render(); }
+  else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
+  else if (d.done) { t.disabled = true; act(() => db.rpc('complete_visit', { p_booking: d.done }), 'Visita concluída'); }
+  else if (d.miss) act(() => db.from('bookings').update({ status: 'faltou' }).eq('id', d.miss), 'Marcada como falta');
+  else if (d.del) act(() => db.from('bookings').update({ status: 'cancelada' }).eq('id', d.del), 'Marcação cancelada');
+});
+$('q').oninput = e => { ui.q = e.target.value; renderClients(); };
+function closedGroups() {
+  const days = Object.keys(closed).filter(d => d >= today()).sort(), g = [];
+  for (const d of days) {
+    const last = g[g.length - 1];
+    if (last && closed[d] === last.reason && (diff(last.to, d) === 1 || (diff(last.to, d) === 2 && parse(iso(addD(parse(last.to), 1))).getDay() === 0))) { last.to = d; last.days.push(d); }
+    else g.push({ from: d, to: d, reason: closed[d], days: [d] });
+  }
+  return g;
+}
+function nextHolidayYear() {
+  const has = new Set(Object.entries(closed).filter(([, r]) => r === 'Natal').map(([d]) => +d.slice(0, 4)));
+  let y = new Date().getFullYear(); while (has.has(y)) y++; return y;
+}
+function renderClosed() {
+  if (!closedOK) { $('closedBox').querySelectorAll('input,button').forEach(x => x.disabled = true);
+    $('cList').innerHTML = '<p class="muted">Para usar isto, corre primeiro no Supabase o ficheiro <b>supabase/dias-fechados.sql</b>.</p>'; return; }
+  $('cD1').min = today(); $('cD2').min = $('cD1').value || today();
+  $('cH').textContent = '+ Feriados nacionais de ' + nextHolidayYear();
+  const all = closedGroups(), lim = iso(addD(new Date(), 365)), g = all.filter(x => x.from <= lim), more = all.length - g.length;
+  const ny = d => nice(d) + (d.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + d.slice(0, 4) : '');
+  $('cList').innerHTML = g.length ? g.map(x => `<div class="cl"><div><b>${x.from === x.to ? ny(x.from) : ny(x.from) + ' – ' + ny(x.to)}</b><br><span class="muted">${esc(x.reason)}</span></div><button class="alt" data-reopen="${x.days.join(',')}" style="min-height:38px;font-size:14px">Reabrir</button></div>`).join('') + (more ? `<p class="muted" style="margin:8px 0 0">E mais ${more} depois de ${nice(lim)} ${lim.slice(0, 4)}.</p>` : '')
+    : '<p class="muted">Nenhum dia fechado.</p>';
+}
+function renderBlocked() {
+  if (!blockedOK) { $('blkBox').querySelectorAll('input,button').forEach(x => x.disabled = true);
+    $('bList').innerHTML = '<p class="muted">Para usar isto, corre primeiro no Supabase o ficheiro <b>supabase/bloqueios.sql</b>.</p>'; return; }
+  $('bList').innerHTML = blocked.length ? blocked.map(b => { const c = blockedWho(b.value), show = b.value.includes('@') ? b.value : '+' + b.value;
+    return `<div class="cl"><div><b>${esc(show)}</b>${c ? '<br><span class="muted">' + esc(fullName(c)) + '</span>' : ''}${b.reason && (!c || b.reason !== fullName(c)) ? '<br><span class="muted">' + esc(b.reason) + '</span>' : ''}</div><button class="alt" data-unb="${esc(b.value)}" style="min-height:38px;font-size:14px">Desbloquear</button></div>`; }).join('')
+    : '<p class="muted">Ninguém bloqueado.</p>';
+}
+$('bB').onclick = () => {
+  const raw = $('bV').value.trim(), v = ckey(raw), reason = $('bR').value.trim();
+  if (raw.includes('@') ? !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw) : v.length < 9) return toast('Escreve um email ou um telemóvel válido');
+  if (blocked.some(b => b.value === v)) return toast('Já está bloqueado');
+  const c = blockedWho(v);
+  act(() => db.from('blocked_contacts').insert({ value: v, reason: reason || (c ? fullName(c) : '') }), 'Bloqueado' + (c ? ': ' + fullName(c) : '')).then(() => { $('bV').value = ''; $('bR').value = ''; });
+};
+$('cD1').onchange = () => { $('cD2').min = $('cD1').value; if ($('cD2').value && $('cD2').value < $('cD1').value) $('cD2').value = ''; };
+$('cB').onclick = async () => {
+  const a = $('cD1').value, b = $('cD2').value || a, reason = $('cR').value.trim() || 'Fechado';
+  if (!a) return toast('Escolhe o dia (ou o primeiro dia)');
+  if (b < a) return toast('O último dia tem de ser depois do primeiro');
+  if (diff(a, b) > 120) return toast('No máximo 4 meses de cada vez');
+  const rows = []; for (let d = parse(a); iso(d) <= b; d = addD(d, 1)) if (d.getDay() !== 0) rows.push({ day: iso(d), reason });
+  if (!rows.length) return toast('Ao domingo já está fechado');
+  const busy = bookings.filter(x => live(x) && x.day >= a && x.day <= b);
+  if (busy.length && !confirm(`Já há ${busy.length} marcação(ões) nesses dias. Elas não são canceladas sozinhas: cancela-as na agenda e avisa as clientes.\n\nFechar os dias na mesma?`)) return;
+  await act(() => db.from('closed_days').upsert(rows), rows.length === 1 ? 'Dia fechado: ' + nice(a) : rows.length + ' dias fechados');
+  ['cD1', 'cD2', 'cR'].forEach(k => $(k).value = '');
+};
+$('cH').onclick = () => {
+  const y = nextHolidayYear(), rows = feriados(y).filter(([d]) => parse(d).getDay() !== 0).map(([day, reason]) => ({ day, reason }));
+  act(() => db.from('closed_days').upsert(rows, { onConflict: 'day', ignoreDuplicates: true }), 'Feriados de ' + y + ' fechados');
+};
+const bk = { mode: 'old', h: null, ym: null };
+function fillBook() {
+  const q = $('nQ').value.trim().toLowerCase(), keepC = $('nC').value, keepS = $('nS').value;
+  const l = clients.filter(c => !q || (fullName(c) + ' ' + c.phone + ' ' + c.email).toLowerCase().includes(q)).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+  $('nC').innerHTML = !clients.length ? '<option value="">Ainda sem clientes: usa "Nova cliente"</option>'
+    : l.length ? l.map(c => `<option value="${c.id}">${esc(fullName(c))} · ${esc(c.phone)} · ${Math.min(c.stamps, N)}/${N}</option>`).join('') : '<option value="">Nenhuma cliente encontrada</option>';
+  if (keepC && l.some(c => c.id === keepC)) $('nC').value = keepC;
+  $('nS').innerHTML = svcs.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)} · ${s.minutes} min · ${eur(s.price)}</option>`).join('');
+  if (keepS && svcs.some(s => s.active && String(s.id) === keepS)) $('nS').value = keepS;
+  $('nD').min = today(); $('nD').max = iso(addD(new Date(), 365));
+  if (!$('nD').value || $('nD').value < today()) $('nD').value = ui.agDay >= today() ? ui.agDay : today();
+  fillHours();
+}
+function fillHours() {
+  const s = svc(+$('nS').value), day = $('nD').value, taken = bookings.filter(b => live(b) || b.status === 'concluida');
+  let free = !day || parse(day).getDay() === 0 || day < today() ? [] : freeSlots(set, day, s.minutes, taken);
+  if (day === today()) { const n = new Date(), now = n.getHours() * 60 + n.getMinutes(); free = free.filter(h => h > now); }
+  if (!free.includes(bk.h)) bk.h = null;
+  const max = iso(addD(new Date(), 365));
+  $('nHl').textContent = day ? 'Horas livres · ' + nice(day) : 'Horas livres';
+  if (!bk.ym || bk.ym < ymOf(today())) bk.ym = ymOf(day || today());
+  const okD = d => d >= today() && d <= max && parse(d).getDay() !== 0 && !closed[d];
+  $('nCal').innerHTML = month(bk.ym, day, d => {
+    if (!okD(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : '' };
+    const n = freeSlots(set, d, s.minutes, taken).filter(h => d !== today() || h > new Date().getHours() * 60 + new Date().getMinutes()).length;
+    return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' };
+  }, bk.ym > ymOf(today()), bk.ym < ymOf(max));
+  $('nH').innerHTML = free.length ? free.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join('')
+    : `<p class="muted" style="margin:0">${day && parse(day).getDay() === 0 ? 'Domingo: fechado.' : 'Sem horas livres neste dia.'}</p>`;
+  info();
+}
+function info() {
+  const s = svc(+$('nS').value), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null;
+  const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
+  $('nInfo').innerHTML = (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
+    + (disc ? `<b style="color:#8a6d1c">10.ª visita: ${eur(Math.round(s.price * 50) / 100)} (-50%)</b>` : eur(s.price));
+}
+function setMode(m) {
+  bk.mode = m; $('mOld').setAttribute('aria-pressed', m === 'old'); $('mNew').setAttribute('aria-pressed', m === 'new');
+  $('pOld').hidden = m !== 'old'; $('pNew').hidden = m !== 'new'; info();
+}
+$('mOld').onclick = () => setMode('old');
+$('mNew').onclick = () => setMode('new');
+$('nQ').oninput = fillBook;
+$('nC').onchange = info;
+$('nS').onchange = fillHours;
+$('nCal').onclick = e => {
+  const nv = e.target.closest('[data-calnav]'); if (nv) { bk.ym = ymAdd(bk.ym, +nv.dataset.calnav); fillHours(); return; }
+  const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { $('nD').value = b.dataset.cal; fillHours(); }
+};
+$('nH').onclick = e => { const t = e.target.closest('[data-h]'); if (!t) return; bk.h = +t.dataset.h; fillHours(); };
+$('nB').onclick = async () => {
+  const s = svc(+$('nS').value), day = $('nD').value, h = bk.h;
+  if (h === null) return toast('Escolhe uma hora livre');
+  let c;
+  if (bk.mode === 'old') {
+    if (!$('nC').value) return toast('Escolhe a cliente');
+    c = cli($('nC').value);
+  } else {
+    const f = $('xF').value.trim(), l = $('xL').value.trim(), em = $('xE').value.trim().toLowerCase();
+    let ph = $('xP').value.replace(/\D/g, ''); if (ph.length === 9) ph = '351' + ph;
+    if (!f || !l) return toast('Escreve o nome e o apelido');
+    if (ph.length < 9 || ph.length > 15) return toast('Contacto inválido (pelo menos 9 algarismos)');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Email inválido');
+    c = clients.find(x => x.email.toLowerCase() === em);
+    if (!c) {
+      const r = await db.from('clients').insert({ first_name: f, last_name: l, phone: ph, email: em }).select().single();
+      if (r.error) return toast(errMsg(r.error));
+      c = r.data;
+    } else toast('Este email já tem cartão: marcado para ' + fullName(c));
+  }
+  const disc = c.stamps >= N - 1 && !upcoming(c.id).length;
+  $('nB').disabled = true;
+  await act(() => db.from('bookings').insert({ client_id: c.id, service_id: s.id, day, start_min: h, end_min: h + s.minutes + (set.buffer_min || 0), price: disc ? Math.round(s.price * 50) / 100 : s.price, discount: disc }),
+    'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
+  $('nB').disabled = false;
+  if (!bookings.some(b => b.client_id === c.id && b.day === day && b.start_min === h)) return;
+  bk.h = null; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
+  ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); $('nC').value = c.id; info();
+  const nb = bookings.find(b => b.client_id === c.id && b.day === day && b.start_min === h);
+  if (nb) $('nInfo').innerHTML = `<b>Marcado ✓</b> Envia já a confirmação:<br><span style="display:inline-block;margin-top:8px">${confBtn(nb, 'Confirmar a ' + esc(nome(c.first_name)) + ' no WhatsApp')}</span>`;
+};
+$('addSvc').onclick = () => { $('svcs').insertAdjacentHTML('beforeend', `<div class="svc" data-id=""><span><input placeholder="Novo serviço" aria-label="Nome do serviço" data-f="name"><input placeholder="Descrição" aria-label="Descrição" data-f="description" style="margin-top:4px;font-size:14px"></span><input type="number" min="15" max="300" step="5" value="60" aria-label="Minutos" data-f="minutes"><input type="number" min="0" step="0.5" value="20" aria-label="Preço" data-f="price"><span class="pmv"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></span></div>`); svcArrows(); };
+// serviços: setas para a ordem (grava ao carregar em Guardar) e apagar
+function svcArrows() { const r = [...$('svcs').querySelectorAll('.svc')]; r.forEach((el, i) => { el.querySelector('[data-sup]').disabled = i === 0; el.querySelector('[data-sdn]').disabled = i === r.length - 1; }); }
+$('svcs').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const row = b.closest('.svc');
+  if (b.matches('[data-sup]') && row.previousElementSibling) { row.parentNode.insertBefore(row, row.previousElementSibling); svcArrows(); b.disabled || b.focus(); toast('Carrega em Guardar serviços para gravar a ordem'); }
+  else if (b.matches('[data-sdn]') && row.nextElementSibling) { row.parentNode.insertBefore(row.nextElementSibling, row); svcArrows(); b.disabled || b.focus(); toast('Carrega em Guardar serviços para gravar a ordem'); }
+  else if (b.matches('[data-sdel]')) {
+    const nm = row.querySelector('[data-f=name]').value.trim() || 'este serviço';
+    if (!row.dataset.id) { row.remove(); svcArrows(); return; }
+    if ($('svcs').querySelectorAll('.svc[data-id]:not([data-id=""])').length <= 1) return toast('Tem de ficar pelo menos um serviço');
+    if (!confirm(`Apagar "${nm}"?\n\nDeixa de aparecer na app para marcar. As marcações que já existem com este serviço ficam como estão.`)) return;
+    const r = await db.from('services').update({ active: false }).eq('id', +row.dataset.id); if (r.error) return toast(errMsg(r.error));
+    const x = svcs.find(v => v.id === +row.dataset.id); if (x) x.active = false; row.remove(); svcArrows(); render(); toast('Serviço apagado');
+  }
+});
+$('save').onclick = () => act(async () => {
+  const r = await db.from('settings').update({ name: $('sName').value.trim() || set.name, reminder_days: Math.max(7, +$('sDays').value || 21), prize: $('sPrize').value.trim() || set.prize,
+    open_min: toMin($('sOpen').value), close_min: toMin($('sClose').value), lunch_start: toMin($('sL1').value), lunch_end: toMin($('sL2').value), ...('buffer_min' in set ? { buffer_min: Math.min(60, Math.max(0, Math.round(+$('sBuf').value || 0))) } : {}) }).eq('id', 1);
+  if (r.error) return r;
+  const rows = [...$('svcs').querySelectorAll('.svc')].map((el, i) => { const v = f => el.querySelector(`[data-f=${f}]`).value; return { id: el.dataset.id ? +el.dataset.id : null, name: v('name').trim(), description: v('description').trim(), minutes: +v('minutes'), price: +v('price'), ord: i + 1 }; }).filter(x => x.name);
+  for (const x of rows) {
+    const { id, ...rest } = x;
+    const q = id ? await db.from('services').update(rest).eq('id', id) : await db.from('services').insert(rest);
+    if (q.error) return q;
+  }
+  await loadAll(); fillSettings();
+}, 'Guardado ✓');
+
+async function showPanel() {
+  $('loginBox').hidden = true; $('panel').hidden = false; $('logout').hidden = false;
+  try { await loadAll(); } catch (e) { $('panel').hidden = true; $('loginBox').hidden = false; $('lErr').textContent = 'Este email não tem acesso ao painel. Confirma que está na tabela admins.'; return; }
+  render(); fillSettings();
+  { const cur = document.querySelector('#tabs [aria-selected="true"]'); if (cur) tab(cur.dataset.tab); }
+  $('cliUrl').textContent = cliUrl;
+  try { $('qr').innerHTML = ''; new QRCode($('qr'), { text: cliUrl, width: 344, height: 344, colorDark: '#111111', colorLight: '#ffffff' }); } catch (e) { $('qr').textContent = 'QR indisponível'; }
+}
+$('loginF').onsubmit = async e => {
+  e.preventDefault(); $('lErr').textContent = '';
+  const { error } = await db.auth.signInWithPassword({ email: $('lE').value.trim(), password: $('lP').value });
+  if (error) { $('lErr').textContent = 'Email ou palavra-passe errados.'; return; }
+  showPanel();
+};
+$('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+if (!db) { $('loginBox').hidden = false; $('loginF').innerHTML = '<p>O painel ainda não está ligado à base de dados. Preenche o ficheiro config.js.</p>'; }
+else {
+  db.auth.getSession().then(({ data }) => data.session ? showPanel() : ($('loginBox').hidden = false));
+  setInterval(() => { if (!document.hidden && !$('panel').hidden && !document.activeElement?.matches('input,select')) reload(); }, 20000);
+}
+}
+</script>
+<script>
+// Instalar o painel como app (Chrome / Edge no computador)
+let instEv = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; document.getElementById('instalar').hidden = false; });
+window.addEventListener('appinstalled', () => { instEv = null; document.getElementById('instalar').hidden = true; });
+document.getElementById('instalar').onclick = async () => { if (!instEv) return; instEv.prompt(); await instEv.userChoice; instEv = null; document.getElementById('instalar').hidden = true; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
