@@ -29,6 +29,7 @@
   </form>
 </section>
 
+<div id="printSheet" aria-hidden="true"></div>
 <main id="panel" hidden style="max-width:1300px;margin:0 auto;padding:16px max(4vw,16px) 48px">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secções do painel">
     <button role="tab" data-tab="agenda"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h3M8 16.5h6"/></svg><span class="tl">Agenda</span><span class="bdg" id="tbA" hidden></span></button>
@@ -42,7 +43,7 @@
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
     <div class="box agbox">
-      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button></span><span class="tag" id="agDay"></span></span></div>
+      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button></span><span class="tag" id="agDay"></span><button type="button" class="alt" id="agPrint" style="min-height:36px;font-size:13px;padding:0 12px">🖨 Imprimir</button></span></div>
       <div id="agDays"></div>
       <div id="agClosed"></div>
       <div id="agenda"></div>
@@ -828,6 +829,17 @@ $('loginF').onsubmit = async e => {
   showPanel();
 };
 // ---------- Cópia de segurança (Excel, uma folha por tabela) ----------
+
+// ---------- Imprimir a agenda do dia ----------
+$('agPrint').onclick = () => {
+  const d = ui.agDay, list = bookings.filter(b => b.day === d && b.status !== 'cancelada').sort((a, b) => a.start_min - b.start_min);
+  const total = list.filter(b => b.status !== 'faltou').reduce((t, b) => t + Number(b.price || 0), 0);
+  const st = b => b.status === 'concluida' ? 'Concluída' : b.status === 'faltou' ? 'Faltou' : b.status === 'caucao' ? 'Aguarda caução' : '';
+  $('printSheet').innerHTML = `<h1>${esc(set.name)}</h1><h2>Agenda de ${esc(longDay(d))}</h2>` + (list.length ? `<table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviços</th><th>Notas</th><th>€</th></tr></thead><tbody>${list.map(b => { const c = cli(b.client_id), s = bsv(b);
+    const notas = [b.home ? '🏠 Domicílio: ' + (c.address || 'sem morada') + ' (sai às ' + hm(b.start_min - (b.pre_min || 0)) + ')' : '', c.allergies ? '⚠ Alergias: ' + c.allergies : '', c.prefs || '', c.notes || '', b.discount || c.stamps >= N - 1 ? '10.ª visita: -50%' : '', st(b)].filter(Boolean);
+    return `<tr><td class="h">${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</td><td><b>${esc(fullName(c))}</b><br>+${esc(c.phone)}</td><td>${esc(s.name)}</td><td>${notas.map(esc).join('<br>')}</td><td class="r">${eur(b.price)}</td></tr>`; }).join('')}</tbody></table><p class="tot"><b>${list.length}</b> marcaç${list.length > 1 ? 'ões' : 'ão'} · total previsto <b>${eur(total)}</b></p>` : '<p>Sem marcações neste dia.</p>');
+  window.print();
+};
 const BKP = 'painel-ultima-copia';
 function bkpInfo() { let d = null; try { d = localStorage.getItem(BKP); } catch (e) {}
   const dias = d ? Math.floor((Date.now() - new Date(d).getTime()) / 864e5) : null, w = $('bkpWarn');
