@@ -38,6 +38,7 @@
     <button role="tab" data-tab="estudio"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg><span class="tl">Estúdio</span><span class="bdg" id="tbE" hidden></span></button>
   </nav>
   <section class="tabp" data-tab="agenda">
+  <div class="bkw" id="bkpWarn" hidden></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
     <div class="box agbox">
@@ -384,7 +385,7 @@ function render() {
       ${!done && disc ? ' <span class="tag y">10.ª VISITA -50%</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
-      ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-del="${b.id}">Cancelar</button></div>`}
+      ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
     </div></div>`; }).join('') + wlDay(ui.agDay) : '<p class="muted">Sem marcações neste dia.</p>' + wlDay(ui.agDay);
   if (ui.view === 'sem') {
     const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i)));
@@ -828,7 +829,9 @@ $('loginF').onsubmit = async e => {
 };
 // ---------- Cópia de segurança (Excel, uma folha por tabela) ----------
 const BKP = 'painel-ultima-copia';
-function bkpInfo() { let d = null; try { d = localStorage.getItem(BKP); } catch (e) {} $('bkpInfo').textContent = d ? 'Última cópia neste aparelho: ' + nice(d.slice(0, 10)) : 'Ainda não fizeste nenhuma cópia neste aparelho.'; }
+function bkpInfo() { let d = null; try { d = localStorage.getItem(BKP); } catch (e) {}
+  const dias = d ? Math.floor((Date.now() - new Date(d).getTime()) / 864e5) : null, w = $('bkpWarn');
+  if (dias === null || dias >= 7) { w.hidden = false; w.innerHTML = `<span>💾 <b>${dias === null ? 'Ainda não fizeste cópia de segurança neste aparelho.' : 'A última cópia foi há ' + dias + ' dias.'}</b> Faz uma por semana, para não perderes as clientes.</span><button class="pk" id="bkpNow">Fazer cópia agora</button>`; $('bkpNow').onclick = () => $('bkp').click(); } else w.hidden = true; $('bkpInfo').textContent = d ? 'Última cópia neste aparelho: ' + nice(d.slice(0, 10)) : 'Ainda não fizeste nenhuma cópia neste aparelho.'; }
 bkpInfo();
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 async function allRows(tbl, order) { const out = []; for (let i = 0; ; i += 1000) { let q = db.from(tbl).select('*').range(i, i + 999); if (order) q = q.order(order); const r = await q; if (r.error) return null; const d = Array.isArray(r.data) ? r.data : r.data ? [r.data] : []; out.push(...d); if (d.length < 1000) return out; } }
