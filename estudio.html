@@ -1012,7 +1012,13 @@ function openMove(id) {
     const nb = { ...b, day, start_min: pick, end_min: pick + dur };
     const msg = `Olá ${nome(c.first_name)}! Mudámos a sua marcação no ${set.name} 📅\n\nNova data: ${longDay(day)}, às ${hm(pick)}\n💅 ${sv.name}\n\nSe esta hora não lhe der jeito, diga-nos e combinamos outra. Pode também ver ou alterar na app: ${cliUrl}\n\nObrigada! 💛`;
     $('mvH').innerHTML = ''; $('mvD').closest('.mvb').querySelectorAll('label,input').forEach(x => x.remove());
-    $('mvMsg').innerHTML = `<p><b>Hora mudada ✓</b><br>Agora: ${esc(longDay(day))}, às ${hm(pick)}.</p>` + (c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent(msg))}">💬 Avisar a cliente no WhatsApp</a>` : '<p class="muted">Esta cliente não tem contacto: avisa-a por email ou por outro meio.</p>');
+    // se a cliente tem email, a app avisa-a sozinha; senão fica o botão do WhatsApp
+    let mailed = '';
+    if (c.email) { $('mvMsg').innerHTML = '<p class="muted">A avisar a cliente por email…</p>';
+      try { const fr = await db.functions.invoke('confirmar-marcacao', { body: { booking_id: b.id, remarcada: true } });
+        const res = fr && fr.data && fr.data.resultado && fr.data.resultado[b.id]; mailed = !fr.error && res === 'enviado' ? 'ok' : 'falhou'; } catch (_) { mailed = 'falhou'; } }
+    const note = mailed === 'ok' ? '<br>✓ A cliente recebeu um email com a nova hora.' : mailed === 'falhou' ? '<br>⚠ Não consegui enviar o email. Avisa pelo WhatsApp.' : c.email ? '' : '<br>Esta cliente não tem email: avisa pelo WhatsApp.';
+    $('mvMsg').innerHTML = `<p><b>Hora mudada ✓</b><br>Agora: ${esc(longDay(day))}, às ${hm(pick)}.${note}</p>` + (mailed === 'ok' ? '' : c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent(msg))}">💬 Avisar a cliente no WhatsApp</a>` : '<p class="muted">Esta cliente não tem contacto: avisa-a por email ou por outro meio.</p>');
     $('mvOk').remove(); $('mvX').textContent = 'Fechar'; $('mvX').className = 'pk'; ui.agDay = day; ui.agYm = ymOf(day); reload();
   };
 }

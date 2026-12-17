@@ -2,7 +2,9 @@
 //  - a confirmação de cada marcação nova: chamada pela base de dados quando entra uma marcação (supabase/email.sql);
 //  - o lembrete na véspera: chamada todos os dias ao fim da tarde (supabase/lembretes.sql) com {"lembretes": true};
 //  - o lembrete de manutenção: chamada todos os dias de manhã com {"manutencao": true} (supabase/manutencao-lista-espera.sql);
-//  - o aviso de hora livre a quem está em lista de espera: chamada quando uma marcação é cancelada, com {"vagas": true}.
+//  - o aviso de hora livre a quem está em lista de espera: chamada quando uma marcação é cancelada, com {"vagas": true};
+//  - o aviso de hora mudada: o painel chama com {"booking_id": "...", "remarcada": true} depois de mudares a hora;
+//  - o resumo do dia para o estúdio: chamada todas as manhãs com {"resumo": true} (supabase/resumo-dia.sql). Vai para o próprio Gmail do estúdio.
 // Cada marcação só recebe um email de cada: as colunas email_sent_at e reminder_sent_at ficam preenchidas.
 //
 // Segredos (Supabase → Edge Functions → Secrets):
@@ -33,10 +35,12 @@ const nome = (n: string) => n === n.toUpperCase() || n === n.toLowerCase() ? n.t
 const todayLisbon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' });
 const tomorrowLisbon = () => { const d = new Date(todayLisbon() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 
-type Kind = 'confirmacao' | 'lembrete';
+type Kind = 'confirmacao' | 'lembrete' | 'remarcacao';
 const TXT = {
   confirmacao: { col: 'email_sent_at', kicker: 'MARCAÇÃO CONFIRMADA ✓', intro: 'A sua marcação está confirmada. Estamos à sua espera 💅',
     subject: (w: string, h: string) => `Marcação confirmada · ${w}, ${h}`, lead: (st: string) => `A sua marcação no ${st} está confirmada.` },
+  remarcacao: { col: 'email_sent_at', kicker: 'HORA ALTERADA 📅', intro: 'Mudámos a hora da sua marcação. Se não lhe der jeito, diga-nos e combinamos outra 💅',
+    subject: (w: string, h: string) => `Hora alterada · ${w}, ${h}`, lead: (st: string) => `A hora da sua marcação no ${st} foi alterada. Fica assim:` },
   lembrete: { col: 'reminder_sent_at', kicker: 'LEMBRETE · É AMANHÃ', intro: 'Só para lembrar: amanhã temos encontro marcado 💅 Se não puder vir, avise-nos pela app.',
     subject: (_w: string, h: string) => `Lembrete: amanhã às ${h}`, lead: (st: string) => `Lembramos que amanhã tem marcação no ${st}.` },
 };
@@ -68,7 +72,7 @@ function html(k: Kind, studio: string, first: string, when: string, time: string
 </td></tr>
 <tr><td style="padding:18px 26px 6px" align="center">
 <a href="${esc(gcal)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px">📅 Adicionar ao calendário</a>
-${k === 'confirmacao' ? '<p style="margin:10px 0 0;color:#6d6d6d;font-size:12px">No iPhone, abra o ficheiro anexo (marcacao.ics).</p>' : ''}</td></tr>
+${k !== 'lembrete' ? '<p style="margin:10px 0 0;color:#6d6d6d;font-size:12px">No iPhone, abra o ficheiro anexo (marcacao.ics).</p>' : ''}</td></tr>
 <tr><td style="padding:18px 26px 26px;color:#555;font-size:14px;line-height:1.5" align="center">
 Precisa de remarcar ou cancelar? Use a app:<br><a href="${APP}" style="color:#111111;font-weight:700">Abrir a app</a></td></tr>
 <tr><td style="padding:16px;font-size:12px;color:#6d6d6d;border-top:1px solid #e5e5e5" align="center">${esc(studio)}</td></tr>
@@ -142,6 +146,27 @@ async function sendVagas(studio: string) {
   return out;
 }
 
+// resumo do dia: um email de manhã para o próprio estúdio com as marcações de hoje
+async function sendResumo(studio: string) {
+  const day = todayLisbon();
+  const rows: any[] = await rest(`bookings?day=eq.${day}&status=in.(marcada,caucao)&select=*,clients(first_name,last_name,phone,allergies,address),services(name)&order=start_min`);
+  if (!rows.length) return 'sem marcações hoje (nada enviado)';
+  const line = (b: any) => {
+    const c = b.clients ?? {}, endMin = b.home ? b.end_min - (b.pre_min ?? 0) : b.end_min;
+    const nm = nome(String(c.first_name ?? '').trim()) + (c.last_name ? ' ' + nome(String(c.last_name).trim()) : '');
+    return { t: `${hm(b.start_min)}–${hm(endMin)}`, nm, sv: b.services?.name ?? '', home: !!b.home, alg: c.allergies ?? '', tel: c.phone ? '+' + c.phone : '', dep: b.status === 'caucao' };
+  };
+  const l = rows.map(line), when = longDay(day), total = rows.reduce((a, b) => a + Number(b.price ?? 0), 0);
+  const text = `Marcações de hoje (${when}):\n\n` + l.map(x => `${x.t}  ${x.nm} · ${x.sv}${x.home ? ' (ao domicílio)' : ''}${x.dep ? ' (caução por pagar)' : ''}${x.alg ? '\n      ⚠ Alergias: ' + x.alg : ''}`).join('\n') + `\n\nTotal previsto: ${eur(total)}\nAbrir o painel: ${APP}estudio.html`;
+  const items = l.map(x => `<tr><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;font-weight:700;white-space:nowrap;vertical-align:top;font-size:15px">${esc(x.t)}</td><td style="padding:10px 0 10px 12px;border-bottom:1px solid #e5e5e5;font-size:15px;color:#111">${esc(x.nm)}${x.home ? ' 🏠' : ''}<br><span style="color:#6d6d6d;font-size:13px">${esc(x.sv)}${x.dep ? ' · caução por pagar' : ''}${x.tel ? ' · ' + esc(x.tel) : ''}</span>${x.alg ? `<br><span style="color:#b00020;font-size:13px">⚠ Alergias: ${esc(x.alg)}</span>` : ''}</td></tr>`).join('');
+  await transport().sendMail({
+    from: { name: studio, address: GMAIL }, to: GMAIL,
+    subject: `Hoje: ${rows.length} marcaç${rows.length > 1 ? 'ões' : 'ão'} · ${when}`, text,
+    html: simpleHtml(studio, 'RESUMO DO DIA ☀️', 'Andy', `Hoje, <b>${esc(when)}</b>, tens <b>${rows.length}</b> marcaç${rows.length > 1 ? 'ões' : 'ão'} (total previsto ${esc(eur(total))}):<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">${items}</table>`, 'Abrir o painel', APP + 'estudio.html'),
+  });
+  return 'enviado (' + rows.length + ')';
+}
+
 let mailer: ReturnType<typeof nodemailer.createTransport> | null = null;
 const transport = () => mailer ??= nodemailer.createTransport({
   host: Deno.env.get('SMTP_HOST') ?? 'smtp.gmail.com', port: Number(Deno.env.get('SMTP_PORT') ?? 465), secure: true,
@@ -191,11 +216,12 @@ Deno.serve(async req => {
     const st = (await rest('settings?id=eq.1&select=name,prize'))?.[0] ?? {};
     const studio = st.name ?? 'Nail & Beauty | Andy Zanotty';
     if (body.manutencao) return Response.json({ ok: true, resultado: await sendMaint(studio, st.prize ?? '50% de desconto') });
+    if (body.resumo) return Response.json({ ok: true, resultado: await sendResumo(studio) });
     if (body.vagas) return Response.json({ ok: true, resultado: await sendVagas(studio) });
     let ids: string[] = [], k: Kind = 'confirmacao';
     if (body.lembretes) { k = 'lembrete'; ids = (await rest(`bookings?status=eq.marcada&reminder_sent_at=is.null&day=eq.${tomorrowLisbon()}&select=id&order=start_min`)).map((r: { id: string }) => r.id); }
     else if (body.pendentes) ids = (await rest(`bookings?status=eq.marcada&email_sent_at=is.null&day=gte.${todayLisbon()}&select=id&order=day,start_min`)).map((r: { id: string }) => r.id);
-    else if (body.booking_id || body.record?.id) ids = [body.booking_id ?? body.record.id];
+    else if (body.booking_id || body.record?.id) { ids = [body.booking_id ?? body.record.id]; if (body.remarcada) k = 'remarcacao'; }
     if (ids.some(i => !/^[0-9a-f-]{36}$/i.test(i))) throw new Error('id inválido');
     const out: Record<string, string> = {};
     for (const id of ids) { try { out[id] = await sendOne(id, studio, k); } catch (e) { out[id] = 'erro: ' + (e as Error).message; } }
