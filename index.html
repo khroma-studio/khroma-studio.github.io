@@ -169,8 +169,17 @@ function entryBox(intro) {
       <label for="lE">O teu email</label><input id="lE" type="email" required autocomplete="email" placeholder="O email com que te registaste">
       <button class="pk big" id="lB" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A entrar…' : 'Entrar'}</button>
       <p class="muted" style="margin:10px 0 0;font-size:14px">Primeira vez? Toca em <b>Sou nova cliente</b>.</p>
-    </form>` : ui.mode === 'new' ? `<p class="muted" style="margin:10px 0 0">Escolhe o serviço, o dia e a hora. No fim pedimos os teus dados, só uma vez.</p>
-      <button type="button" class="pk big" id="goBook">Começar a marcar</button>` : ''}
+    </form>` : ui.mode === 'new' ? `<form id="signF" style="margin-top:6px">
+      <p class="muted" style="margin:4px 0 0">Cria o teu cartão fidelidade. Podes marcar já ou mais tarde.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px">
+        <div><label for="sF">Primeiro nome</label><input id="sF" required maxlength="60" autocomplete="given-name" placeholder="Ex.: Ana"></div>
+        <div><label for="sL">Último nome</label><input id="sL" required maxlength="60" autocomplete="family-name" placeholder="Ex.: Martins"></div>
+      </div>
+      <label for="sP">Contacto (WhatsApp)</label><input id="sP" type="tel" required inputmode="tel" autocomplete="tel" pattern="[0-9 +()-]{9,}" title="Pelo menos 9 algarismos" placeholder="Ex.: 912 345 678">
+      <label for="sE">Email</label><input id="sE" type="email" required autocomplete="email" placeholder="Ex.: ana@email.com">
+      <button class="pk big" id="sB" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A criar…' : 'Criar o meu cartão'}</button>
+      <p class="muted" style="margin:10px 0 0;font-size:14px">Preferes marcar já? <button type="button" class="lnk" id="goBook">Começar a marcar</button></p>
+    </form>` : ''}
   </div>`;
 }
 function svcCard(x, mode) {
@@ -358,7 +367,7 @@ function render() {
   const tk = mv ? taken.filter(t => !(t.day === mv.day && t.start_min === mv.start_min)) : taken;
   const left = who ? Math.max(0, N - 1 - who.stamps) : 0, prize = set.prize.toLowerCase();
   const disc = who && who.stamps >= N - 1 && !up.length && !mv;
-  const keep = {}; ['rF', 'rL', 'rP', 'rE', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
+  const keep = {}; ['rF', 'rL', 'rP', 'rE', 'sF', 'sL', 'sP', 'sE', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
   const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
   $('cli').innerHTML = `<div class="view v-${ui.tab}">${body}</div>${tabbar(who, up)}`;
   for (const k in keep) if ($(k)) $(k).value = keep[k];
@@ -419,6 +428,16 @@ function bind(who) {
   if ($('mLogin')) $('mLogin').onclick = () => { ui.mode = 'login'; render(); setTimeout(() => $('lE') && $('lE').focus(), 50); };
   if ($('mNew')) $('mNew').onclick = () => { ui.mode = 'new'; render(); };
   if ($('goBook')) $('goBook').onclick = () => go('marcar', { step: 1 });
+  // registar sem marcar: cria o cartão e fica com sessão iniciada
+  if ($('signF')) $('signF').onsubmit = async e => {
+    e.preventDefault(); ui.busy = true; $('sB').disabled = true; $('sB').textContent = 'A criar…';
+    const { data, error } = await db.rpc('register_client', { p_first: $('sF').value, p_last: $('sL').value, p_phone: $('sP').value, p_email: $('sE').value });
+    ui.busy = false;
+    if (error) { toast(errMsg(error)); render(); return; }
+    token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
+    await refresh(); toast('Cartão criado! Bem-vinda, ' + nome(me ? me.first_name : '') + ' 💅');
+    go(ui.tab === 'marcar' ? 'inicio' : ui.tab);
+  };
   if ($('loginF')) $('loginF').onsubmit = async e => {
     e.preventDefault(); const em = $('lE').value.trim(); ui.busy = true; $('lB').disabled = true; $('lB').textContent = 'A entrar…';
     // Entrar só com o email: register_client devolve o cartão se o email já existir;
