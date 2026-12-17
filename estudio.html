@@ -296,10 +296,11 @@ function renderStock() {
   const shown = products.filter(p => (F === 'todos' || (F === 'baixo' ? isLo(p) : F === 'verniz' ? isV(p) : !isV(p))) && (!Q || p.name.toLowerCase().includes(Q)));
   const reorder = F === 'todos' && !Q;
   const row = p => { const i = products.indexOf(p), lo = isLo(p), uses = svcProd.filter(r => r.product_id === p.id).map(r => svc(r.service_id).name);
-    return ui.pEdit === p.id ? stockForm(p) : `<div class="pr ${lo ? 'lo' : ''}"><div class="pri"><b>${esc(p.name)}</b>${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}<span class="muted pcs">Mínimo ${qf(p.min_qty)} ${esc(p.unit)}${uses.length ? ' · gasto em: ' + esc(uses.join(', ')) : ''}</span></div>
-      <div class="prq"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)} <small>${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button></div>
+    const tip = `Mínimo ${qf(p.min_qty)} ${p.unit}` + (uses.length ? ' · gasto em: ' + uses.join(', ') : ' · sem gasto automático');
+    return ui.pEdit === p.id ? stockForm(p) : `<div class="pr ${lo ? 'lo' : ''}" title="${esc(tip)}"><div class="pri"><b>${esc(p.name)}</b>${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}</div>
+      <div class="prq"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)}<small> ${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button></div>
       <div class="pca"><button class="alt" data-prep="${p.id}">Repor</button><button class="alt" data-pedit="${p.id}">Editar</button>${reorder ? `<span class="pmv2"><button type="button" class="alt mv" data-pup="${p.id}" aria-label="Subir ${esc(p.name)}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="alt mv" data-pdn="${p.id}" aria-label="Descer ${esc(p.name)}" ${i === products.length - 1 ? 'disabled' : ''}>▼</button></span>` : ''}</div></div>`; };
-  const grp = (t, l) => l.length ? `<h4 class="pgh">${t} <small>${l.length}</small></h4><div class="prows">${l.map(row).join('')}</div>` : '';
+  const grp = (t, l) => l.length ? `<details class="pgd" data-g="${t}" ${ui.pClosed && ui.pClosed[t] ? '' : 'open'}><summary class="pgh">${t} <small>${l.length}</small></summary><div class="prows">${l.map(row).join('')}</div></details>` : '';
   const body = grp('Vernizes', shown.filter(isV)) + grp('Outros produtos', shown.filter(p => !isV(p)));
   $('pList').innerHTML = (ui.pEdit === 'novo' ? stockForm(null) : '') + (body || (ui.pEdit === 'novo' ? '' : products.length ? '<p class="muted">Nenhum produto com este filtro.</p>' : '<p class="muted">Ainda sem produtos. Carrega em <b>+ Produto</b> (ex.: gel construtor, top coat, limas, algodão).</p>'));
   if ($('pX')) $('pX').onclick = () => { ui.pEdit = null; renderStock(); };
@@ -627,6 +628,7 @@ $('panel').addEventListener('click', e => {
   else if (d.del) act(() => db.from('bookings').update({ status: 'cancelada' }).eq('id', d.del), 'Marcação cancelada');
 });
 $('q').oninput = e => { ui.q = e.target.value; renderClients(); };
+$('pList').addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.g) { ui.pClosed = ui.pClosed || {}; ui.pClosed[d.dataset.g] = !d.open; } }, true);
 $('pQ2').oninput = e => { ui.pQ = e.target.value; renderStock(); };
 function closedGroups() {
   const days = Object.keys(closed).filter(d => d >= today()).sort(), g = [];
