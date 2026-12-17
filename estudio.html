@@ -803,7 +803,7 @@ $('nB').onclick = async () => {
   $('nB').disabled = true;
   const home = homeSel(), fee = home ? Number(set.home_fee) || 0 : 0, trv = home ? Number(set.home_travel_min) || 0 : 0;
   await act(() => db.from('bookings').insert({ client_id: c.id, service_id: bk.svcs[0], ...(bk.svcs.length > 1 ? { extra_ids: bk.svcs.slice(1) } : {}), day, start_min: h,
-    end_min: h + s.minutes + (home ? trv : (set.buffer_min || 0)), price: (disc ? Math.round(s.price * 50) / 100 : s.price) + fee, discount: disc,
+    confirmed: !!c.email, end_min: h + s.minutes + (home ? trv : (set.buffer_min || 0)), price: (disc ? Math.round(s.price * 50) / 100 : s.price) + fee, discount: disc,
     ...(home ? { home: true, home_fee: fee, pre_min: trv } : {}) }),
     'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
   $('nB').disabled = false;
@@ -811,7 +811,8 @@ $('nB').onclick = async () => {
   bk.h = null; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
   ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); $('nC').value = c.id; info();
   const nb = bookings.find(b => b.client_id === c.id && b.day === day && b.start_min === h);
-  if (nb) $('nInfo').innerHTML = `<b>Marcado ✓</b> Envia já a confirmação:<br><span style="display:inline-block;margin-top:8px">${confBtn(nb, 'Confirmar a ' + esc(nome(c.first_name)) + ' no WhatsApp')}</span>`;
+  if (nb && c.email) $('nInfo').innerHTML = `<b>Marcado ✓</b> Confirmação enviada por email para ${esc(c.email)}.`;
+  else if (nb) $('nInfo').innerHTML = `<b>Marcado ✓</b> Esta cliente não tem email: fica «por confirmar» até enviares no WhatsApp:<br><span style="display:inline-block;margin-top:8px">${confBtn(nb, 'Confirmar a ' + esc(nome(c.first_name)) + ' no WhatsApp')}</span>`;
 };
 $('addSvc').onclick = () => { $('svcs').insertAdjacentHTML('beforeend', `<div class="svc" data-id=""><span><input placeholder="Novo serviço" aria-label="Nome do serviço" data-f="name"><input placeholder="Descrição" aria-label="Descrição" data-f="description" style="margin-top:4px;font-size:14px"></span><input type="number" min="15" max="300" step="5" value="60" aria-label="Minutos" data-f="minutes"><input type="number" min="0" step="0.5" value="20" aria-label="Preço" data-f="price"><span class="pmv"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></span></div>`); svcArrows(); };
 // serviços: setas para a ordem (grava ao carregar em Guardar) e apagar
