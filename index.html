@@ -60,6 +60,8 @@
 const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
+// acesso pessoal enviado pelo estúdio (WhatsApp) a clientes sem email: #entrar=<código>
+{ const m = location.hash.match(/^#entrar=([0-9a-f-]{36})$/i); if (m) { try { localStorage.setItem(TK, m[1]); localStorage.setItem(TK + '-ja', '1'); } catch (e) {} history.replaceState(null, '', location.pathname + '#cartao'); } }
 let token = null, known = false; try { token = localStorage.getItem(TK); known = !!localStorage.getItem(TK + '-ja'); } catch (e) {}
 let info = null, me = null, taken = [], closed = {}, ui = { tab: ['inicio', 'marcar', 'marcacoes', 'cartao'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio', step: 1, mode: null, day: null, start: null, svcs: [], busy: false };
 if (known) ui.mode = 'login';
@@ -169,7 +171,7 @@ function entryBox(intro) {
       <button type="button" id="mNew" aria-pressed="${ui.mode === 'new'}">Sou nova cliente</button>
     </div>
     ${ui.mode === 'login' ? `<form id="loginF" style="margin-top:6px">
-      <label for="lE">O teu email</label><input id="lE" type="email" required autocomplete="email" placeholder="O email com que te registaste">
+      <label for="lE">O teu email ou telemóvel</label><input id="lE" type="text" required autocomplete="username" placeholder="O email ou telemóvel com que te registaste">
       <button class="pk big" id="lB" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A entrar…' : 'Entrar'}</button>
       <p class="muted" style="margin:10px 0 0;font-size:14px">Primeira vez? Toca em <b>Sou nova cliente</b>.</p>
     </form>` : ui.mode === 'new' ? `<form id="signF" style="margin-top:6px">
@@ -492,9 +494,11 @@ function bind(who) {
     e.preventDefault(); const em = $('lE').value.trim(); ui.busy = true; $('lB').disabled = true; $('lB').textContent = 'A entrar…';
     // Entrar só com o email: register_client devolve o cartão se o email já existir;
     // se não existir, o contacto vazio faz falhar o registo, por isso nada é criado.
-    const { data, error } = await db.rpc('register_client', { p_first: '-', p_last: '-', p_phone: '', p_email: em });
+    // com @ é email; sem @ é telemóvel (para clientes que o estúdio registou sem email)
+    const isMail = em.includes('@');
+    const { data, error } = isMail ? await db.rpc('register_client', { p_first: '-', p_last: '-', p_phone: '', p_email: em }) : await db.rpc('login_contact', { p_contact: em });
     ui.busy = false;
-    if (error) { const m = (error.message || '') + (error.details || ''); toast(/phone|check|23514/.test(m + error.code) ? 'Não encontrámos esse email. Se é a primeira vez, toca em «Sou nova cliente».' : errMsg(error)); render(); if ($('lE')) $('lE').value = em; return; }
+    if (error) { const m = (error.message || '') + (error.details || '') + (error.code || ''); toast(!isMail && /repetido/.test(m) ? 'Esse telemóvel está em mais do que um cartão. Pede ao estúdio para te enviar o acesso.' : /phone|check|23514|encontrado|invalido/.test(m) ? 'Não encontrámos esse email ou telemóvel. Se é a primeira vez, toca em «Sou nova cliente».' : errMsg(error)); render(); if ($('lE')) $('lE').value = em; return; }
     token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
     await refresh(); toast('Olá, ' + nome(me ? me.first_name : '') + '!');
     if (ui.tab === 'marcar') render(); else go(ui.tab);

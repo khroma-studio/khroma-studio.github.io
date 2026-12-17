@@ -491,6 +491,7 @@ function fichaForm(c) {
     <label for="fA">⚠ Alergias e cuidados</label><textarea id="fA" rows="2" maxlength="500" placeholder="Ex.: alergia ao acrílico, unhas frágeis">${esc(c.allergies)}</textarea>
     <label for="fP">💅 Preferências</label><textarea id="fP" rows="2" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
     <label for="fN">🔒 Notas privadas</label><textarea id="fN" rows="3" maxlength="1500" placeholder="Só tu vês isto">${esc(c.notes)}</textarea>
+    ${c.phone && c.token ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Cliente sem email? Envia-lhe o acesso pessoal à app: ela abre o link e vê o cartão e as marcações. É só dela, não o partilhes.</p><a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent('Olá ' + nome(c.first_name) + '! Este é o seu acesso pessoal à app do ' + set.name + ' 💅 Abra no seu telemóvel para ver o seu cartão e as suas marcações (guarde esta mensagem): ' + cliUrl + '#entrar=' + c.token))}">Enviar acesso por WhatsApp</a>` : ''}
     <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted" style="font-size:13px">Cliente desde ${nice(String(c.created_at).slice(0, 10))}${vis ? ' · ' + vis + ' visita(s) feitas recentemente' : ''}</span><button class="pk">Guardar ficha</button></div>
   </form>`;
 }
