@@ -99,6 +99,7 @@ async function sendMaint(studio: string, prize: string) {
   const rows: { id: string; first_name: string; email: string; last_visit: string; stamps: number }[] = await rest('rpc/maint_claim', { method: 'POST', body: '{}' });
   const out: Record<string, string> = {};
   for (const c of rows) {
+    if (!c.email) continue;
     try {
       const first = nome(c.first_name.trim()), n = daysSince(c.last_visit), left = Math.max(0, 9 - c.stamps), url = APP + '#marcar';
       const loy = left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para ter ${prize.toLowerCase()}.` : `A sua próxima visita tem ${prize.toLowerCase()}!`;
@@ -123,6 +124,7 @@ async function sendVagas(studio: string) {
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ pending: false, notified_at: new Date().toISOString() }) });
   const out: Record<string, string> = {};
   for (const w of rows ?? []) {
+    if (!w.clients?.email) continue;
     try {
       const first = nome(w.clients.first_name.trim()), when = longDay(w.day), url = APP + '#marcar';
       await transport().sendMail({
@@ -153,6 +155,7 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ [col]: new Date().toISOString() }) });
   const b = claimed?.[0];
   if (!b) return 'já tratada';
+  if (!b.clients?.email) return 'sem email (avisar por WhatsApp)';
   try {
     // vários serviços na mesma marcação: junta os nomes pela ordem escolhida (ex.: "Gelinho + Nail art")
     const ids: number[] = [b.service_id, ...(b.extra_ids ?? [])];
