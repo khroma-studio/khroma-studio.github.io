@@ -591,3 +591,43 @@ button.alt{box-shadow:inset 0 0 0 1.5px #111}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hrow{padding:10px 0;border-top:1px solid #ececec}
 .hrow textarea{margin-top:6px;width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;resize:vertical}
+/* ===== painel no computador: menu ao lado, mais colunas (só ecrãs grandes) ===== */
+@media(min-width:1100px){
+  .estapp .top.kh{padding:10px 40px 10px;justify-content:flex-start;text-align:left}
+  .estapp .top.kh .brand{display:flex;align-items:center;gap:18px}
+  .estapp .top.kh .khl{width:150px;margin:0}
+  .estapp .top.kh .k,.estapp .top.kh .s3{display:none}
+  .estapp .top.kh .s2{margin:0;padding-left:18px;border-left:1px solid #d0d0d0;letter-spacing:.3em}
+  .estapp .top.kh>.row{right:40px}
+  .estapp main#panel{max-width:1640px!important;padding:24px 40px 60px!important;display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 32px;align-items:start}
+  .estapp main#panel>*{grid-column:2}
+  .estapp main#panel>.tabs{grid-column:1;grid-row:1/span 20;position:sticky;top:20px;grid-template-columns:1fr;gap:4px;margin:16px 0 0;padding:10px;border-radius:22px}
+  .estapp .tabs button{justify-content:flex-start;padding:6px 16px;min-height:52px;gap:12px;font-size:16px}
+  .estapp .tabs .bdg{margin-left:auto}
+  .estapp .tabs [data-tab=marcar] .ic{color:#707070}
+  .estapp .tabs [data-tab=marcar][aria-selected=true] .ic{color:var(--gold)}
+  .estapp .box:first-child{margin-top:16px}
+  /* agenda: calendário à esquerda, marcações do dia à direita */
+  .estapp .agenda-g,.estapp [data-tab=agenda] .grid2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  .estapp .agbox{display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr);column-gap:26px;align-items:start}
+  .estapp .agbox>.row:first-child{grid-column:1/-1}
+  .estapp .agbox>#agDays{grid-column:1;grid-row:2/span 4}
+  .estapp .agbox>#agClosed,.estapp .agbox>#agenda,.estapp .agbox>#agBook{grid-column:2}
+  .estapp .agbox>#agenda{grid-row:3;margin-top:6px}
+  .estapp .agbox>#agClosed{grid-row:2}
+  .estapp .agbox>#agBook{grid-row:4;margin-top:12px}
+  /* marcar: dados à esquerda, dia e horas à direita */
+  .estapp .grid2.one{grid-template-columns:minmax(0,1100px)}
+  .estapp .bform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-items:start}
+  /* resumo lado a lado */
+  .estapp .tabp[data-tab=resumo]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 18px;align-items:start}
+  /* estúdio */
+  .estapp .subnav{max-width:560px;margin-top:16px}
+  .estapp #pList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+  .estapp .grid2.cli{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .estapp .gal{grid-auto-columns:15%}
+}
+@media(min-width:1500px){
+  .estapp #pList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .estapp [data-tab=agenda] .grid2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+}
