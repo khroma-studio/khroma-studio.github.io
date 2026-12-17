@@ -477,7 +477,7 @@ function renderClients() {
   $('cCount').textContent = clients.length ? (clients.length - nArch) + ' no total' : '';
   $('archT').innerHTML = nArch || ui.arch ? `<button type="button" class="alt qb" id="archB">${ui.arch ? '← Voltar às clientes' : 'Arquivadas (' + nArch + ')'}</button>` : '';
   $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
-    : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
+    : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${c.email ? '' : ' <span class="tag">SEM EMAIL</span>'}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
       <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? '<span class="tag y">PRÓXIMA -50%</span>' : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
     : `<p class="muted">${ui.arch ? 'Sem clientes arquivadas.' : 'Nenhuma cliente encontrada.'}</p>`;
 }
@@ -486,6 +486,8 @@ function fichaForm(c) {
   if (!('allergies' in c)) return `<div class="ficha"><p class="muted" style="margin:0">Para usar a ficha, corre primeiro <b>supabase/bloco1.sql</b> no SQL Editor.</p></div>`;
   const vis = bookings.filter(b => b.client_id === c.id && b.status === 'concluida').length;
   return `<form class="ficha" data-fid="${c.id}">
+    <label for="fE">✉ Email${c.email ? '' : ' <span class="tag red">SEM EMAIL</span>'}</label><input id="fE" type="email" maxlength="120" autocomplete="off" value="${esc(c.email)}" placeholder="Para a cliente poder entrar na app e receber emails">
+    <label for="fT">📱 Contacto (WhatsApp)</label><input id="fT" type="tel" inputmode="tel" autocomplete="off" value="${esc(c.phone)}" placeholder="Ex.: 912 345 678">
     <label for="fA">⚠ Alergias e cuidados</label><textarea id="fA" rows="2" maxlength="500" placeholder="Ex.: alergia ao acrílico, unhas frágeis">${esc(c.allergies)}</textarea>
     <label for="fP">💅 Preferências</label><textarea id="fP" rows="2" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
     <label for="fN">🔒 Notas privadas</label><textarea id="fN" rows="3" maxlength="1500" placeholder="Só tu vês isto">${esc(c.notes)}</textarea>
@@ -532,8 +534,13 @@ async function report() {
 document.addEventListener('submit', async e => {
   const f = e.target.closest('form.ficha[data-fid]'); if (!f) return; e.preventDefault();
   const id = f.dataset.fid, v = { allergies: $('fA').value.trim(), prefs: $('fP').value.trim(), notes: $('fN').value.trim() };
-  const r = await db.from('clients').update(v).eq('id', id); if (r.error) return toast(errMsg(r.error));
-  Object.assign(cli(id), v); ui.ficha = null; toast('Ficha guardada'); render();
+  const em = $('fE').value.trim().toLowerCase(); let ph = $('fT').value.replace(/\D/g, ''); if (ph.length === 9) ph = '351' + ph;
+  if (!em && !ph) return toast('A cliente precisa de email ou contacto (pelo menos um)');
+  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Email inválido');
+  if (ph && (ph.length < 9 || ph.length > 15)) return toast('Contacto inválido (pelo menos 9 algarismos)');
+  if (em && clients.some(x => x.id !== id && x.email.toLowerCase() === em)) return toast('Esse email já pertence a outra cliente');
+  const r = await db.from('clients').update({ ...v, email: em || null, phone: ph || null }).eq('id', id); if (r.error) return toast(errMsg(r.error));
+  Object.assign(cli(id), v, { email: em, phone: ph }); ui.ficha = null; toast('Ficha guardada'); render();
 });
 // ---------- Avaliações ----------
 let reviews = [];
