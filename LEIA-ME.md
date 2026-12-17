@@ -90,3 +90,8 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 - O painel, o email de confirmação, o lembrete e o stock mostram e contam todos os serviços.
 - Para funcionar, corre uma vez `supabase/varios-servicos.sql` no SQL Editor. Até lá, a app continua a deixar escolher só um serviço.
 - Para os emails mostrarem todos os serviços, atualiza também a função `confirmar-marcacao` (Edge Functions → confirmar-marcacao → Code → cola o novo `index.ts` → Deploy updates).
+
+## Lembrete de manutenção e lista de espera
+- **Manutenção:** todos os dias às 11h (12h no verão), a cliente que veio há pelo menos os dias definidos em **Estúdio → Serviços → Aviso de manutenção** (21 por defeito) e ainda não marcou recebe um email «Está na hora da manutenção», com um botão para marcar. Cada visita dá no máximo um email. Quem deixou de vir há mais de 45 dias depois disso não recebe. No painel, em **Avisar na hora certa**, aparece «EMAIL ENVIADO».
+- **Lista de espera:** num dia cheio, a cliente pode carregar em «Avisar-me se vagar uma hora» (até 3 dias ao mesmo tempo). Se uma marcação desse dia for cancelada ou mudada de dia, todas as clientes em espera recebem um email; quem marcar primeiro fica com a hora. Na agenda do painel aparece quem está em lista de espera em cada dia.
+- Para funcionar: 1) atualiza a função `confirmar-marcacao` (Code → cola o novo `index.ts` → Deploy updates); 2) corre uma vez `supabase/manutencao-lista-espera.sql` no SQL Editor.

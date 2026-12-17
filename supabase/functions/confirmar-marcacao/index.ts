@@ -1,6 +1,8 @@
 // Envia por email (a partir do Gmail do estúdio):
 //  - a confirmação de cada marcação nova: chamada pela base de dados quando entra uma marcação (supabase/email.sql);
-//  - o lembrete na véspera: chamada todos os dias ao fim da tarde (supabase/lembretes.sql) com {"lembretes": true}.
+//  - o lembrete na véspera: chamada todos os dias ao fim da tarde (supabase/lembretes.sql) com {"lembretes": true};
+//  - o lembrete de manutenção: chamada todos os dias de manhã com {"manutencao": true} (supabase/manutencao-lista-espera.sql);
+//  - o aviso de hora livre a quem está em lista de espera: chamada quando uma marcação é cancelada, com {"vagas": true}.
 // Cada marcação só recebe um email de cada: as colunas email_sent_at e reminder_sent_at ficam preenchidas.
 //
 // Segredos (Supabase → Edge Functions → Secrets):
@@ -73,6 +75,71 @@ Precisa de remarcar ou cancelar? Use a app:<br><a href="${APP}" style="color:#11
 </table></td></tr></table></body></html>`;
 }
 
+// email simples (manutenção e hora livre) com o mesmo aspeto da confirmação
+function simpleHtml(studio: string, kicker: string, first: string, body: string, btn: string, url: string) {
+  return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
+<tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#111111;font-family:Georgia,serif;font-size:22px"></td></tr>
+<tr><td style="padding:28px 26px 8px">
+<p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${kicker}</p>
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">Olá ${esc(first)}!</h1>
+<p style="margin:0 0 8px;color:#333;font-size:15px;line-height:1.6">${body}</p>
+</td></tr>
+<tr><td style="padding:14px 26px 26px" align="center">
+<a href="${esc(url)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px">${btn}</a></td></tr>
+<tr><td style="padding:16px;font-size:12px;color:#6d6d6d;border-top:1px solid #e5e5e5" align="center">${esc(studio)}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+const daysSince = (d: string) => Math.round((Date.parse(todayLisbon() + 'T12:00:00Z') - Date.parse(d + 'T12:00:00Z')) / 864e5);
+
+// lembrete de manutenção: a base de dados escolhe quem e marca como enviado (maint_claim)
+async function sendMaint(studio: string, prize: string) {
+  const rows: { id: string; first_name: string; email: string; last_visit: string; stamps: number }[] = await rest('rpc/maint_claim', { method: 'POST', body: '{}' });
+  const out: Record<string, string> = {};
+  for (const c of rows) {
+    try {
+      const first = nome(c.first_name.trim()), n = daysSince(c.last_visit), left = Math.max(0, 9 - c.stamps), url = APP + '#marcar';
+      const loy = left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para ter ${prize.toLowerCase()}.` : `A sua próxima visita tem ${prize.toLowerCase()}!`;
+      await transport().sendMail({
+        from: { name: studio, address: GMAIL }, to: c.email, replyTo: GMAIL,
+        subject: 'Está na hora da manutenção 💅',
+        text: `Olá ${first}!\n\nJá passaram ${n} dias desde a sua última visita. Está na hora de cuidar das unhas.\n${loy}\n\nMarcar: ${url}\n\nAté já!`,
+        html: simpleHtml(studio, 'ESTÁ NA HORA 💅', first, `Já passaram <b>${n} dias</b> desde a sua última visita. Está na hora da manutenção!<br><br>${esc(loy)}`, 'Marcar agora', url),
+      });
+      out[c.id] = 'enviado';
+    } catch (e) {
+      await rest('rpc/maint_unclaim', { method: 'POST', body: JSON.stringify({ p_client: c.id }) }).catch(() => {});
+      out[c.id] = 'erro: ' + (e as Error).message;
+    }
+  }
+  return out;
+}
+
+// hora livre: avisa quem está em lista de espera dos dias marcados como "pending" pela base de dados
+async function sendVagas(studio: string) {
+  const rows = await rest(`waitlist?pending=eq.true&notified_at=is.null&day=gte.${todayLisbon()}&select=*,clients(first_name,email)`,
+    { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ pending: false, notified_at: new Date().toISOString() }) });
+  const out: Record<string, string> = {};
+  for (const w of rows ?? []) {
+    try {
+      const first = nome(w.clients.first_name.trim()), when = longDay(w.day), url = APP + '#marcar';
+      await transport().sendMail({
+        from: { name: studio, address: GMAIL }, to: w.clients.email, replyTo: GMAIL,
+        subject: `Vagou uma hora · ${when}`,
+        text: `Olá ${first}!\n\nFicou uma hora livre no dia ${when}, o dia em que estava em lista de espera.\nQuem marcar primeiro fica com ela.\n\nVer horas livres: ${url}\n\nAté já!`,
+        html: simpleHtml(studio, 'VAGOU UMA HORA ✨', first, `Ficou uma hora livre na <b>${esc(when)}</b>, o dia em que estava em lista de espera.<br><br>Quem marcar primeiro fica com ela, por isso não espere muito!`, 'Ver horas livres', url),
+      });
+      out[w.id] = 'enviado';
+    } catch (e) {
+      await rest(`waitlist?id=eq.${w.id}`, { method: 'PATCH', body: JSON.stringify({ pending: true, notified_at: null }) }).catch(() => {});
+      out[w.id] = 'erro: ' + (e as Error).message;
+    }
+  }
+  return out;
+}
+
 let mailer: ReturnType<typeof nodemailer.createTransport> | null = null;
 const transport = () => mailer ??= nodemailer.createTransport({
   host: Deno.env.get('SMTP_HOST') ?? 'smtp.gmail.com', port: Number(Deno.env.get('SMTP_PORT') ?? 465), secure: true,
@@ -116,7 +183,10 @@ Deno.serve(async req => {
   try {
     if (!GMAIL || !PASS) throw new Error('Faltam os segredos GMAIL_USER e GMAIL_APP_PASSWORD');
     const body = await req.json().catch(() => ({}));
-    const studio = (await rest('settings?id=eq.1&select=name'))?.[0]?.name ?? 'Nail & Beauty | Andy Zanotty';
+    const st = (await rest('settings?id=eq.1&select=name,prize'))?.[0] ?? {};
+    const studio = st.name ?? 'Nail & Beauty | Andy Zanotty';
+    if (body.manutencao) return Response.json({ ok: true, resultado: await sendMaint(studio, st.prize ?? '50% de desconto') });
+    if (body.vagas) return Response.json({ ok: true, resultado: await sendVagas(studio) });
     let ids: string[] = [], k: Kind = 'confirmacao';
     if (body.lembretes) { k = 'lembrete'; ids = (await rest(`bookings?status=eq.marcada&reminder_sent_at=is.null&day=eq.${tomorrowLisbon()}&select=id&order=start_min`)).map((r: { id: string }) => r.id); }
     else if (body.pendentes) ids = (await rest(`bookings?status=eq.marcada&email_sent_at=is.null&day=gte.${todayLisbon()}&select=id&order=day,start_min`)).map((r: { id: string }) => r.id);

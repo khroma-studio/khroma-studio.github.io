@@ -236,6 +236,7 @@ async function loadAll() {
   blockedOK = !!bl && !bl.error; blocked = (bl && bl.data) || [];
   try { const [pr, sp] = await Promise.all([db.from('products').select('*').order('ord').order('name'), db.from('service_products').select('*')]);
     stockOK = !pr.error; products = pr.data || []; svcProd = (sp && sp.data) || []; } catch (e) { stockOK = false; products = []; svcProd = []; }
+  try { const w = await db.from('waitlist').select('*').gte('day', today()).is('notified_at', null).order('created_at'); waitl = w.error ? [] : w.data || []; } catch (e) { waitl = []; }
   const fl = await db.from('bookings').select('client_id,day').eq('status', 'faltou');
   faltasAll = fl.error ? [] : fl.data || [];
 }
@@ -251,7 +252,9 @@ const fullName = c => nome(c.first_name) + ' ' + nome(c.last_name);
 const live = b => b.status === 'marcada' || b.status === 'caucao';
 const upcoming = id => bookings.filter(b => b.client_id === id && live(b) && b.day >= today());
 // faltas de cada cliente (desde a última vez que as perdoaste) e quem precisa de caução
-let faltasAll = [];
+let faltasAll = [], waitl = [];
+// quem está em lista de espera de um dia (avisada por email se vagar uma hora)
+const wlDay = d => { const l = waitl.filter(w => w.day === d); return l.length ? `<p class="muted" style="margin:10px 0 0;font-size:14px">⏳ <b>Lista de espera (${l.length}):</b> ${l.map(w => esc(fullName(cli(w.client_id)))).join(', ')}. Se cancelares uma marcação deste dia, recebem um email.</p>` : ''; };
 // ---------- Stock ----------
 let products = [], svcProd = [], stockOK = true;
 const low = () => products.filter(p => Number(p.qty) <= Number(p.min_qty));
@@ -358,7 +361,7 @@ function render() {
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
       ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-del="${b.id}">Cancelar</button></div>`}
-    </div></div>`; }).join('') : '<p class="muted">Sem marcações neste dia.</p>';
+    </div></div>`; }).join('') + wlDay(ui.agDay) : '<p class="muted">Sem marcações neste dia.</p>' + wlDay(ui.agDay);
   if (ui.view === 'sem') {
     const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i)));
     $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[5]).toUpperCase().replace(/^\S+ /, '');
@@ -368,7 +371,7 @@ function render() {
         return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
   }
 
-  $('due').innerHTML = dueL.length ? dueL.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b><br><span class="muted">Última visita há ${diff(c.last_visit, t)} dias · ${Math.min(c.stamps, N)}/${N}</span></div><a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener">Avisar no WhatsApp</a></div>`).join('')
+  $('due').innerHTML = dueL.length ? dueL.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b><br><span class="muted">Última visita há ${diff(c.last_visit, t)} dias · ${Math.min(c.stamps, N)}/${N}</span>${c.maint_sent_for && c.maint_sent_for === c.last_visit ? ' <span class="tag pk">EMAIL ENVIADO</span>' : ''}</div><a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener">Avisar no WhatsApp</a></div>`).join('')
     : '<p class="muted">Ninguém para avisar hoje.</p>';
 
   const tc = deposits();

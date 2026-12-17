@@ -47,6 +47,7 @@ window.U = (() => {
     reschedule_booking: 'Falta um passo do lado do estúdio para alterar horários. Contacta o estúdio.',
     dia_fechado: 'O estúdio está fechado nesse dia. Escolhe outro dia.',
     servico_invalido: 'Esse serviço já não está disponível.',
+    lista_espera_cheia: 'Só podes estar em lista de espera para 3 dias ao mesmo tempo.',
     servicos_a_mais: 'Podes escolher até 4 serviços na mesma marcação.',
     ja_tratada: 'Esta marcação já foi tratada.',
     sem_permissao: 'Sem permissão. Entra com o email do estúdio.'

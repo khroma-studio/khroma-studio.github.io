@@ -287,8 +287,8 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
     ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2)}</b> em vez de <s>${eur(s.price)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
-    const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (parse(d).getDay() === 0) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && n > 0, cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
-    const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : parse(d).getDay() === 0 ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' }; };
+    const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (parse(d).getDay() === 0) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
+    const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : parse(d).getDay() === 0 ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : wlOn() ? { cls: 'vermelho', label: 'cheio · lista de espera' } : { off: true, cls: 'vermelho', label: 'cheio' }; };
     const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
     const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
     return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)} ${mv ? '' : '<u>mudar</u>'}</button>
@@ -296,7 +296,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
       ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
         : `<div class="strip" id="strip">${strip.map(x => `<button type="button" class="dy ${x.cls} ${x.d === ui.day ? 'sel' : ''}" data-day="${x.d}" ${x.o ? '' : 'disabled'} aria-pressed="${x.d === ui.day}"><small>${WD[parse(x.d).getDay()]}</small><b>${parse(x.d).getDate()}</b><small>${MO[parse(x.d).getMonth()]}</small><i></i></button>`).join('')}</div>`}
-      <div class="slots" id="slots">${free.length ? (am.length ? `<p class="slh">Manhã</p>${pills(am)}` : '') + (pm.length ? `<p class="slh">Tarde</p>${pills(pm)}` : '') : '<p class="muted" style="margin:0;grid-column:1/-1">Sem horas livres neste dia. Escolhe outro.</p>'}</div>
+      <div class="slots" id="slots">${free.length ? (am.length ? `<p class="slh">Manhã</p>${pills(am)}` : '') + (pm.length ? `<p class="slh">Tarde</p>${pills(pm)}` : '') : (wlOn() && ok(ui.day) ? waitBox(who) : '<p class="muted" style="margin:0;grid-column:1/-1">Sem horas livres neste dia. Escolhe outro.</p>')}</div>
       <div class="cta"><button class="alt" id="back" aria-label="Voltar">${ic('back', 18)}</button><button class="pk big" id="next2" ${ui.start != null ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   }
   // passo 3: resumo tipo recibo
@@ -346,6 +346,7 @@ function scrMarcacoes(who, up) {
   return `<h2 class="sth">As minhas marcações</h2>
     ${up.length ? up.map(b => nextCard(b)).join('') : `<div class="box center"><p class="muted" style="margin:0 0 10px">Não tens marcações futuras.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length ? `<p class="muted pol">${ic('info', 16)} Podes alterar ou cancelar até ${notice()} horas antes.</p>` : ''}
+    ${(who.waitlist || []).length ? `<div class="box"><div class="sh"><h3>Lista de espera</h3></div><p class="muted" style="margin:0 0 6px">Se vagar uma hora num destes dias, recebes um email.</p>${who.waitlist.map(d => `<div class="cl"><b>${esc(nice(d))}</b><button type="button" class="alt" data-wleave="${d}">Sair</button></div>`).join('')}</div>` : ''}
     ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · -50%' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
 }
 function scrCartao(who, set, left, prize) {
@@ -423,6 +424,8 @@ function bind(who) {
   });
   if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
   // avaliação
+  c.querySelectorAll('[data-wjoin]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wjoin, true); });
+  c.querySelectorAll('[data-wleave]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wleave, false); });
   if ($('gRevX')) $('gRevX').onclick = () => { ui.gRev = null; render(); };
   if ($('gRevB')) $('gRevB').onclick = () => { const cm = ui.gRev && ui.gRev.cm; if (cm) try { navigator.clipboard.writeText(cm); } catch (e) {} ui.gRev = null; setTimeout(render, 300); };
   if ($('revF')) {
@@ -493,6 +496,20 @@ function finishDone() {
 }
 
 function goOk() { const o = document.querySelector('.okbox'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+// ---------- lista de espera (só depois de o estúdio correr supabase/manutencao-lista-espera.sql) ----------
+const wlOn = () => !!(info && info.waitlist);
+const onWait = d => !!(me && (me.waitlist || []).includes(d));
+function waitBox(who) {
+  const d = ui.day, txt = esc(longDay(d));
+  if (!who) return `<div class="wbox"><b>Este dia está cheio.</b><p class="muted">Entra ou cria o teu cartão para ficares em lista de espera. Se vagar uma hora na ${txt}, avisamos-te por email.</p><button type="button" class="alt" data-go="inicio">Entrar ou criar cartão</button></div>`;
+  if (onWait(d)) return `<div class="wbox on"><b>Estás em lista de espera ✓</b><p class="muted">Se vagar uma hora na ${txt}, recebes um email. Quem marcar primeiro fica com ela.</p><button type="button" class="alt" data-wleave="${d}">Sair da lista de espera</button></div>`;
+  return `<div class="wbox"><b>Este dia está cheio.</b><p class="muted">Queres ficar em lista de espera? Se alguém cancelar na ${txt}, recebes um email.</p><button type="button" class="pk" data-wjoin="${d}">Avisar-me se vagar uma hora</button></div>`;
+}
+async function waitAct(d, join) {
+  const { error } = await db.rpc(join ? 'join_waitlist' : 'leave_waitlist', { p_token: token, p_day: d });
+  if (error) return toast(errMsg(error));
+  toast(join ? 'Ficaste em lista de espera 💌' : 'Saíste da lista de espera'); await refresh();
+}
 function pickSvc(id) {
   if (!multi()) { ui.svcs = [id]; return; }
   if (ui.svcs.includes(id)) ui.svcs = ui.svcs.filter(x => x !== id);
