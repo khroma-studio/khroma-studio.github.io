@@ -1,0 +1,148 @@
+-- Stock das encomendas Temu de dezembro de 2026.
+-- Corre uma vez no SQL Editor. Cada cor de verniz fica como um produto separado.
+-- Se um produto com o mesmo nome já existir no Stock, soma a quantidade; se não existir, cria-o.
+-- Está protegido: se correr outra vez por engano, não soma nada a dobrar.
+
+create table if not exists stock_imports (name text primary key, done_at timestamptz not null default now());
+alter table stock_imports enable row level security;
+
+do $$
+declare r record; base int;
+begin
+  if exists (select 1 from stock_imports where name = 'temu-2026-12') then
+    raise notice 'Estas encomendas já foram somadas ao stock. Nada foi alterado.';
+    return;
+  end if;
+  select coalesce(max(ord), 0) into base from products;
+  for r in select * from (values
+  (1, 'Verniz gel XEIJAYI M038', 'frasco', 1, 0),
+  (2, 'Verniz gel XEIJAYI M044', 'frasco', 1, 0),
+  (3, 'Verniz gel XEIJAYI M039', 'frasco', 1, 0),
+  (4, 'Verniz gel XEIJAYI M040', 'frasco', 1, 0),
+  (5, 'Verniz gel XEIJAYI M070', 'frasco', 1, 0),
+  (6, 'Verniz gel XEIJAYI M043', 'frasco', 1, 0),
+  (7, 'Verniz gel XEIJAYI M063', 'frasco', 1, 0),
+  (8, 'Verniz gel XEIJAYI M041', 'frasco', 1, 0),
+  (9, 'Verniz gel XEIJAYI M073', 'frasco', 1, 0),
+  (10, 'Verniz gel XEIJAYI M069', 'frasco', 1, 0),
+  (11, 'Verniz gel XEIJAYI M076', 'frasco', 1, 0),
+  (12, 'Verniz gel XEIJAYI M042', 'frasco', 1, 0),
+  (13, 'Verniz gel XEIJAYI M082', 'frasco', 2, 0),
+  (14, 'Verniz gel XEIJAYI M083', 'frasco', 2, 0),
+  (15, 'Verniz gel XEIJAYI M084', 'frasco', 2, 0),
+  (16, 'Verniz gel XEIJAYI M071', 'frasco', 1, 0),
+  (17, 'Verniz gel XEIJAYI M072', 'frasco', 1, 0),
+  (18, 'Verniz gel XEIJAYI M077', 'frasco', 2, 0),
+  (19, 'Verniz gel XEIJAYI M078', 'frasco', 2, 0),
+  (20, 'Verniz gel XEIJAYI M075', 'frasco', 1, 0),
+  (21, 'Verniz gel XEIJAYI M081', 'frasco', 1, 0),
+  (22, 'Verniz gel XEIJAYI M215', 'frasco', 1, 0),
+  (23, 'Verniz gel XEIJAYI M080', 'frasco', 1, 0),
+  (24, 'Verniz gel XEIJAYI M216', 'frasco', 1, 0),
+  (25, 'Verniz gel XEIJAYI M034', 'frasco', 1, 0),
+  (26, 'Verniz gel XEIJAYI Grandma green', 'frasco', 1, 0),
+  (27, 'Verniz gel XEIJAYI M037', 'frasco', 1, 0),
+  (28, 'Verniz gel XEIJAYI M099', 'frasco', 1, 0),
+  (29, 'Verniz gel XEIJAYI M035', 'frasco', 1, 0),
+  (30, 'Verniz gel XEIJAYI M093', 'frasco', 1, 0),
+  (31, 'Verniz gel XEIJAYI Glacier bubble-01', 'frasco', 1, 0),
+  (32, 'Verniz gel XEIJAYI M154', 'frasco', 1, 0),
+  (33, 'Verniz gel XEIJAYI Glacier bubble-02', 'frasco', 1, 0),
+  (34, 'Verniz gel XEIJAYI M152', 'frasco', 1, 0),
+  (35, 'Verniz gel XEIJAYI Glacier bubble-04', 'frasco', 1, 0),
+  (36, 'Verniz gel XEIJAYI Glacier bubble-06', 'frasco', 1, 0),
+  (37, 'Verniz gel XEIJAYI M026', 'frasco', 1, 0),
+  (38, 'Verniz gel XEIJAYI M119', 'frasco', 1, 0),
+  (39, 'Verniz gel XEIJAYI M025', 'frasco', 1, 0),
+  (40, 'Verniz gel XEIJAYI Milky Green', 'frasco', 1, 0),
+  (41, 'Verniz gel XEIJAYI M033', 'frasco', 1, 0),
+  (42, 'Verniz gel XEIJAYI M122', 'frasco', 1, 0),
+  (43, 'Verniz gel XEIJAYI M087', 'frasco', 1, 0),
+  (44, 'Verniz gel XEIJAYI M086', 'frasco', 1, 0),
+  (45, 'Verniz gel XEIJAYI Macaron 07', 'frasco', 1, 0),
+  (46, 'Verniz gel XEIJAYI Preto N.º 50', 'frasco', 2, 0),
+  (47, 'Verniz gel XEIJAYI Blush 01', 'frasco', 1, 0),
+  (48, 'Verniz gel XEIJAYI Blush 02', 'frasco', 1, 0),
+  (49, 'Verniz gel XEIJAYI Blush 03', 'frasco', 1, 0),
+  (50, 'Verniz gel XEIJAYI Blush 04', 'frasco', 1, 0),
+  (51, 'Verniz gel XEIJAYI Blush 05', 'frasco', 1, 0),
+  (52, 'Verniz gel XEIJAYI Blush 06', 'frasco', 1, 0),
+  (53, 'Verniz gel XEIJAYI Blush 07', 'frasco', 1, 0),
+  (54, 'Verniz gel XEIJAYI Blush 08', 'frasco', 1, 0),
+  (55, 'Verniz gel XEIJAYI Blush 09', 'frasco', 1, 0),
+  (56, 'Verniz gel XEIJAYI Blush 10', 'frasco', 1, 0),
+  (57, 'Verniz gel XEIJAYI Blush 11', 'frasco', 1, 0),
+  (58, 'Verniz gel XEIJAYI Blush 12', 'frasco', 1, 0),
+  (59, 'Verniz glitter flash XEIJAYI M001', 'frasco', 1, 0),
+  (60, 'Verniz glitter flash XEIJAYI M002', 'frasco', 1, 0),
+  (61, 'Verniz glitter flash XEIJAYI M003', 'frasco', 1, 0),
+  (62, 'Verniz glitter flash XEIJAYI M004', 'frasco', 1, 0),
+  (63, 'Verniz glitter flash XEIJAYI M005', 'frasco', 1, 0),
+  (64, 'Verniz glitter flash XEIJAYI M006', 'frasco', 1, 0),
+  (65, 'Verniz glitter flash XEIJAYI M007', 'frasco', 1, 0),
+  (66, 'Verniz glitter flash XEIJAYI M008', 'frasco', 1, 0),
+  (67, 'Verniz glitter flash XEIJAYI M009', 'frasco', 1, 0),
+  (68, 'Verniz glitter flash XEIJAYI M010', 'frasco', 1, 0),
+  (69, 'Verniz glitter flash XEIJAYI M011', 'frasco', 1, 0),
+  (70, 'Verniz glitter flash XEIJAYI M012', 'frasco', 1, 0),
+  (71, 'Verniz glitter flash XEIJAYI M013', 'frasco', 1, 0),
+  (72, 'Verniz glitter flash XEIJAYI M014', 'frasco', 1, 0),
+  (73, 'Verniz glitter flash XEIJAYI M015', 'frasco', 1, 0),
+  (74, 'Verniz glitter flash XEIJAYI M016', 'frasco', 1, 0),
+  (75, 'Verniz glitter Estrelas XEIJAYI #01', 'frasco', 1, 0),
+  (76, 'Verniz glitter Estrelas XEIJAYI #02', 'frasco', 1, 0),
+  (77, 'Verniz glitter Estrelas XEIJAYI #03', 'frasco', 1, 0),
+  (78, 'Verniz glitter Estrelas XEIJAYI #04', 'frasco', 1, 0),
+  (79, 'Verniz glitter Estrelas XEIJAYI #05', 'frasco', 1, 0),
+  (80, 'Verniz glitter Estrelas XEIJAYI #06', 'frasco', 1, 0),
+  (81, 'Verniz Broken Diamonds XEIJAYI M104', 'frasco', 1, 0),
+  (82, 'Verniz Broken Diamonds XEIJAYI M105', 'frasco', 1, 0),
+  (83, 'Verniz Broken Diamonds XEIJAYI M106', 'frasco', 1, 0),
+  (84, 'Verniz Broken Diamonds XEIJAYI M107', 'frasco', 1, 0),
+  (85, 'Verniz Broken Diamonds XEIJAYI M108', 'frasco', 1, 0),
+  (86, 'Verniz olho de gato XEIJAYI F020', 'frasco', 2, 0),
+  (87, 'Verniz olho de gato XEIJAYI 001 (10 ml)', 'frasco', 1, 0),
+  (88, 'Verniz olho de gato XEIJAYI 002 (10 ml)', 'frasco', 1, 0),
+  (89, 'Verniz olho de gato XEIJAYI 003 (10 ml)', 'frasco', 1, 0),
+  (90, 'Verniz olho de gato XEIJAYI 004 (10 ml)', 'frasco', 1, 0),
+  (91, 'Verniz olho de gato XEIJAYI 005 (10 ml)', 'frasco', 1, 0),
+  (92, 'Verniz olho de gato XEIJAYI 006 (10 ml)', 'frasco', 1, 0),
+  (93, 'Verniz olho de gato XEIJAYI 007 (10 ml)', 'frasco', 1, 0),
+  (94, 'Verniz olho de gato XEIJAYI 008 (10 ml)', 'frasco', 1, 0),
+  (95, 'Verniz olho de gato XEIJAYI 009 (10 ml)', 'frasco', 1, 0),
+  (96, 'Verniz olho de gato XEIJAYI 010 (10 ml)', 'frasco', 1, 0),
+  (97, 'Verniz olho de gato XEIJAYI Haitang Spring 03', 'frasco', 1, 0),
+  (98, 'Verniz olho de gato XEIJAYI Haitang Spring 04', 'frasco', 1, 0),
+  (99, 'Verniz olho de gato XEIJAYI Haitang Spring 06', 'frasco', 1, 0),
+  (100, 'Verniz olho de gato XEIJAYI Watery Mirror 01', 'frasco', 1, 0),
+  (101, 'Verniz olho de gato XEIJAYI M117', 'frasco', 1, 0),
+  (102, 'Verniz olho de gato XEIJAYI Luxury Coffee 03', 'frasco', 1, 0),
+  (103, 'Verniz olho de gato XEIJAYI Nine Purple Li Fire 09', 'frasco', 1, 0),
+  (104, 'Verniz olho de gato XEIJAYI Blackberry', 'frasco', 1, 0),
+  (105, 'Top coat vidro Galaxy Finger', 'frasco', 2, 1),
+  (106, 'Gel de fibra XEIJAYI (base)', 'frasco', 3, 1),
+  (107, 'Gel escultura 3D transparente DXDL 15 g', 'frasco', 2, 1),
+  (108, 'Paleta gel sólido TINGSE 28 cores', 'caixa', 1, 0),
+  (109, 'Pó cromado espelho mágico rosa F-260', 'frasco', 1, 0),
+  (110, 'Pó cromado espelho mágico rosa F-261', 'frasco', 1, 0),
+  (111, 'Flores secas para nail art', 'caixa', 4, 0),
+  (112, 'Pérolas para unhas (semicirculares e redondas)', 'caixa', 2, 0),
+  (113, 'Caneta pontilhista 5 em 1', 'un', 1, 0),
+  (114, 'Limas meia-lua 100/180', 'un', 50, 10),
+  (115, 'Toalhitas sem pelo', 'un', 2000, 200),
+  (116, 'Cotonetes pontiagudos', 'un', 1200, 100),
+  (117, 'Sacos de esterilização 100x200 mm', 'un', 100, 20),
+  (118, 'Escovas para unhas', 'un', 12, 2),
+  (119, 'Brocas para unhas (médias)', 'un', 10, 2),
+  (120, 'Tesouras de cutículas', 'un', 2, 0),
+  (121, 'Caixa de desinfeção (UV)', 'un', 1, 0)
+  ) as t(o, name, unit, qty, min_qty) order by o loop
+    update products set qty = qty + r.qty where lower(name) = lower(r.name);
+    if not found then
+      insert into products(name, unit, qty, min_qty, ord) values (r.name, r.unit, r.qty, r.min_qty, base + r.o);
+    end if;
+  end loop;
+  insert into stock_imports(name) values ('temu-2026-12');
+end $$;
+
+select count(*) as produtos_no_stock from products;
