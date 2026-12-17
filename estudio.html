@@ -190,6 +190,11 @@
       <button class="alt" id="cH" style="width:100%;margin-top:8px"></button>
       <div id="cList" style="margin-top:10px"></div>
     </div>
+    <div class="box" id="rulesBox">
+      <h3>Regras e avisos</h3>
+      <p class="muted" style="margin:0 0 6px">Coisas que as clientes veem na app. Mudas aqui e fica logo atualizado.</p>
+      <div id="rulesIn"></div>
+    </div>
   </div>
   </div>
   <div class="subp" data-sub="servicos" hidden>
@@ -439,7 +444,7 @@ function render() {
   $('agBook').hidden = !(ui.agDay >= t && !closed[ui.agDay] && dayOpen(set, ui.agDay));
   $('agBook').textContent = '+ Marcar ' + (ui.agDay === t ? 'hoje' : 'neste dia');
   renderClosed(); renderBlocked(); renderStock();
-  renderClients(); renderHome();
+  renderClients(); renderHome(); renderRules();
 
   fillBook();
 }
@@ -469,6 +474,23 @@ $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { ta
 $('agBook').onclick = () => { $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); render(); tab('marcar'); window.scrollTo({ top: 0 }); };
 { let t0 = location.hash.slice(1); try { t0 = t0 || localStorage.getItem('painel-tab'); } catch (e) {} tab(t0); }
 // ---------- Ao domicílio ----------
+// ---------- Regras e avisos ----------
+function renderRules() {
+  const el = $('rulesIn'); if (!el) return;
+  if (!('news_text' in (set || {}))) { el.innerHTML = '<p class="muted" style="margin:0">Para usar, corre primeiro <b>supabase/regras-e-avisos.sql</b> no SQL Editor.</p>'; return; }
+  if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  el.innerHTML = `<div class="two"><span><label for="rFal">Faltas até pedir caução</label><input id="rFal" type="number" min="0" max="20" value="${set.max_faltas ?? 3}"></span>
+      <span><label for="rNot">Aviso para cancelar (horas)</label><input id="rNot" type="number" min="0" max="168" value="${set.min_notice_hours ?? 24}"></span></div>
+    <label for="rMb">Número MB Way (para as cauções)</label><input id="rMb" maxlength="30" value="${esc(set.mbway || '')}" placeholder="Ex.: 939 226 238">
+    <label for="rGg">Ligação para avaliar no Google (vazio = não mostra)</label><input id="rGg" type="url" maxlength="300" value="${esc(set.google_url || '')}" placeholder="https://maps.app.goo.gl/...">
+    <label for="rNw">Frase das novidades (início da app)</label><input id="rNw" maxlength="120" value="${esc(set.news_text || '')}" placeholder="Ex.: Nail art de primavera 🌸 Vê os trabalhos mais recentes">
+    <button class="pk" id="rSave" style="width:100%;margin-top:12px">Guardar</button>`;
+  $('rSave').onclick = () => {
+    const g = $('rGg').value.trim(); if (g && !/^https:\/\//.test(g)) { toast('A ligação do Google tem de começar por https://'); return; }
+    act(() => db.from('settings').update({ max_faltas: Math.min(20, Math.max(0, Math.round(+$('rFal').value || 0))), min_notice_hours: Math.min(168, Math.max(0, Math.round(+$('rNot').value || 0))),
+      mbway: $('rMb').value.trim(), google_url: g, news_text: $('rNw').value.trim() }).eq('id', 1), 'Regras e avisos guardados');
+  };
+}
 const homeReady = () => 'home_fee' in (set || {});
 function renderHome() {
   if (!$('homeIn')) return;

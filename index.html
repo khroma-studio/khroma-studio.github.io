@@ -153,12 +153,12 @@ const SVI = (() => {
 })();
 const IG = 'https://www.instagram.com/nail.beauty_az/';
 // página do estúdio no Google para deixar avaliação (vazio = não mostra o convite)
-const GREV = 'https://maps.app.goo.gl/TSfDVgTfkLsQHtvB9';
+const grev = () => { const s = (info && info.settings) || {}; return 'google_url' in s ? s.google_url : 'https://maps.app.goo.gl/TSfDVgTfkLsQHtvB9'; };
 // número MB Way do estúdio para as cauções
-const MBWAY = '939 226 238';
+const mbway = () => { const s = (info && info.settings) || {}; return 'mbway' in s ? s.mbway : '939 226 238'; };
 document.addEventListener('click', async e => {
   if (!e.target.closest('[data-mbw]')) return;
-  try { await navigator.clipboard.writeText(MBWAY.replace(/\s/g, '')); toast('Número MB Way copiado'); } catch (x) { toast('MB Way: ' + MBWAY); }
+  try { await navigator.clipboard.writeText(mbway().replace(/\s/g, '')); toast('Número MB Way copiado'); } catch (x) { toast('MB Way: ' + mbway()); }
 });
 const notice = () => (info.settings.min_notice_hours || 24);
 const go = (tab, extra) => { Object.assign(ui, { tab }, extra || {}); try { history.replaceState(null, '', '#' + tab); } catch (e) {} render(); window.scrollTo({ top: 0 }); };
@@ -228,7 +228,7 @@ function nextCard(b) {
     <div class="nk">${dep ? 'RESERVA · FALTA A CAUÇÃO' : 'A TUA PRÓXIMA MARCAÇÃO'}</div>
     <div class="nd">${esc(nice(b.day))}</div>
     <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(b.service)}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
-    ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${MBWAY}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
+    ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${mbway()}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<span class="tag ok">CONFIRMADA ✓</span>`}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
       : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
@@ -246,7 +246,7 @@ function reviewsBox() {
 function promo(who, left, prize) {
   const s = [
     { k: 'CARTÃO FIDELIDADE', t: who ? (left ? `Faltam ${left} visita${left > 1 ? 's' : ''} para teres ${prize}` : `A tua próxima visita tem ${prize}!`) : `A 10.ª visita tem ${prize}`, b: who ? 'Ver o meu cartão' : 'Começar', a: who ? 'data-go="cartao"' : 'data-go="marcar"' },
-    { k: 'NOVIDADES', t: 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
+    { k: 'NOVIDADES', t: (info.settings && info.settings.news_text) || 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
     { k: 'MARCAÇÃO ONLINE', t: 'Marca em 1 minuto, a qualquer hora do dia', b: 'Marcar agora', a: 'data-go="marcar"' }
   ];
   return `<div class="promo" id="promo">${s.map(x => `<div class="ps"><span class="pk2">${x.k}</span><b>${esc(x.t)}</b>${x.link ? `<a class="pb" ${x.a}>${x.b} ›</a>` : `<button type="button" class="pb" ${x.a}>${x.b} ›</button>`}</div>`).join('')}</div>
@@ -254,9 +254,9 @@ function promo(who, left, prize) {
 }
 // depois de 4 ou 5 estrelas: convite para avaliar também no Google
 function googleBox() {
-  if (!(GREV && ui.gRev)) return '';
+  if (!(grev() && ui.gRev)) return '';
   return `<div class="box center"><h3>Obrigada! 💛</h3><p class="muted" style="margin:0 0 10px">Ajudas muito o estúdio se deixares também a tua avaliação no Google.${ui.gRev.cm ? ' O teu comentário fica copiado, é só colar.' : ''}</p>
-    <a class="wa big" id="gRevB" href="${esc(GREV)}" target="_blank" rel="noopener">Avaliar no Google</a>
+    <a class="wa big" id="gRevB" href="${esc(grev())}" target="_blank" rel="noopener">Avaliar no Google</a>
     <button type="button" class="lnk" id="gRevX" style="margin-top:10px">Agora não</button></div>`;
 }
 function reviewForm(who) {
@@ -323,7 +323,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
     const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
     const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
     return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)}${s.home ? ' · 🏠 ao domicílio' : ''} ${mv ? '' : '<u>mudar</u>'}</button>
-      ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor ${s.ids && s.ids.length > 1 ? 'dos serviços' : 'do serviço'}), por <b>MB Way</b> para o <b>${MBWAY}</b>.</p>` : ''}
+      ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor ${s.ids && s.ids.length > 1 ? 'dos serviços' : 'do serviço'}), por <b>MB Way</b> para o <b>${mbway()}</b>.</p>` : ''}
       <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
       ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
         : `<div class="strip" id="strip">${strip.map(x => `<button type="button" class="dy ${x.cls} ${x.d === ui.day ? 'sel' : ''}" data-day="${x.d}" ${x.o ? '' : 'disabled'} aria-pressed="${x.d === ui.day}"><small>${WD[parse(x.d).getDay()]}</small><b>${parse(x.d).getDate()}</b><small>${MO[parse(x.d).getMonth()]}</small><i></i></button>`).join('')}</div>`}
@@ -339,7 +339,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(ui.start)} – ${hm(ui.start + s.minutes)}</b></div>
       ${s.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio${s.fee ? ' · deslocação ' + eur(s.fee) : ''}</b></div>` : ''}
       <div class="rr tot">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${disc && !mv ? `<s class="muted">${eur(s.price + s.fee)}</s> ` : ''}${eur(price)}</b></div>
-      <p class="pol">${ic('info', 16)} Podes alterar ou cancelar na app até ${notice()} horas antes. Depois disso, fala com o estúdio.${dep ? ` A hora fica reservada até o estúdio receber a caução por MB Way (${MBWAY}).` : ''}</p>
+      <p class="pol">${ic('info', 16)} Podes alterar ou cancelar na app até ${notice()} horas antes. Depois disso, fala com o estúdio.${dep ? ` A hora fica reservada até o estúdio receber a caução por MB Way (${mbway()}).` : ''}</p>
     </div>
     ${who ? '' : `<form class="box" id="regF">
       <h3>Os teus dados</h3><p class="muted" style="margin:0">Só precisas de preencher uma vez. Ficas logo com o cartão fidelidade.</p>
@@ -367,7 +367,7 @@ function scrDone() {
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(l.start)}</b></div>
       ${l.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio</b></div>` : ''}
     </div>
-    ${dep ? `<p class="dep">Paga a caução de <b>${eur(l.price)}</b> por <b>MB Way</b> para o <b>${MBWAY}</b>. Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
+    ${dep ? `<p class="dep">Paga a caução de <b>${eur(l.price)}</b> por <b>MB Way</b> para o <b>${mbway()}</b>. Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<a class="wa big" ${calA(l)}>${ic('cal', 18)} Adicionar ao calendário</a>`}
     <button class="alt big" data-go="marcacoes">Ver as minhas marcações</button>
     <button class="lnk" data-go="inicio" style="margin-top:10px">Voltar ao início</button>
@@ -474,7 +474,7 @@ function bind(who) {
       const { error } = await db.rpc('leave_review', { p_token: token, p_booking: $('revF').dataset.bid, p_stars: ui.stars, p_comment: $('revC').value });
       if (error) { $('revB').disabled = false; return toast(errMsg(error)); }
       const st = ui.stars, cm = $('revC').value.trim();
-      ui.stars = 0; if (GREV && st >= 4) ui.gRev = { cm }; toast('Obrigada pela avaliação 💛'); await refresh();
+      ui.stars = 0; if (grev()) ui.gRev = { cm }; toast('Obrigada pela avaliação 💛'); await refresh();
     };
   }
   // entrar / registar
