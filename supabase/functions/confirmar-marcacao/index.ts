@@ -53,23 +53,23 @@ function ics(studio: string, what: string, day: string, start: number, end: numb
 }
 
 function html(k: Kind, studio: string, first: string, when: string, time: string, service: string, price: string, disc: boolean, gcal: string) {
-  const row = (k: string, v: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #eee3d6;color:#7a6f63;font-size:14px;width:90px">${k}</td><td style="padding:10px 0;border-bottom:1px solid #eee3d6;color:#111;font-size:16px;font-weight:600">${v}</td></tr>`;
-  return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#E5D5C5;font-family:Montserrat,Arial,Helvetica,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E5D5C5;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FBFBFB;border-radius:18px;overflow:hidden">
-<tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#a8841f;font-family:Georgia,serif;font-size:22px"></td></tr>
+  const row = (k: string, v: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;color:#6d6d6d;font-size:14px;width:90px">${k}</td><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;color:#111;font-size:16px;font-weight:600">${v}</td></tr>`;
+  return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
+<tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#111111;font-family:Georgia,serif;font-size:22px"></td></tr>
 <tr><td style="padding:28px 26px 8px">
 <p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${TXT[k].kicker}</p>
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">Olá ${esc(first)}!</h1>
 <p style="margin:0 0 18px;color:#333;font-size:15px;line-height:1.5">${TXT[k].intro}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row('Dia', esc(when))}${row('Hora', time)}${row('Serviço', esc(service))}${row('Preço', price + (disc ? ' <span style="background:#111111;color:#111;border-radius:99px;padding:2px 8px;font-size:12px">10.ª visita -50%</span>' : ''))}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row('Dia', esc(when))}${row('Hora', time)}${row('Serviço', esc(service))}${row('Preço', price + (disc ? ' <span style="background:#111111;color:#ffffff;border-radius:99px;padding:2px 8px;font-size:12px">10.ª visita -50%</span>' : ''))}</table>
 </td></tr>
 <tr><td style="padding:18px 26px 6px" align="center">
 <a href="${esc(gcal)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px">📅 Adicionar ao calendário</a>
-${k === 'confirmacao' ? '<p style="margin:10px 0 0;color:#7a6f63;font-size:12px">No iPhone, abra o ficheiro anexo (marcacao.ics).</p>' : ''}</td></tr>
+${k === 'confirmacao' ? '<p style="margin:10px 0 0;color:#6d6d6d;font-size:12px">No iPhone, abra o ficheiro anexo (marcacao.ics).</p>' : ''}</td></tr>
 <tr><td style="padding:18px 26px 26px;color:#555;font-size:14px;line-height:1.5" align="center">
 Precisa de remarcar ou cancelar? Use a app:<br><a href="${APP}" style="color:#111111;font-weight:700">Abrir a app</a></td></tr>
-<tr><td style="padding:16px;font-size:12px;color:#7a6f63;border-top:1px solid #eee3d6" align="center">${esc(studio)}</td></tr>
+<tr><td style="padding:16px;font-size:12px;color:#6d6d6d;border-top:1px solid #e5e5e5" align="center">${esc(studio)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
