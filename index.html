@@ -185,16 +185,17 @@ function entryBox(intro) {
     </form>` : ''}
   </div>`;
 }
+const isExtra = x => /nail art/i.test(x.name), onlyExtras = ids => ids.length && ids.every(i => { const v = svcById(i); return v && isExtra(v); });
 function svcCard(x, mode) {
   const on = mode === 'pick' && ui.svcs.includes(x.id);
   return `<div class="sc ${on ? 'sel' : ''}" ${mode === 'pick' ? `role="${multi() ? 'checkbox' : 'radio'}" tabindex="0" aria-checked="${on}" data-svc="${x.id}"` : ''}>
     <span class="sci">${SVI(x.name)}</span>
     <span class="scb"><b>${esc(x.name)}</b>${x.description ? `<small>${esc(x.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${dur(x.minutes)}</span></span>
-    <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">Reservar</button>`}</span>
+    <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">${isExtra(x) ? 'Extra' : 'Reservar'}</button>`}</span>
   </div>`;
 }
 function svcInner(mode) {
-  const G = [['Aplicação', /^(aplica|gel com|verniz gel|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
+  const G = [['Aplicação', /^(aplica|gel com|fibra|verniz gel|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
   info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
   return G.map((g, i) => buckets[i].length ? `<h4 class="sgh">${g[0]}</h4>${buckets[i].map(x => svcCard(x, mode)).join('')}` : '').join('');
 }
@@ -408,7 +409,7 @@ function render() {
 function bind(who) {
   const c = $('cli');
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = b.dataset.go; if (t === 'marcar') { ui.done = null; if (!ui.move) ui.step = ui.step || 1; } if (t !== 'marcar') ui.done = null; go(t); });
-  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; go('marcar', { step: 2 }); });
+  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; const ex = onlyExtras(ui.svcs); if (ex) toast('O nail art é um extra: junta-o a outro serviço.'); go('marcar', { step: ex ? 1 : 2 }); });
   // promo: roda sozinha
   clearInterval(window.__promoT);
   const pr = $('promo'); if (pr) { const dots = c.querySelectorAll('[data-dot]'), n = dots.length, upd = () => { const i = Math.round(pr.scrollLeft / pr.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }; pr.onscroll = upd; upd();
@@ -419,7 +420,7 @@ function bind(who) {
   if ($('svc')) $('svc').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.svc) { e.preventDefault(); e.target.click(); } };
   if ($('hmS')) $('hmS').onclick = () => { ui.home = false; ui.start = null; render(); };
   if ($('hmH')) $('hmH').onclick = () => { ui.home = true; ui.start = null; render(); };
-  if ($('next1')) $('next1').onclick = () => go('marcar', { step: 2 });
+  if ($('next1')) $('next1').onclick = () => onlyExtras(ui.svcs) ? toast('O nail art é um extra: escolhe também outro serviço.') : go('marcar', { step: 2 });
   if ($('chSvc')) $('chSvc').onclick = () => { if (!ui.move) go('marcar', { step: 1 }); };
   if ($('tgMonth')) $('tgMonth').onclick = () => { ui.showMonth = !ui.showMonth; ui.ym = ymOf(ui.day); render(); };
   if ($('strip')) { $('strip').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) { ui.day = b.dataset.day; ui.dayAuto = false; ui.start = null; render(); } }; const sel = $('strip').querySelector('.sel'); if (sel) $('strip').scrollLeft = sel.offsetLeft - $('strip').clientWidth / 2 + sel.clientWidth / 2; }
