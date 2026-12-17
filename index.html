@@ -197,7 +197,7 @@ function nextCard(b) {
   return `<div class="nextc">
     <div class="nk">${dep ? 'RESERVA · FALTA A CAUÇÃO' : 'A TUA PRÓXIMA MARCAÇÃO'}</div>
     <div class="nd">${esc(nice(b.day))}</div>
-    <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(b.service)}</div>
+    <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(b.service)}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
     ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${MBWAY}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<span class="tag ok">CONFIRMADA ✓</span>`}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
@@ -268,30 +268,31 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   if (ui.done) return scrDone();
   const maxDay = iso(addD(new Date(), 365));
   const ok = d => d >= today() && d <= maxDay && parse(d).getDay() !== 0 && !closed[d];
-  const nFree = d => s ? freeSlots(set, d, s.minutes, tk).length : 1;
+  const nFree = d => s ? slotsFor(set, d, s, tk).length : 1;
   // dia escolhido sozinho: volta a procurar se, com os serviços escolhidos, já não tiver horas livres
   if (!ui.day || !ok(ui.day) || (ui.dayAuto && s && !nFree(ui.day))) { ui.day = null; ui.dayAuto = true; let d = new Date(); for (let i = 0; i < 60; i++, d = addD(new Date(), i)) { const x = iso(d); if (ok(x) && nFree(x)) { ui.day = x; break; } } if (!ui.day) ui.day = today(); ui.ym = ymOf(ui.day); }
   if (!ui.ym) ui.ym = ymOf(ui.day);
-  const free = s ? freeSlots(set, ui.day, s.minutes, tk) : [];
+  const free = s ? slotsFor(set, ui.day, s, tk) : [];
   if (!free.includes(ui.start)) ui.start = null;
   if (ui.step > 1 && !s) ui.step = 1;
   if (ui.step > 2 && ui.start == null) ui.step = 2;
   const steps = ['Serviço', 'Dia e hora', 'Confirmar'];
   const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
     ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(mv.service)}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
-  const price = s ? (disc ? s.price / 2 : s.price) : 0;
+  const price = s ? (disc ? s.price / 2 : s.price) + s.fee : 0;
   if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
+    ${homeOn() ? `<div class="segm" role="group" aria-label="Onde" style="margin:0 0 12px"><button type="button" id="hmS" aria-pressed="${!ui.home}">No estúdio</button><button type="button" id="hmH" aria-pressed="${!!ui.home}">🏠 Ao domicílio${Number(set.home_fee) ? ' · +' + eur(set.home_fee) : ''}</button></div>` : ''}
     ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
     <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${info.services.map(x => svcCard(x, 'pick')).join('')}</div>
-    ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price)}</b></p>` : ''}
-    ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2)}</b> em vez de <s>${eur(s.price)}</s></p>` : ''}
+    ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price + s.fee)}</b>${s.home ? ' (com deslocação)' : ''}</p>` : ''}
+    ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
     const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (parse(d).getDay() === 0) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
     const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : parse(d).getDay() === 0 ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : wlOn() ? { cls: 'vermelho', label: 'cheio · lista de espera' } : { off: true, cls: 'vermelho', label: 'cheio' }; };
     const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
     const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
-    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)} ${mv ? '' : '<u>mudar</u>'}</button>
+    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)}${s.home ? ' · 🏠 ao domicílio' : ''} ${mv ? '' : '<u>mudar</u>'}</button>
       ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor ${s.ids && s.ids.length > 1 ? 'dos serviços' : 'do serviço'}), por <b>MB Way</b> para o <b>${MBWAY}</b>.</p>` : ''}
       <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
       ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
@@ -306,7 +307,8 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <div class="rr">${ic('polish')}<span>${s.ids && s.ids.length > 1 ? 'Serviços' : 'Serviço'}</span><b>${esc(s.name)}</b></div>
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(ui.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(ui.start)} – ${hm(ui.start + s.minutes)}</b></div>
-      <div class="rr tot">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${disc && !mv ? `<s class="muted">${eur(s.price)}</s> ` : ''}${eur(price)}</b></div>
+      ${s.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio${s.fee ? ' · deslocação ' + eur(s.fee) : ''}</b></div>` : ''}
+      <div class="rr tot">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${disc && !mv ? `<s class="muted">${eur(s.price + s.fee)}</s> ` : ''}${eur(price)}</b></div>
       <p class="pol">${ic('info', 16)} Podes alterar ou cancelar na app até ${notice()} horas antes. Depois disso, fala com o estúdio.${dep ? ` A hora fica reservada até o estúdio receber a caução por MB Way (${MBWAY}).` : ''}</p>
     </div>
     ${who ? '' : `<form class="box" id="regF">
@@ -333,6 +335,7 @@ function scrDone() {
       <div class="rr">${ic('polish')}<span>${/ \+ /.test(l.service) ? 'Serviços' : 'Serviço'}</span><b>${esc(l.service)}</b></div>
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(l.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(l.start)}</b></div>
+      ${l.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio</b></div>` : ''}
     </div>
     ${dep ? `<p class="dep">Paga a caução de <b>${eur(l.price)}</b> por <b>MB Way</b> para o <b>${MBWAY}</b>. Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<a class="wa big" ${calA(l)}>${ic('cal', 18)} Adicionar ao calendário</a>`}
@@ -372,9 +375,12 @@ function render() {
   const set = info.settings, who = me, up = who ? (who.bookings || []) : [];
   const mv = ui.move && me && up.find(b => b.id === ui.move.id); if (!mv) ui.move = null;
   let s = combo(ui.svcs);
-  if (mv) { const ms = info.services.find(v => v.name === mv.service); s = { first: mv.service, name: mv.service, minutes: mv.minutes || (ms ? ms.minutes : 60), price: Number(mv.price) }; }
+  if (mv) { const ms = info.services.find(v => v.name === mv.service); s = { first: mv.service, name: mv.service, minutes: mv.minutes || (ms ? ms.minutes : 60), price: Number(mv.price), home: !!mv.home, fee: 0, travel: mv.home ? travelMin() : 0 }; }
+  else if (s && ui.home && homeOn()) s = { ...s, home: true, fee: Number(set.home_fee) || 0, travel: travelMin() };
+  if (s && !s.home) { s.fee = 0; s.travel = 0; }
   ui.cur = s;
-  const tk = mv ? taken.filter(t => !(t.day === mv.day && t.start_min === mv.start_min)) : taken;
+  // ao mudar de horário, a própria marcação não conta como ocupada (ao domicílio começa antes, com a viagem de ida)
+  const tk = mv ? taken.filter(t => !(t.day === mv.day && t.start_min === mv.start_min - (mv.home ? travelMin() : 0))) : taken;
   const left = who ? Math.max(0, N - 1 - who.stamps) : 0, prize = set.prize.toLowerCase();
   const disc = who && who.stamps >= N - 1 && !up.length && !mv;
   const keep = {}; ['rF', 'rL', 'rP', 'rE', 'sF', 'sL', 'sP', 'sE', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
@@ -396,6 +402,8 @@ function bind(who) {
   // marcar
   if ($('svc')) $('svc').onclick = e => { const b = e.target.closest('[data-svc]'); if (b && !ui.move) { pickSvc(+b.dataset.svc); ui.start = null; render(); const f = $('svc') && $('svc').querySelector(`[data-svc="${b.dataset.svc}"]`); if (f) f.focus(); } };
   if ($('svc')) $('svc').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.svc) { e.preventDefault(); e.target.click(); } };
+  if ($('hmS')) $('hmS').onclick = () => { ui.home = false; ui.start = null; render(); };
+  if ($('hmH')) $('hmH').onclick = () => { ui.home = true; ui.start = null; render(); };
   if ($('next1')) $('next1').onclick = () => go('marcar', { step: 2 });
   if ($('chSvc')) $('chSvc').onclick = () => { if (!ui.move) go('marcar', { step: 1 }); };
   if ($('tgMonth')) $('tgMonth').onclick = () => { ui.showMonth = !ui.showMonth; ui.ym = ymOf(ui.day); render(); };
@@ -510,6 +518,11 @@ async function waitAct(d, join) {
   if (error) return toast(errMsg(error));
   toast(join ? 'Ficaste em lista de espera 💌' : 'Saíste da lista de espera'); await refresh();
 }
+// ---------- ao domicílio (só clientes autorizadas no painel; depois de correr supabase/domicilio.sql) ----------
+const homeOn = () => !!(info && info.home && me && me.home_ok);
+const travelMin = () => Number(info.settings.home_travel_min) || 0;
+// horas livres: ao domicílio a agenda fica ocupada também com a viagem de ida (antes) e de volta (depois)
+const slotsFor = (set, d, s, tk) => s.home ? freeSlots(set, d, s.minutes + 2 * s.travel, tk, 0).map(h => h + s.travel) : freeSlots(set, d, s.minutes, tk);
 function pickSvc(id) {
   if (!multi()) { ui.svcs = [id]; return; }
   if (ui.svcs.includes(id)) ui.svcs = ui.svcs.filter(x => x !== id);
@@ -520,9 +533,10 @@ function pickSvc(id) {
 function bookArgs() {
   const [first, ...rest] = ui.svcs, a = { p_token: token, p_day: ui.day, p_start: ui.start, p_service: first };
   if (rest.length) a.p_extra = rest;
+  if (ui.cur && ui.cur.home) { a.p_extra = rest; a.p_home = true; }
   return a;
 }
-function setLast() { const sv = ui.cur; ui.last = { day: ui.day, start: ui.start, service: sv ? sv.name : '', minutes: sv ? sv.minutes : 60 }; }
+function setLast() { const sv = ui.cur; ui.last = { day: ui.day, start: ui.start, service: sv ? sv.name : '', minutes: sv ? sv.minutes : 60, home: !!(sv && sv.home) }; }
 function calA(x) { const h = cal(x); return `href="${esc(h)}"` + (h.startsWith('data:') ? '' : ' target="_blank" rel="noopener"'); }
 function cal(x) {
   const sv = info.services.find(v => v.name === x.service), min = x.minutes || (sv ? sv.minutes : 60);

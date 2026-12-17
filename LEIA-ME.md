@@ -95,3 +95,10 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 - **Manutenção:** todos os dias às 11h (12h no verão), a cliente que veio há pelo menos os dias definidos em **Estúdio → Serviços → Aviso de manutenção** (21 por defeito) e ainda não marcou recebe um email «Está na hora da manutenção», com um botão para marcar. Cada visita dá no máximo um email. Quem deixou de vir há mais de 45 dias depois disso não recebe. No painel, em **Avisar na hora certa**, aparece «EMAIL ENVIADO».
 - **Lista de espera:** num dia cheio, a cliente pode carregar em «Avisar-me se vagar uma hora» (até 3 dias ao mesmo tempo). Se uma marcação desse dia for cancelada ou mudada de dia, todas as clientes em espera recebem um email; quem marcar primeiro fica com a hora. Na agenda do painel aparece quem está em lista de espera em cada dia.
 - Para funcionar: 1) atualiza a função `confirmar-marcacao` (Code → cola o novo `index.ts` → Deploy updates); 2) corre uma vez `supabase/manutencao-lista-espera.sql` no SQL Editor.
+
+## Atendimento ao domicílio
+- No painel, em **Clientes → Atendimento ao domicílio**: escolhe as clientes que podem marcar ao domicílio, escreve a morada de cada uma, e define a **taxa de deslocação** (5 € por defeito) e o **tempo de viagem** em cada sentido (30 min por defeito).
+- Só essas clientes veem na app «No estúdio / Ao domicílio» ao marcar. O preço é o dos serviços mais a taxa (na 10.ª visita, o desconto é só nos serviços).
+- A visita ocupa a agenda desde a saída (viagem de ida) até ao regresso (viagem de volta), por isso ninguém marca no estúdio nesse tempo.
+- Na agenda aparece «🏠 DOMICÍLIO», a morada e a hora a que tens de sair. Também podes marcar ao domicílio pelo painel (opção que aparece para as clientes autorizadas).
+- Para funcionar: corre uma vez `supabase/domicilio.sql` no SQL Editor e atualiza a função `confirmar-marcacao` (para o email mostrar a morada).

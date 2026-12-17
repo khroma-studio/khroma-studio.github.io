@@ -54,7 +54,7 @@ function ics(studio: string, what: string, day: string, start: number, end: numb
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 
-function html(k: Kind, studio: string, first: string, when: string, time: string, service: string, price: string, disc: boolean, gcal: string) {
+function html(k: Kind, studio: string, first: string, when: string, time: string, service: string, price: string, disc: boolean, gcal: string, place = '') {
   const row = (k: string, v: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;color:#6d6d6d;font-size:14px;width:90px">${k}</td><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;color:#111;font-size:16px;font-weight:600">${v}</td></tr>`;
   return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
@@ -64,7 +64,7 @@ function html(k: Kind, studio: string, first: string, when: string, time: string
 <p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${TXT[k].kicker}</p>
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">Olá ${esc(first)}!</h1>
 <p style="margin:0 0 18px;color:#333;font-size:15px;line-height:1.5">${TXT[k].intro}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row('Dia', esc(when))}${row('Hora', time)}${row('Serviço', esc(service))}${row('Preço', price + (disc ? ' <span style="background:#111111;color:#ffffff;border-radius:99px;padding:2px 8px;font-size:12px">10.ª visita -50%</span>' : ''))}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row('Dia', esc(when))}${row('Hora', time)}${row('Serviço', esc(service))}${place ? row('Local', '🏠 ' + esc(place)) : ''}${row('Preço', price + (disc ? ' <span style="background:#111111;color:#ffffff;border-radius:99px;padding:2px 8px;font-size:12px">10.ª visita -50%</span>' : ''))}</table>
 </td></tr>
 <tr><td style="padding:18px 26px 6px" align="center">
 <a href="${esc(gcal)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px">📅 Adicionar ao calendário</a>
@@ -149,7 +149,7 @@ const transport = () => mailer ??= nodemailer.createTransport({
 async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
   const col = TXT[k].col;
   // reserva a marcação (assim nunca sai o mesmo email duas vezes); o lembrete só sai para marcações de amanhã
-  const claimed = await rest(`bookings?id=eq.${id}&${col}=is.null&status=eq.marcada${k === 'lembrete' ? '&day=eq.' + tomorrowLisbon() : ''}&select=*,clients(first_name,email),services(name,minutes)`,
+  const claimed = await rest(`bookings?id=eq.${id}&${col}=is.null&status=eq.marcada${k === 'lembrete' ? '&day=eq.' + tomorrowLisbon() : ''}&select=*,clients(*),services(name,minutes)`,
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ [col]: new Date().toISOString() }) });
   const b = claimed?.[0];
   if (!b) return 'já tratada';
@@ -162,15 +162,17 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
       s = { ...s, name: ids.map(i => rows.find(r => r.id === i)?.name).filter(Boolean).join(' + ') || s.name };
     }
     const c = { ...b.clients, first_name: nome(b.clients.first_name.trim()) }, when = longDay(b.day), d = b.day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
+    // ao domicílio: a hora de fim não inclui a viagem de volta; mostra a morada
+    const endMin = b.home ? b.end_min - (b.pre_min ?? 0) : b.end_min, place = b.home ? 'Ao domicílio' + (b.clients.address ? ': ' + b.clients.address : '') : '';
     const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(studio + ' · ' + s.name)
-      + '&dates=' + d + 'T' + t(b.start_min) + '/' + d + 'T' + t(b.end_min) + '&ctz=Europe/Lisbon&details=' + encodeURIComponent('Remarcar ou cancelar: ' + APP);
+      + '&dates=' + d + 'T' + t(b.start_min) + '/' + d + 'T' + t(endMin) + '&ctz=Europe/Lisbon&details=' + encodeURIComponent('Remarcar ou cancelar: ' + APP);
     const price = eur(b.price);
     await transport().sendMail({
       from: { name: studio, address: GMAIL }, to: c.email, replyTo: GMAIL,
       subject: TXT[k].subject(when, hm(b.start_min)),
-      text: `Olá ${c.first_name}!\n\n${TXT[k].lead(studio)}\n\nDia: ${when}\nHora: ${hm(b.start_min)}\nServiço: ${s.name}\nPreço: ${price}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nAdicionar ao calendário: ${gcal}\nRemarcar ou cancelar: ${APP}\n\nAté já!`,
-      html: html(k, studio, c.first_name, when, `${hm(b.start_min)}–${hm(b.end_min)}`, s.name, price, b.discount, gcal),
-      attachments: k === 'lembrete' ? [] : [{ filename: 'marcacao.ics', content: ics(studio, s.name, b.day, b.start_min, b.end_min), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
+      text: `Olá ${c.first_name}!\n\n${TXT[k].lead(studio)}\n\nDia: ${when}\nHora: ${hm(b.start_min)}\nServiço: ${s.name}${place ? '\nLocal: ' + place : ''}\nPreço: ${price}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nAdicionar ao calendário: ${gcal}\nRemarcar ou cancelar: ${APP}\n\nAté já!`,
+      html: html(k, studio, c.first_name, when, `${hm(b.start_min)}–${hm(endMin)}`, s.name, price, b.discount, gcal, place),
+      attachments: k === 'lembrete' ? [] : [{ filename: 'marcacao.ics', content: ics(studio, s.name, b.day, b.start_min, endMin), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
     });
     return 'enviado';
   } catch (e) {

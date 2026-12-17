@@ -587,3 +587,7 @@ button.alt{box-shadow:inset 0 0 0 1.5px #111}
 .wbox.on{background:#fff;box-shadow:inset 0 0 0 2px #111}
 .wbox p{margin:6px 0 10px;font-size:14px}
 .wbox button{width:100%}
+/* painel: ao domicílio */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hrow{padding:10px 0;border-top:1px solid #ececec}
+.hrow textarea{margin-top:6px;width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;resize:vertical}

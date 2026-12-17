@@ -81,6 +81,7 @@
         <label for="xE">Email</label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
       </div>
       <label id="nSl">Serviços <span class="muted" style="font-weight:400">(podes escolher mais do que um)</span></label><div id="nS" class="nsl" role="group" aria-labelledby="nSl"></div>
+      <label class="nso" id="nHomeL" hidden style="margin-top:6px"><input type="checkbox" id="nHome"><span>🏠 Ao domicílio</span><small id="nHomeI"></small></label>
       <div class="lbl">Dia</div><input id="nD" type="hidden"><div id="nCal"></div><div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div>
       <div class="lbl" id="nHl">Horas livres</div>
       <div class="slots" id="nH" role="group" aria-labelledby="nHl"></div>
@@ -97,6 +98,11 @@
       <div id="clients" style="margin-top:8px"></div>
     </div>
     <div class="stack">
+    <div class="box" id="homeBox">
+      <h3>🏠 Atendimento ao domicílio</h3>
+      <p class="muted" style="margin:0 0 6px">Só as clientes desta lista veem «Ao domicílio» na app. O preço é o mesmo dos serviços, mais a taxa de deslocação. A agenda fica ocupada também com a viagem de ida e de volta.</p>
+      <div id="homeIn"></div>
+    </div>
     <div class="box" id="blkBox">
       <h3>Clientes bloqueadas</h3>
       <p class="muted" style="margin:0 0 6px">Quem tiver este email ou telemóvel não consegue marcar pela app. Tu continuas a poder marcá-la aqui no painel.</p>
@@ -323,7 +329,7 @@ const isConf = b => 'confirmed' in b ? !!b.confirmed : localConf().includes(b.id
 const toConfirm = () => bookings.filter(b => b.status === 'marcada' && b.day >= today() && !isConf(b)).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
 function confMsg(b) {
   const c = cli(b.client_id), s = bsv(b);
-  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}\n💶 ${eur(b.price)}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
+  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}${b.home ? '\n🏠 Ao domicílio' + (c.address ? ': ' + c.address : '') : ''}\n💶 ${eur(b.price)}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
 }
 const confLink = b => 'https://wa.me/' + encodeURIComponent(cli(b.client_id).phone) + '?text=' + encodeURIComponent(confMsg(b));
 async function markConf(id) {
@@ -355,8 +361,9 @@ function render() {
   $('agenda').innerHTML = list.length ? list.map(b => { const c = cli(b.client_id), s = bsv(b), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
     return `<div class="bk"><div class="t">${hm(b.start_min)}</div><div>
       <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
+      ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
       ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
-      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(s.price / 2)}</span>
+      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(s.price / 2 + Number(b.home_fee || 0))}</span>
       ${!done && disc ? ' <span class="tag y">10.ª VISITA -50%</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
@@ -368,7 +375,7 @@ function render() {
     $('agenda').innerHTML = `<div class="row" style="justify-content:space-between;margin:6px 0 8px"><button class="alt" data-wk="-7" style="min-height:36px;font-size:13px">‹ Semana anterior</button><button class="alt" data-wk="7" style="min-height:36px;font-size:13px">Semana seguinte ›</button></div>
     <div class="wk">${days.map(d => { const l = bookings.filter(b => b.day === d && active(b)).sort((a, b) => a.start_min - b.start_min);
       return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${l.map(b => { const c = cli(b.client_id), s = bsv(b);
-        return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
+        return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${b.home ? '🏠 ' : ''}${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
   }
 
   $('due').innerHTML = dueL.length ? dueL.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b><br><span class="muted">Última visita há ${diff(c.last_visit, t)} dias · ${Math.min(c.stamps, N)}/${N}</span>${c.maint_sent_for && c.maint_sent_for === c.last_visit ? ' <span class="tag pk">EMAIL ENVIADO</span>' : ''}</div><a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener">Avisar no WhatsApp</a></div>`).join('')
@@ -382,7 +389,7 @@ function render() {
   $('agBook').hidden = !(ui.agDay >= t && !closed[ui.agDay] && parse(ui.agDay).getDay() !== 0);
   $('agBook').textContent = '+ Marcar ' + (ui.agDay === t ? 'hoje' : 'neste dia');
   renderClosed(); renderBlocked(); renderStock();
-  renderClients();
+  renderClients(); renderHome();
 
   fillBook();
 }
@@ -411,6 +418,29 @@ document.addEventListener('click', e => { if (e.target.closest('[data-save]')) $
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab(b.dataset.tab); window.scrollTo({ top: 0 }); } };
 $('agBook').onclick = () => { $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); render(); tab('marcar'); window.scrollTo({ top: 0 }); };
 { let t0 = location.hash.slice(1); try { t0 = t0 || localStorage.getItem('painel-tab'); } catch (e) {} tab(t0); }
+// ---------- Ao domicílio ----------
+const homeReady = () => 'home_fee' in (set || {});
+function renderHome() {
+  if (!$('homeIn')) return;
+  if (!homeReady()) { $('homeIn').innerHTML = '<p class="muted" style="margin:0">Para usar, corre primeiro <b>supabase/domicilio.sql</b> no SQL Editor.</p>'; return; }
+  const yes = clients.filter(c => c.home_ok).sort((a, b) => fullName(a).localeCompare(fullName(b))), no = clients.filter(c => !c.home_ok).sort((a, b) => fullName(a).localeCompare(fullName(b)));
+  const next = bookings.filter(b => b.home && live(b) && b.day >= today()).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
+  const keepFee = $('hFee') && document.activeElement === $('hFee') ? $('hFee').value : null;
+  $('homeIn').innerHTML = `<div class="two"><span><label for="hFee">Taxa de deslocação (€)</label><input id="hFee" type="number" min="0" step="0.5" value="${Number(set.home_fee)}"></span>
+      <span><label for="hTrv">Viagem, cada sentido (min)</label><input id="hTrv" type="number" min="0" max="120" step="5" value="${set.home_travel_min}"></span></div>
+    <button class="alt" id="hSave" style="width:100%;margin-top:8px">Guardar taxa e viagem</button>
+    <label for="hAdd" style="margin-top:14px">Autorizar uma cliente</label>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><select id="hAdd" style="flex:1;min-width:0">${no.length ? no.map(c => `<option value="${c.id}">${esc(fullName(c))} · ${esc(c.phone)}</option>`).join('') : '<option value="">Todas as clientes já estão autorizadas</option>'}</select><button class="pk" id="hAddB" ${no.length ? '' : 'disabled'}>Autorizar</button></div>
+    <h4 style="margin:16px 0 4px">Clientes autorizadas (${yes.length})</h4>
+    ${yes.length ? yes.map(c => `<div class="hrow"><b>${esc(fullName(c))}</b> <span class="muted">+${esc(c.phone)}</span>
+      <label for="ha-${c.id}" class="sr">Morada de ${esc(fullName(c))}</label><textarea id="ha-${c.id}" rows="2" maxlength="300" placeholder="Morada (rua, n.º, andar, localidade)">${esc(c.address || '')}</textarea>
+      <div class="row" style="gap:8px;margin-top:6px"><button class="alt" data-hsave="${c.id}">Guardar morada</button><button class="alt" data-hrem="${c.id}">Tirar da lista</button></div></div>`).join('') : '<p class="muted" style="margin:0">Ainda nenhuma. Escolhe uma cliente acima e carrega em «Autorizar».</p>'}
+    <h4 style="margin:16px 0 4px">Próximas visitas ao domicílio</h4>
+    ${next.length ? next.map(b => { const c = cli(b.client_id); return `<div class="cl"><div><b>${esc(nice(b.day))}, ${hm(b.start_min)}</b> · ${esc(fullName(c))}<br><span class="muted">${esc(bsv(b).name)} · ${esc(c.address || 'sem morada')}</span></div></div>`; }).join('') : '<p class="muted" style="margin:0">Sem visitas marcadas.</p>'}`;
+  if (keepFee != null) { $('hFee').value = keepFee; $('hFee').focus(); }
+  $('hSave').onclick = () => act(() => db.from('settings').update({ home_fee: Math.max(0, +$('hFee').value || 0), home_travel_min: Math.min(120, Math.max(0, Math.round(+$('hTrv').value || 0))) }).eq('id', 1), 'Taxa e viagem guardadas');
+  $('hAddB').onclick = () => { const id = $('hAdd').value; if (!id) return; act(() => db.from('clients').update({ home_ok: true }).eq('id', id), fullName(cli(id)) + ' já pode marcar ao domicílio'); };
+}
 function renderClients() {
   const q = ui.q.trim().toLowerCase();
   const l = clients.filter(c => !q || (fullName(c) + ' ' + c.phone + ' ' + c.email).toLowerCase().includes(q));
@@ -561,6 +591,8 @@ $('panel').addEventListener('click', e => {
     (async () => { const r = await db.from('clients').update({ stamps: ns }).eq('id', id); if (r.error) { t.disabled = false; return toast(errMsg(r.error)); }
       c.stamps = ns; toast(`${nome(c.first_name)}: ${ns}/${N} carimbos${ns >= N - 1 ? ' · a próxima visita tem -50%' : ''}`); render();
       const b = document.querySelector(`[data-${d.stp ? 'stp' : 'stm'}="${id}"]`); if (b && !b.disabled) b.focus(); })(); return; }
+  if (d.hsave) { const v = $('ha-' + d.hsave).value.trim(); act(() => db.from('clients').update({ address: v }).eq('id', d.hsave), 'Morada guardada'); return; }
+  if (d.hrem) { const c = cli(d.hrem); if (!confirm(`Tirar ${fullName(c)} da lista do domicílio?\n\nDeixa de ver «Ao domicílio» na app. As visitas já marcadas mantêm-se.`)) return; act(() => db.from('clients').update({ home_ok: false }).eq('id', c.id), 'Tirada da lista do domicílio'); return; }
   if (d.ficha) { ui.ficha = ui.ficha === d.ficha ? null : d.ficha; renderClients(); if (ui.ficha && $('fA')) $('fA').focus(); return; }
   if (d.forgive) { const c = cli(d.forgive);
     if (!confirm(`Perdoar as ${faltas(c)} falta(s) de ${fullName(c)}?\n\nA contagem volta a 0 e deixa de pedir caução. O histórico fica guardado.`)) return;
@@ -648,8 +680,9 @@ function fillBook() {
   fillHours();
 }
 function fillHours() {
-  const s = bsel(), day = $('nD').value, taken = bookings.filter(b => live(b) || b.status === 'concluida');
-  let free = !day || parse(day).getDay() === 0 || day < today() ? [] : freeSlots(set, day, s.minutes, taken);
+  const s = bsel(), day = $('nD').value, taken = bookings.filter(b => live(b) || b.status === 'concluida').map(b => ({ ...b, start_min: b.start_min - (b.pre_min || 0) })), hm_ = homeSel(), trv = hm_ ? Number(set.home_travel_min) || 0 : 0;
+  const slots = d => hm_ ? freeSlots(set, d, s.minutes + 2 * trv, taken, 0).map(h => h + trv) : freeSlots(set, d, s.minutes, taken);
+  let free = !day || parse(day).getDay() === 0 || day < today() ? [] : slots(day);
   if (day === today()) { const n = new Date(), now = n.getHours() * 60 + n.getMinutes(); free = free.filter(h => h > now); }
   if (!free.includes(bk.h)) bk.h = null;
   const max = iso(addD(new Date(), 365));
@@ -658,18 +691,25 @@ function fillHours() {
   const okD = d => d >= today() && d <= max && parse(d).getDay() !== 0 && !closed[d];
   $('nCal').innerHTML = month(bk.ym, day, d => {
     if (!okD(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : '' };
-    const n = freeSlots(set, d, s.minutes, taken).filter(h => d !== today() || h > new Date().getHours() * 60 + new Date().getMinutes()).length;
+    const n = slots(d).filter(h => d !== today() || h > new Date().getHours() * 60 + new Date().getMinutes()).length;
     return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' };
   }, bk.ym > ymOf(today()), bk.ym < ymOf(max));
   $('nH').innerHTML = free.length ? free.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join('')
     : `<p class="muted" style="margin:0">${day && parse(day).getDay() === 0 ? 'Domingo: fechado.' : 'Sem horas livres neste dia.'}</p>`;
   info();
 }
+// ao domicílio: só para clientes registadas que estão na lista do domicílio
+function homeSel() {
+  const c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, can = homeReady() && !!(c && c.home_ok);
+  $('nHomeL').hidden = !can; if (!can) $('nHome').checked = false;
+  $('nHomeI').textContent = can ? '+' + eur(set.home_fee) + ' · ' + set.home_travel_min + ' min de viagem' : '';
+  return can && $('nHome').checked;
+}
 function info() {
-  const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null;
+  const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, fee = homeSel() ? Number(set.home_fee) || 0 : 0;
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nInfo').innerHTML = (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
-    + (disc ? `<b style="color:#111111">10.ª visita: ${eur(Math.round(s.price * 50) / 100)} (-50%)</b>` : eur(s.price));
+    + (disc ? `<b style="color:#111111">10.ª visita: ${eur(Math.round(s.price * 50) / 100 + fee)} (-50%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
 }
 function setMode(m) {
   bk.mode = m; $('mOld').setAttribute('aria-pressed', m === 'old'); $('mNew').setAttribute('aria-pressed', m === 'new');
@@ -678,7 +718,8 @@ function setMode(m) {
 $('mOld').onclick = () => setMode('old');
 $('mNew').onclick = () => setMode('new');
 $('nQ').oninput = fillBook;
-$('nC').onchange = info;
+$('nC').onchange = () => fillHours();
+$('nHome').onchange = () => { bk.h = null; fillHours(); };
 $('nS').onchange = e => { const id = +e.target.dataset.ns; if (!id) return;
   if (e.target.checked) { if (bk.svcs.length >= 4) { e.target.checked = false; return toast('Até 4 serviços na mesma marcação'); } bk.svcs.push(id); }
   else { if (bk.svcs.length === 1) { e.target.checked = true; return toast('Escolhe pelo menos um serviço'); } bk.svcs = bk.svcs.filter(x => x !== id); }
@@ -710,7 +751,10 @@ $('nB').onclick = async () => {
   }
   const disc = c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nB').disabled = true;
-  await act(() => db.from('bookings').insert({ client_id: c.id, service_id: bk.svcs[0], ...(bk.svcs.length > 1 ? { extra_ids: bk.svcs.slice(1) } : {}), day, start_min: h, end_min: h + s.minutes + (set.buffer_min || 0), price: disc ? Math.round(s.price * 50) / 100 : s.price, discount: disc }),
+  const home = homeSel(), fee = home ? Number(set.home_fee) || 0 : 0, trv = home ? Number(set.home_travel_min) || 0 : 0;
+  await act(() => db.from('bookings').insert({ client_id: c.id, service_id: bk.svcs[0], ...(bk.svcs.length > 1 ? { extra_ids: bk.svcs.slice(1) } : {}), day, start_min: h,
+    end_min: h + s.minutes + (home ? trv : (set.buffer_min || 0)), price: (disc ? Math.round(s.price * 50) / 100 : s.price) + fee, discount: disc,
+    ...(home ? { home: true, home_fee: fee, pre_min: trv } : {}) }),
     'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
   $('nB').disabled = false;
   if (!bookings.some(b => b.client_id === c.id && b.day === day && b.start_min === h)) return;
