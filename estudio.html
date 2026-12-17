@@ -80,7 +80,7 @@
         <label for="xP">Contacto (WhatsApp)</label><input id="xP" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: 912 345 678">
         <label for="xE">Email</label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
       </div>
-      <label for="nS">Serviço</label><select id="nS"></select>
+      <label id="nSl">Serviços <span class="muted" style="font-weight:400">(podes escolher mais do que um)</span></label><div id="nS" class="nsl" role="group" aria-labelledby="nSl"></div>
       <div class="lbl">Dia</div><input id="nD" type="hidden"><div id="nCal"></div><div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div>
       <div class="lbl" id="nHl">Horas livres</div>
       <div class="slots" id="nH" role="group" aria-labelledby="nHl"></div>
@@ -176,6 +176,12 @@
         <label for="sDays">Aviso de manutenção ao fim de (dias)</label><input id="sDays" type="number" min="7" max="60">
         <p class="muted" style="margin:4px 0 0;font-size:13px">Passados estes dias sem marcação, a cliente aparece em <b>Avisar na hora certa</b>.</p>
         <button class="pk" data-save style="width:100%;margin-top:16px">Guardar</button>
+    </div>
+    <div class="box">
+      <h3>Cópia de segurança</h3>
+      <p class="muted" style="margin:0">Guarda num ficheiro Excel as clientes, os carimbos, as marcações, os serviços, o stock e as avaliações. Faz uma vez por semana e guarda o ficheiro num sítio seguro.</p>
+      <button class="pk" id="bkp" style="width:100%;margin-top:12px">Descarregar cópia</button>
+      <p class="muted" id="bkpInfo" style="margin:8px 0 0;font-size:13px"></p>
     </div>
   </div>
   </div>
@@ -623,21 +629,23 @@ $('cH').onclick = () => {
   const y = nextHolidayYear(), rows = feriados(y).filter(([d]) => parse(d).getDay() !== 0).map(([day, reason]) => ({ day, reason }));
   act(() => db.from('closed_days').upsert(rows, { onConflict: 'day', ignoreDuplicates: true }), 'Feriados de ' + y + ' fechados');
 };
-const bk = { mode: 'old', h: null, ym: null };
+const bk = { mode: 'old', h: null, ym: null, svcs: [] };
+// serviços escolhidos na marcação pelo painel (pela ordem em que foram escolhidos)
+const bsel = () => bsv({ service_id: bk.svcs[0], extra_ids: bk.svcs.slice(1) });
 function fillBook() {
-  const q = $('nQ').value.trim().toLowerCase(), keepC = $('nC').value, keepS = $('nS').value;
+  const q = $('nQ').value.trim().toLowerCase(), keepC = $('nC').value;
   const l = clients.filter(c => !q || (fullName(c) + ' ' + c.phone + ' ' + c.email).toLowerCase().includes(q)).sort((a, b) => fullName(a).localeCompare(fullName(b)));
   $('nC').innerHTML = !clients.length ? '<option value="">Ainda sem clientes: usa "Nova cliente"</option>'
     : l.length ? l.map(c => `<option value="${c.id}">${esc(fullName(c))} · ${esc(c.phone)} · ${Math.min(c.stamps, N)}/${N}</option>`).join('') : '<option value="">Nenhuma cliente encontrada</option>';
   if (keepC && l.some(c => c.id === keepC)) $('nC').value = keepC;
-  $('nS').innerHTML = svcs.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.name)} · ${s.minutes} min · ${eur(s.price)}</option>`).join('');
-  if (keepS && svcs.some(s => s.active && String(s.id) === keepS)) $('nS').value = keepS;
+  const act_ = svcs.filter(s => s.active); bk.svcs = bk.svcs.filter(id => act_.some(s => s.id === id)); if (!bk.svcs.length && act_[0]) bk.svcs = [act_[0].id];
+  $('nS').innerHTML = act_.map(s => `<label class="nso"><input type="checkbox" data-ns="${s.id}" ${bk.svcs.includes(s.id) ? 'checked' : ''}><span>${esc(s.name)}</span><small>${s.minutes} min · ${eur(s.price)}</small></label>`).join('');
   $('nD').min = today(); $('nD').max = iso(addD(new Date(), 365));
   if (!$('nD').value || $('nD').value < today()) $('nD').value = ui.agDay >= today() ? ui.agDay : today();
   fillHours();
 }
 function fillHours() {
-  const s = svc(+$('nS').value), day = $('nD').value, taken = bookings.filter(b => live(b) || b.status === 'concluida');
+  const s = bsel(), day = $('nD').value, taken = bookings.filter(b => live(b) || b.status === 'concluida');
   let free = !day || parse(day).getDay() === 0 || day < today() ? [] : freeSlots(set, day, s.minutes, taken);
   if (day === today()) { const n = new Date(), now = n.getHours() * 60 + n.getMinutes(); free = free.filter(h => h > now); }
   if (!free.includes(bk.h)) bk.h = null;
@@ -655,9 +663,9 @@ function fillHours() {
   info();
 }
 function info() {
-  const s = svc(+$('nS').value), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null;
+  const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null;
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
-  $('nInfo').innerHTML = (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
+  $('nInfo').innerHTML = (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
     + (disc ? `<b style="color:#8a6d1c">10.ª visita: ${eur(Math.round(s.price * 50) / 100)} (-50%)</b>` : eur(s.price));
 }
 function setMode(m) {
@@ -668,14 +676,17 @@ $('mOld').onclick = () => setMode('old');
 $('mNew').onclick = () => setMode('new');
 $('nQ').oninput = fillBook;
 $('nC').onchange = info;
-$('nS').onchange = fillHours;
+$('nS').onchange = e => { const id = +e.target.dataset.ns; if (!id) return;
+  if (e.target.checked) { if (bk.svcs.length >= 4) { e.target.checked = false; return toast('Até 4 serviços na mesma marcação'); } bk.svcs.push(id); }
+  else { if (bk.svcs.length === 1) { e.target.checked = true; return toast('Escolhe pelo menos um serviço'); } bk.svcs = bk.svcs.filter(x => x !== id); }
+  fillHours(); };
 $('nCal').onclick = e => {
   const nv = e.target.closest('[data-calnav]'); if (nv) { bk.ym = ymAdd(bk.ym, +nv.dataset.calnav); fillHours(); return; }
   const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { $('nD').value = b.dataset.cal; fillHours(); }
 };
 $('nH').onclick = e => { const t = e.target.closest('[data-h]'); if (!t) return; bk.h = +t.dataset.h; fillHours(); };
 $('nB').onclick = async () => {
-  const s = svc(+$('nS').value), day = $('nD').value, h = bk.h;
+  const s = bsel(), day = $('nD').value, h = bk.h;
   if (h === null) return toast('Escolhe uma hora livre');
   let c;
   if (bk.mode === 'old') {
@@ -696,7 +707,7 @@ $('nB').onclick = async () => {
   }
   const disc = c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nB').disabled = true;
-  await act(() => db.from('bookings').insert({ client_id: c.id, service_id: s.id, day, start_min: h, end_min: h + s.minutes + (set.buffer_min || 0), price: disc ? Math.round(s.price * 50) / 100 : s.price, discount: disc }),
+  await act(() => db.from('bookings').insert({ client_id: c.id, service_id: bk.svcs[0], ...(bk.svcs.length > 1 ? { extra_ids: bk.svcs.slice(1) } : {}), day, start_min: h, end_min: h + s.minutes + (set.buffer_min || 0), price: disc ? Math.round(s.price * 50) / 100 : s.price, discount: disc }),
     'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
   $('nB').disabled = false;
   if (!bookings.some(b => b.client_id === c.id && b.day === day && b.start_min === h)) return;
@@ -747,6 +758,32 @@ $('loginF').onsubmit = async e => {
   const { error } = await db.auth.signInWithPassword({ email: $('lE').value.trim(), password: $('lP').value });
   if (error) { $('lErr').textContent = 'Email ou palavra-passe errados.'; return; }
   showPanel();
+};
+// ---------- Cópia de segurança (Excel, uma folha por tabela) ----------
+const BKP = 'painel-ultima-copia';
+function bkpInfo() { let d = null; try { d = localStorage.getItem(BKP); } catch (e) {} $('bkpInfo').textContent = d ? 'Última cópia neste aparelho: ' + nice(d.slice(0, 10)) : 'Ainda não fizeste nenhuma cópia neste aparelho.'; }
+bkpInfo();
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function allRows(tbl, order) { const out = []; for (let i = 0; ; i += 1000) { let q = db.from(tbl).select('*').range(i, i + 999); if (order) q = q.order(order); const r = await q; if (r.error) return null; const d = Array.isArray(r.data) ? r.data : r.data ? [r.data] : []; out.push(...d); if (d.length < 1000) return out; } }
+$('bkp').onclick = async () => {
+  const b = $('bkp'); b.disabled = true; b.textContent = 'A preparar…';
+  try {
+    if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const T = [['Clientes', 'clients', 'created_at'], ['Marcações', 'bookings', 'day'], ['Serviços', 'services', 'ord'], ['Stock', 'products', 'ord'], ['Gasto por serviço', 'service_products'],
+      ['Avaliações', 'reviews', 'created_at'], ['Dias fechados', 'closed_days', 'day'], ['Bloqueados', 'blocked_contacts'], ['Galeria', 'gallery'], ['Definições', 'settings']];
+    const wb = XLSX.utils.book_new(); let n = 0;
+    for (const [nm, tbl, ord] of T) {
+      let rows = await allRows(tbl, ord); if (!rows) continue;
+      if (tbl === 'clients') rows = rows.map(({ token, ...r }) => r); // o código secreto de cada cliente não sai do servidor
+      if (tbl === 'bookings') rows = rows.map(r => ({ ...r, servicos: bsv(r).name, cliente: fullName(cli(r.client_id)), hora: hm(r.start_min) }));
+      rows = rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : v])));
+      XLSX.utils.book_append_sheet(wb, rows.length ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet([['(vazio)']]), nm); n += rows.length;
+    }
+    XLSX.writeFile(wb, 'khroma-copia-' + today() + '.xlsx');
+    try { localStorage.setItem(BKP, new Date().toISOString()); } catch (e) {}
+    bkpInfo(); toast('Cópia descarregada (' + n + ' linhas)');
+  } catch (e) { console.error(e); toast('Não foi possível fazer a cópia. Tenta outra vez.'); }
+  b.disabled = false; b.textContent = 'Descarregar cópia';
 };
 $('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
 
