@@ -199,15 +199,17 @@ function svcInner(mode) {
   info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
   return G.map((g, i) => buckets[i].length ? `<h4 class="sgh">${g[0]}</h4>${buckets[i].map(x => svcCard(x, mode)).join('')}` : '').join('');
 }
-const sizeHelp = () => `<details class="inf"><summary>Que tamanho escolher? (S, M, L, XL)</summary><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> é o mais curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
+const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
+$('cli').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) (ui.dopen = ui.dopen || {})[k] = e.target.open; }, true);
+const sizeHelp = () => `<details class="inf" data-k="d1"${dop('d1')}><summary>Que tamanho escolher? (S, M, L, XL)</summary><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> é o mais curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
 const aboutBox = () => `<div class="sh"><h3>Quem sou</h3></div><div class="inf2"><p>Olá, sou a <b>Andy Zanotty</b>. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.</p></div>`;
 const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
-  <details class="inf"><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
-  <details class="inf"><summary>E se me atrasar?</summary><p>Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.</p></details>
-  <details class="inf"><summary>Quanto tempo demora?</summary><p>Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.</p></details>
-  <details class="inf"><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 10.ª visita tem 50% de desconto.</p></details>
-  <details class="inf"><summary>Que cuidados devo ter depois?</summary><p>Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.</p></details>
-  <details class="inf"><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
+  <details class="inf" data-k="d2"${dop('d2')}><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
+  <details class="inf" data-k="d3"${dop('d3')}><summary>E se me atrasar?</summary><p>Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.</p></details>
+  <details class="inf" data-k="d4"${dop('d4')}><summary>Quanto tempo demora?</summary><p>Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.</p></details>
+  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 10.ª visita tem 50% de desconto.</p></details>
+  <details class="inf" data-k="d6"${dop('d6')}><summary>Que cuidados devo ter depois?</summary><p>Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.</p></details>
+  <details class="inf" data-k="d7"${dop('d7')}><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
 function nextCard(b) {
   const dep = b.status === 'caucao';
   return `<div class="nextc">
