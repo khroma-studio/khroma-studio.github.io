@@ -715,3 +715,9 @@ button.alt{box-shadow:inset 0 0 0 1.5px #111}
 .sfoot{text-align:center;padding:18px 16px 90px;font-size:14px}
 .sfoot a{color:#111;text-decoration:underline;text-underline-offset:3px}
 .sfoot p{margin:4px 0}.sfoot .sl{font-size:12px;opacity:.7}
+.sgh{margin:18px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#444}
+.scs .sgh:first-child{margin-top:4px}
+details.inf{border:1px solid #e3e3e3;border-radius:12px;padding:12px 14px;margin:8px 0;background:#fff}
+details.inf summary{cursor:pointer;font-weight:600;font-size:15px}
+details.inf p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#333}
+.inf2{border:1px solid #e3e3e3;border-radius:12px;padding:4px 14px;background:#fff;font-size:14px;line-height:1.5}

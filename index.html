@@ -193,6 +193,20 @@ function svcCard(x, mode) {
     <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">Reservar</button>`}</span>
   </div>`;
 }
+function svcInner(mode) {
+  const G = [['Aplicação', /^(aplica|gel com|verniz gel|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
+  info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
+  return G.map((g, i) => buckets[i].length ? `<h4 class="sgh">${g[0]}</h4>${buckets[i].map(x => svcCard(x, mode)).join('')}` : '').join('');
+}
+const sizeHelp = () => `<details class="inf"><summary>Que tamanho escolher? (S, M, L, XL)</summary><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> extra comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
+const aboutBox = () => `<div class="sh"><h3>Quem sou</h3></div><div class="inf2"><p>Olá, sou a <b>Andy Zanotty</b>. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.</p></div>`;
+const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
+  <details class="inf"><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
+  <details class="inf"><summary>E se me atrasar?</summary><p>Avisa-nos o mais cedo possível. Podemos ter de encurtar o serviço para não atrasar quem vem a seguir.</p></details>
+  <details class="inf"><summary>Quanto tempo demora?</summary><p>Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.</p></details>
+  <details class="inf"><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 10.ª visita tem 50% de desconto.</p></details>
+  <details class="inf"><summary>Que cuidados devo ter depois?</summary><p>Evita água muito quente e produtos agressivos nas primeiras horas, e usa luvas na limpeza. Se alguma unha partir ou descolar, fala connosco.</p></details>
+  <details class="inf"><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
 function nextCard(b) {
   const dep = b.status === 'caucao';
   return `<div class="nextc">
@@ -251,8 +265,8 @@ function scrInicio(who, up, set, left, prize) {
     ${entryBox()}
     ${promo(null, left, prize)}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Ver todos ›</button></div>
-    <div class="scs">${info.services.map(x => svcCard(x)).join('')}</div>
-    ${galleryBox()}${reviewsBox()}`;
+    <div class="scs">${svcInner()}</div>
+    ${galleryBox()}${reviewsBox()}${aboutBox()}${faqBox()}`;
   return `<div class="hello"><div><span class="muted">Olá,</span><h2>${esc(nome(who.first_name))} ✨</h2></div><button class="avatar" data-go="cartao" aria-label="O meu cartão">${esc(nome(who.first_name)[0] || '?')}</button></div>
     ${loyStrip(who, left, prize)}
     ${up.length ? nextCard(up[0]) : `<div class="nextc empty"><div class="nk">SEM MARCAÇÕES</div><div class="nd" style="font-size:26px">Está na hora de te mimares?</div><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
@@ -261,8 +275,8 @@ function scrInicio(who, up, set, left, prize) {
     ${reviewForm(who)}${googleBox()}
     ${promo(who, left, prize)}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Marcar ›</button></div>
-    <div class="scs">${info.services.map(x => svcCard(x)).join('')}</div>
-    ${galleryBox()}${reviewsBox()}`;
+    <div class="scs">${svcInner()}</div>
+    ${galleryBox()}${reviewsBox()}${aboutBox()}${faqBox()}`;
 }
 
 function scrMarcar(who, up, set, mv, s, tk, disc) {
@@ -284,7 +298,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
     ${homeOn() ? `<div class="segm" role="group" aria-label="Onde" style="margin:0 0 12px"><button type="button" id="hmS" aria-pressed="${!ui.home}">No estúdio</button><button type="button" id="hmH" aria-pressed="${!!ui.home}">🏠 Ao domicílio${Number(set.home_fee) ? ' · +' + eur(set.home_fee) : ''}</button></div>` : ''}
     ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
-    <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${info.services.map(x => svcCard(x, 'pick')).join('')}</div>
+    <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${sizeHelp()}${svcInner('pick')}</div>
     ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price + s.fee)}</b>${s.home ? ' (com deslocação)' : ''}</p>` : ''}
     ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
