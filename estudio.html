@@ -337,8 +337,8 @@ const isDue = c => c.last_visit && diff(c.last_visit, today()) >= set.reminder_d
 
 function waLink(c) {
   const left = Math.max(0, N - 1 - c.stamps), p = set.prize.toLowerCase();
-  const msg = left ? `Olá ${nome(c.first_name)}! Hora da manutenção! Faltam só ${left} visita${left > 1 ? 's' : ''} pro seu ${p} 💅 Marca aqui: ${cliUrl}`
-                   : `Olá ${nome(c.first_name)}! Hora da manutenção! A sua próxima visita tem ${p} 💅 Marca aqui: ${cliUrl}`;
+  const msg = left ? `Olá ${nome(c.first_name)}! Hora da manutenção! Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${p} 💅 Marca aqui: ${cliUrl}`
+                   : `Olá ${nome(c.first_name)}! Hora da manutenção! A tua próxima visita tem ${p} 💅 Marca aqui: ${cliUrl}`;
   return 'https://wa.me/' + encodeURIComponent(c.phone) + '?text=' + encodeURIComponent(msg);
 }
 
@@ -625,9 +625,9 @@ $('panel').addEventListener('click', e => {
   else if (d.wday) { ui.view = 'dia'; ui.agDay = d.wday; try { localStorage.setItem('painel-vista', 'dia'); } catch (e) {} render(); }
   else if (t.id === 'vDia' || t.id === 'vSem') { ui.view = t.id === 'vSem' ? 'sem' : 'dia'; try { localStorage.setItem('painel-vista', ui.view); } catch (e) {} render(); }
   else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
-  else if (d.done) { t.disabled = true; act(() => db.rpc('complete_visit', { p_booking: d.done }), 'Visita concluída'); }
-  else if (d.miss) act(() => db.from('bookings').update({ status: 'faltou' }).eq('id', d.miss), 'Marcada como falta');
-  else if (d.del) act(() => db.from('bookings').update({ status: 'cancelada' }).eq('id', d.del), 'Marcação cancelada');
+  else if (d.done) { if (!confirm('Concluir esta visita?\n\nDá o carimbo (ou o desconto da 10.ª visita), desconta o stock e conta no resumo.')) return; t.disabled = true; act(() => db.rpc('complete_visit', { p_booking: d.done }), 'Visita concluída'); }
+  else if (d.miss) { if (!confirm('Marcar como FALTA?\n\nConta uma falta à cliente e a hora fica livre.')) return; act(() => db.from('bookings').update({ status: 'faltou' }).eq('id', d.miss), 'Marcada como falta'); }
+  else if (d.del) { if (!confirm('Cancelar esta marcação?\n\nA hora fica livre e a lista de espera pode ser avisada.')) return; act(() => db.from('bookings').update({ status: 'cancelada' }).eq('id', d.del), 'Marcação cancelada'); }
 });
 $('q').oninput = e => { ui.q = e.target.value; renderClients(); };
 $('pList').addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.g) { ui.pClosed = ui.pClosed || {}; ui.pClosed[d.dataset.g] = !d.open; } }, true);
@@ -872,7 +872,7 @@ $('logout').onclick = async () => { await db.auth.signOut(); location.reload(); 
 if (!db) { $('loginBox').hidden = false; $('loginF').innerHTML = '<p>O painel ainda não está ligado à base de dados. Preenche o ficheiro config.js.</p>'; }
 else {
   db.auth.getSession().then(({ data }) => data.session ? showPanel() : ($('loginBox').hidden = false));
-  setInterval(() => { if (!document.hidden && !$('panel').hidden && !document.activeElement?.matches('input,select')) reload(); }, 20000);
+  setInterval(() => { if (!document.hidden && !$('panel').hidden && !document.activeElement?.matches('input,select,textarea') && ![...document.querySelectorAll('#panel textarea, #panel .ficha input')].some(x => x.value !== x.defaultValue)) reload(); }, 20000);
 }
 }
 </script>
