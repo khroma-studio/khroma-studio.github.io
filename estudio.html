@@ -139,7 +139,10 @@
   <div class="box" id="stockBox">
     <div class="row" style="justify-content:space-between"><h3>Stock</h3><button class="alt" id="pAdd" style="min-height:38px;font-size:14px">+ Produto</button></div>
     <p class="muted" style="margin:0 0 6px">Quando carregas em <b>Concluir</b> numa visita, o que esse serviço gasta é descontado sozinho. Avisa quando um produto chega ao mínimo.</p>
-    <div id="pList"></div>
+    <div id="pSum" class="psum"></div>
+    <input id="pQ2" type="search" placeholder="Procurar produto (ex.: M038, top coat)" aria-label="Procurar produto" autocomplete="off">
+    <div id="pChips" class="pchips" role="group" aria-label="Filtrar produtos"></div>
+    <div id="pList" class="pgrid"></div>
   </div>
   </div>
   <div class="subp" data-sub="horario" hidden>
@@ -284,11 +287,20 @@ function renderStock() {
   badge('tbE', low().length);
   if (!stockOK) { $('pList').innerHTML = '<p class="muted">Para usar o stock, corre primeiro <b>supabase/stock.sql</b> no SQL Editor.</p>'; $('pAdd').hidden = true; return; }
   $('pAdd').hidden = false;
-  const rows = products.map((p, i) => { const lo = Number(p.qty) <= Number(p.min_qty), uses = svcProd.filter(r => r.product_id === p.id).map(r => svc(r.service_id).name);
-    return ui.pEdit === p.id ? stockForm(p) : `<div class="cl stk ${lo ? 'lo' : ''}"><div class="pmv"><button type="button" class="alt mv" data-pup="${p.id}" aria-label="Subir ${esc(p.name)}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="alt mv" data-pdn="${p.id}" aria-label="Descer ${esc(p.name)}" ${i === products.length - 1 ? 'disabled' : ''}>▼</button></div><div class="pinf"><b>${esc(p.name)}</b> ${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}<br>
-      <span class="muted" style="font-size:13px">Mínimo ${qf(p.min_qty)} ${esc(p.unit)}${uses.length ? ' · gasto em: ' + esc(uses.join(', ')) : ' · sem gasto automático'}</span></div>
-      <div class="row" style="gap:6px"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)} <small>${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button><button class="alt" data-prep="${p.id}" style="min-height:38px;font-size:13px">Repor</button><button class="alt" data-pedit="${p.id}" style="min-height:38px;font-size:13px">Editar</button></div></div>`; });
-  $('pList').innerHTML = (ui.pEdit === 'novo' ? stockForm(null) : '') + (rows.length ? rows.join('') : ui.pEdit === 'novo' ? '' : '<p class="muted">Ainda sem produtos. Carrega em <b>+ Produto</b> (ex.: gel construtor, top coat, limas, algodão).</p>');
+  const isV = p => /^verniz/i.test(p.name), isLo = p => Number(p.qty) <= Number(p.min_qty);
+  const F = ui.pF || 'todos', Q = (ui.pQ || '').trim().toLowerCase();
+  const cnt = { todos: products.length, baixo: products.filter(isLo).length, verniz: products.filter(isV).length, outros: products.filter(p => !isV(p)).length };
+  const out = products.filter(p => Number(p.qty) <= 0).length;
+  $('pSum').innerHTML = `<b>${products.length}</b> produtos · <span class="${cnt.baixo ? 'red' : ''}"><b>${cnt.baixo}</b> a terminar</span>${out ? ` · <span class="red"><b>${out}</b> esgotados</span>` : ''}`;
+  $('pChips').innerHTML = [['todos', 'Todos'], ['baixo', 'A terminar'], ['verniz', 'Vernizes'], ['outros', 'Outros']].map(([k, l]) => `<button type="button" class="chipf" data-pf="${k}" aria-pressed="${F === k}">${l} <small>${cnt[k]}</small></button>`).join('');
+  const shown = products.filter(p => (F === 'todos' || (F === 'baixo' ? isLo(p) : F === 'verniz' ? isV(p) : !isV(p))) && (!Q || p.name.toLowerCase().includes(Q)));
+  const reorder = F === 'todos' && !Q;
+  const rows = shown.map(p => { const i = products.indexOf(p), lo = isLo(p), uses = svcProd.filter(r => r.product_id === p.id).map(r => svc(r.service_id).name);
+    return ui.pEdit === p.id ? stockForm(p) : `<div class="pc ${lo ? 'lo' : ''}"><div class="pct"><b>${esc(p.name)}</b>${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}</div>
+      <div class="muted pcs">Mínimo ${qf(p.min_qty)} ${esc(p.unit)}${uses.length ? ' · gasto em: ' + esc(uses.join(', ')) : ' · sem gasto automático'}</div>
+      <div class="pcq"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)} <small>${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button></div>
+      <div class="pca"><button class="alt" data-prep="${p.id}">Repor</button><button class="alt" data-pedit="${p.id}">Editar</button>${reorder ? `<span class="pmv2"><button type="button" class="alt mv" data-pup="${p.id}" aria-label="Subir ${esc(p.name)}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="alt mv" data-pdn="${p.id}" aria-label="Descer ${esc(p.name)}" ${i === products.length - 1 ? 'disabled' : ''}>▼</button></span>` : ''}</div></div>`; });
+  $('pList').innerHTML = (ui.pEdit === 'novo' ? stockForm(null) : '') + (rows.length ? rows.join('') : ui.pEdit === 'novo' ? '' : products.length ? '<p class="muted pnone">Nenhum produto com este filtro.</p>' : '<p class="muted pnone">Ainda sem produtos. Carrega em <b>+ Produto</b> (ex.: gel construtor, top coat, limas, algodão).</p>');
   if ($('pX')) $('pX').onclick = () => { ui.pEdit = null; renderStock(); };
 }
 async function setQty(id, q) { const p = products.find(x => x.id === id); q = Math.max(0, Math.round(q * 100) / 100);
@@ -580,6 +592,7 @@ $('panel').addEventListener('click', e => {
   if (d.pm) { const p = products.find(x => x.id === d.pm); setQty(p.id, Number(p.qty) - 1); return; }
   if (d.pp) { const p = products.find(x => x.id === d.pp); setQty(p.id, Number(p.qty) + 1); return; }
   if (d.prep) { const p = products.find(x => x.id === d.prep), n = prompt(`Quanto chegou de ${p.name} (${p.unit})?`, ''); if (n == null) return; const k = +String(n).replace(',', '.'); if (!(k > 0)) return toast('Escreve um número maior que 0'); setQty(p.id, Number(p.qty) + k).then(() => toast(`+${qf(k)} ${p.unit} de ${p.name}`)); return; }
+  if (d.pf) { ui.pF = d.pf; renderStock(); return; }
   if (d.pup) { moveProd(d.pup, -1); return; }
   if (d.pdn) { moveProd(d.pdn, 1); return; }
   if (d.pedit) { ui.pEdit = d.pedit; renderStock(); return; }
@@ -613,6 +626,7 @@ $('panel').addEventListener('click', e => {
   else if (d.del) act(() => db.from('bookings').update({ status: 'cancelada' }).eq('id', d.del), 'Marcação cancelada');
 });
 $('q').oninput = e => { ui.q = e.target.value; renderClients(); };
+$('pQ2').oninput = e => { ui.pQ = e.target.value; renderStock(); };
 function closedGroups() {
   const days = Object.keys(closed).filter(d => d >= today()).sort(), g = [];
   for (const d of days) {
