@@ -741,3 +741,6 @@ details.sg .sgb .sc{box-shadow:none}
 .phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}.phg figure{margin:0}
 .phg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.phg figcaption{font-size:12px;margin-top:2px}
 .phg button{width:100%;min-height:32px;font-size:13px;margin-top:4px;padding:0}
+
+/* o painel nunca aparece antes de entrar (o ecrã largo forçava display:grid) */
+.estapp main#panel[hidden],.estapp .tabp[hidden]{display:none!important}
