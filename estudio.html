@@ -666,7 +666,7 @@ function info() {
   const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null;
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nInfo').innerHTML = (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
-    + (disc ? `<b style="color:#8a6d1c">10.ª visita: ${eur(Math.round(s.price * 50) / 100)} (-50%)</b>` : eur(s.price));
+    + (disc ? `<b style="color:#111111">10.ª visita: ${eur(Math.round(s.price * 50) / 100)} (-50%)</b>` : eur(s.price));
 }
 function setMode(m) {
   bk.mode = m; $('mOld').setAttribute('aria-pressed', m === 'old'); $('mNew').setAttribute('aria-pressed', m === 'new');

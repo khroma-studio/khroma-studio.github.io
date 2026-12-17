@@ -148,6 +148,8 @@ const SVI = (() => {
   };
 })();
 const IG = 'https://www.instagram.com/nail.beauty_az/';
+// página do estúdio no Google para deixar avaliação (vazio = não mostra o convite)
+const GREV = '';
 // número MB Way do estúdio para as cauções
 const MBWAY = '939 226 238';
 document.addEventListener('click', async e => {
@@ -220,6 +222,13 @@ function promo(who, left, prize) {
   return `<div class="promo" id="promo">${s.map(x => `<div class="ps"><span class="pk2">${x.k}</span><b>${esc(x.t)}</b>${x.link ? `<a class="pb" ${x.a}>${x.b} ›</a>` : `<button type="button" class="pb" ${x.a}>${x.b} ›</button>`}</div>`).join('')}</div>
     <div class="dots" aria-hidden="true">${s.map((_, i) => `<i data-dot="${i}"></i>`).join('')}</div>`;
 }
+// depois de 4 ou 5 estrelas: convite para avaliar também no Google
+function googleBox() {
+  if (!(GREV && ui.gRev)) return '';
+  return `<div class="box center"><h3>Obrigada! 💛</h3><p class="muted" style="margin:0 0 10px">Ajudas muito o estúdio se deixares também a tua avaliação no Google.${ui.gRev.cm ? ' O teu comentário fica copiado, é só colar.' : ''}</p>
+    <a class="wa big" id="gRevB" href="${esc(GREV)}" target="_blank" rel="noopener">Avaliar no Google</a>
+    <button type="button" class="lnk" id="gRevX" style="margin-top:10px">Agora não</button></div>`;
+}
 function reviewForm(who) {
   if (!(who && who.to_review && ui.revSkip !== who.to_review.id)) return '';
   return `<form class="box rev" id="revF" data-bid="${esc(who.to_review.id)}"><h3>Como correu a tua visita?</h3><p class="muted" style="margin:0 0 8px">${esc(nice(who.to_review.day))} · ${esc(who.to_review.service)}</p>
@@ -248,7 +257,7 @@ function scrInicio(who, up, set, left, prize) {
     ${up.length ? nextCard(up[0]) : `<div class="nextc empty"><div class="nk">SEM MARCAÇÕES</div><div class="nd" style="font-size:26px">Está na hora de te mimares?</div><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length > 1 ? `<button class="lnk" data-go="marcacoes" style="margin:8px 0 0">+ ${up.length - 1} outra marcação ›</button>` : ''}
     ${due ? `<div class="notif"><div class="ic2">${bottle(false)}</div><div><b>Hora da manutenção!</b>${left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${esc(prize)} 💅` : `A tua próxima visita tem ${esc(prize)} 💅`}</div></div>` : ''}
-    ${reviewForm(who)}
+    ${reviewForm(who)}${googleBox()}
     ${promo(who, left, prize)}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Marcar ›</button></div>
     <div class="scs">${info.services.map(x => svcCard(x)).join('')}</div>
@@ -414,6 +423,8 @@ function bind(who) {
   });
   if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
   // avaliação
+  if ($('gRevX')) $('gRevX').onclick = () => { ui.gRev = null; render(); };
+  if ($('gRevB')) $('gRevB').onclick = () => { const cm = ui.gRev && ui.gRev.cm; if (cm) try { navigator.clipboard.writeText(cm); } catch (e) {} ui.gRev = null; setTimeout(render, 300); };
   if ($('revF')) {
     $('revF').querySelectorAll('[data-star]').forEach(b => b.onclick = () => { const v = $('revC').value; ui.stars = +b.dataset.star; render(); $('revC').value = v; });
     $('revX').onclick = () => { ui.revSkip = who.to_review.id; ui.stars = 0; render(); };
@@ -421,7 +432,8 @@ function bind(who) {
       e.preventDefault(); if (!ui.stars) return; $('revB').disabled = true;
       const { error } = await db.rpc('leave_review', { p_token: token, p_booking: $('revF').dataset.bid, p_stars: ui.stars, p_comment: $('revC').value });
       if (error) { $('revB').disabled = false; return toast(errMsg(error)); }
-      ui.stars = 0; toast('Obrigada pela avaliação 💛'); await refresh();
+      const st = ui.stars, cm = $('revC').value.trim();
+      ui.stars = 0; if (GREV && st >= 4) ui.gRev = { cm }; toast('Obrigada pela avaliação 💛'); await refresh();
     };
   }
   // entrar / registar
