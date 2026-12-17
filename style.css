@@ -711,3 +711,6 @@ button.alt{box-shadow:inset 0 0 0 1.5px #111}
   #printSheet .tot{margin-top:14px;font-size:14px}
   @page{margin:14mm}
 }
+
+.sfoot{text-align:center;padding:18px 16px 90px;font-size:14px}
+.sfoot a{color:#111;text-decoration:underline;text-underline-offset:3px}
