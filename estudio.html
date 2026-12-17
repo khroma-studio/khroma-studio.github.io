@@ -142,7 +142,7 @@
     <div id="pSum" class="psum"></div>
     <input id="pQ2" type="search" placeholder="Procurar produto (ex.: M038, top coat)" aria-label="Procurar produto" autocomplete="off">
     <div id="pChips" class="pchips" role="group" aria-label="Filtrar produtos"></div>
-    <div id="pList" class="pgrid"></div>
+    <div id="pList"></div>
   </div>
   </div>
   <div class="subp" data-sub="horario" hidden>
@@ -295,12 +295,13 @@ function renderStock() {
   $('pChips').innerHTML = [['todos', 'Todos'], ['baixo', 'A terminar'], ['verniz', 'Vernizes'], ['outros', 'Outros']].map(([k, l]) => `<button type="button" class="chipf" data-pf="${k}" aria-pressed="${F === k}">${l} <small>${cnt[k]}</small></button>`).join('');
   const shown = products.filter(p => (F === 'todos' || (F === 'baixo' ? isLo(p) : F === 'verniz' ? isV(p) : !isV(p))) && (!Q || p.name.toLowerCase().includes(Q)));
   const reorder = F === 'todos' && !Q;
-  const rows = shown.map(p => { const i = products.indexOf(p), lo = isLo(p), uses = svcProd.filter(r => r.product_id === p.id).map(r => svc(r.service_id).name);
-    return ui.pEdit === p.id ? stockForm(p) : `<div class="pc ${lo ? 'lo' : ''}"><div class="pct"><b>${esc(p.name)}</b>${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}</div>
-      <div class="muted pcs">Mínimo ${qf(p.min_qty)} ${esc(p.unit)}${uses.length ? ' · gasto em: ' + esc(uses.join(', ')) : ' · sem gasto automático'}</div>
-      <div class="pcq"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)} <small>${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button></div>
-      <div class="pca"><button class="alt" data-prep="${p.id}">Repor</button><button class="alt" data-pedit="${p.id}">Editar</button>${reorder ? `<span class="pmv2"><button type="button" class="alt mv" data-pup="${p.id}" aria-label="Subir ${esc(p.name)}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="alt mv" data-pdn="${p.id}" aria-label="Descer ${esc(p.name)}" ${i === products.length - 1 ? 'disabled' : ''}>▼</button></span>` : ''}</div></div>`; });
-  $('pList').innerHTML = (ui.pEdit === 'novo' ? stockForm(null) : '') + (rows.length ? rows.join('') : ui.pEdit === 'novo' ? '' : products.length ? '<p class="muted pnone">Nenhum produto com este filtro.</p>' : '<p class="muted pnone">Ainda sem produtos. Carrega em <b>+ Produto</b> (ex.: gel construtor, top coat, limas, algodão).</p>');
+  const row = p => { const i = products.indexOf(p), lo = isLo(p), uses = svcProd.filter(r => r.product_id === p.id).map(r => svc(r.service_id).name);
+    return ui.pEdit === p.id ? stockForm(p) : `<div class="pr ${lo ? 'lo' : ''}"><div class="pri"><b>${esc(p.name)}</b>${Number(p.qty) <= 0 ? '<span class="tag red">ESGOTADO</span>' : lo ? '<span class="tag red">A TERMINAR</span>' : ''}<span class="muted pcs">Mínimo ${qf(p.min_qty)} ${esc(p.unit)}${uses.length ? ' · gasto em: ' + esc(uses.join(', ')) : ''}</span></div>
+      <div class="prq"><button class="alt qb" data-pm="${p.id}" aria-label="Tirar 1">−</button><b class="qv">${qf(p.qty)} <small>${esc(p.unit)}</small></b><button class="alt qb" data-pp="${p.id}" aria-label="Pôr 1">+</button></div>
+      <div class="pca"><button class="alt" data-prep="${p.id}">Repor</button><button class="alt" data-pedit="${p.id}">Editar</button>${reorder ? `<span class="pmv2"><button type="button" class="alt mv" data-pup="${p.id}" aria-label="Subir ${esc(p.name)}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="alt mv" data-pdn="${p.id}" aria-label="Descer ${esc(p.name)}" ${i === products.length - 1 ? 'disabled' : ''}>▼</button></span>` : ''}</div></div>`; };
+  const grp = (t, l) => l.length ? `<h4 class="pgh">${t} <small>${l.length}</small></h4><div class="prows">${l.map(row).join('')}</div>` : '';
+  const body = grp('Vernizes', shown.filter(isV)) + grp('Outros produtos', shown.filter(p => !isV(p)));
+  $('pList').innerHTML = (ui.pEdit === 'novo' ? stockForm(null) : '') + (body || (ui.pEdit === 'novo' ? '' : products.length ? '<p class="muted">Nenhum produto com este filtro.</p>' : '<p class="muted">Ainda sem produtos. Carrega em <b>+ Produto</b> (ex.: gel construtor, top coat, limas, algodão).</p>'));
   if ($('pX')) $('pX').onclick = () => { ui.pEdit = null; renderStock(); };
 }
 async function setQty(id, q) { const p = products.find(x => x.id === id); q = Math.max(0, Math.round(q * 100) / 100);
