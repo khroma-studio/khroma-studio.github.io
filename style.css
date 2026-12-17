@@ -731,3 +731,13 @@ details.sg>summary::after{content:'›';font-size:22px;line-height:1;transition:
 details.sg[open]>summary::after{transform:rotate(-90deg)}
 details.sg .sgb{padding:0 10px 10px}
 details.sg .sgb .sc{box-shadow:none}
+
+/* horário por dia, mudar hora, fotos das unhas */
+.wkr{border-top:1px solid rgba(0,0,0,.12);padding:8px 0}.wkn{display:flex;align-items:center;gap:8px;margin:0 0 4px}.wkn input{width:auto;min-height:0}
+.wkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}.wkg label{font-size:12px;margin:0}
+@media(min-width:560px){.wkg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mvov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.mvb{background:#fff;color:#111;border-radius:16px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:18px}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}.phg figure{margin:0}
+.phg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.phg figcaption{font-size:12px;margin-top:2px}
+.phg button{width:100%;min-height:32px;font-size:13px;margin-top:4px;padding:0}

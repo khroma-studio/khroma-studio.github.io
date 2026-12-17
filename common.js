@@ -45,6 +45,7 @@ window.U = (() => {
     antecedencia: 'Faltam menos de 24 horas para a marcação. Para alterar ou cancelar, fala com o estúdio.',
     marcacao_inexistente: 'Essa marcação já não existe. Atualiza a página.',
     reschedule_booking: 'Falta um passo do lado do estúdio para alterar horários. Contacta o estúdio.',
+    hora_bloqueada: 'Essa hora está bloqueada. Escolhe outra.',
     dia_fechado: 'O estúdio está fechado nesse dia. Escolhe outro dia.',
     servico_invalido: 'Esse serviço já não está disponível.',
     domicilio_nao_autorizado: 'O atendimento ao domicílio não está disponível para ti. Fala com o estúdio.',
@@ -56,11 +57,20 @@ window.U = (() => {
   const errMsg = e => { const m = (e && (e.message || e.details)) || ''; const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : 'Não foi possível ligar ao servidor. Tenta outra vez.'; };
   // horas livres para um serviço num dia
   // buf: minutos de limpeza depois do serviço (só contam para não colar na marcação seguinte)
+  // horário de um dia: {o, c, ls, le} (minutos) ou null se estiver fechado. Domingo fecha sempre.
+  const hoursFor = (set, day) => {
+    if (parse(day).getDay() === 0) return null;
+    const w = set.week && set.week[parse(day).getDay()];
+    if (w) return w.x ? null : { o: w.o, c: w.c, ls: w.ls || 0, le: w.le || 0 };
+    return { o: set.open_min, c: set.close_min, ls: set.lunch_start, le: set.lunch_end };
+  };
+  const dayOpen = (set, day) => !!hoursFor(set, day);
   const freeSlots = (set, day, minutes, taken, buf = set.buffer_min || 0) => {
-    const out = [], now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-    for (let s = set.open_min; s + minutes <= set.close_min; s += set.slot_step) {
+    const out = [], now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), h = hoursFor(set, day);
+    if (!h) return out;
+    for (let s = h.o; s + minutes <= h.c; s += set.slot_step) {
       const e = s + minutes;
-      if (s < set.lunch_end && e > set.lunch_start) continue;
+      if (h.le > h.ls && s < h.le && e > h.ls) continue;
       if (day === today() && s <= nowMin) continue;
       if (taken.some(t => t.day === day && s < t.end_min && e + buf > t.start_min)) continue;
       out.push(s);
@@ -114,5 +124,5 @@ window.U = (() => {
       [iso(addD(pas, 60)), 'Corpo de Deus'], [f2(6, 10), 'Dia de Portugal'], [f2(8, 15), 'Assunção de Nossa Senhora'], [f2(10, 5), 'Implantação da República'],
       [f2(11, 1), 'Todos os Santos'], [f2(12, 1), 'Restauração da Independência'], [f2(12, 8), 'Imaculada Conceição'], [f2(12, 25), 'Natal']];
   };
-  return { feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, sb };
+  return { feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
 })();

@@ -26,6 +26,14 @@
     <label for="lP">Palavra-passe</label><input id="lP" type="password" required autocomplete="current-password">
     <button class="pk" style="width:100%;margin-top:16px">Entrar</button>
     <p class="err" id="lErr"></p>
+    <p style="text-align:center;margin:12px 0 0"><button type="button" class="alt" id="lForgot" style="min-height:38px;font-size:14px">Esqueci-me da palavra-passe</button></p>
+  </form>
+  <form class="box" id="recF" hidden>
+    <h3>Escolher palavra-passe nova</h3>
+    <label for="rP1">Palavra-passe nova (pelo menos 8 caracteres)</label><input id="rP1" type="password" minlength="8" required autocomplete="new-password">
+    <label for="rP2">Repete a palavra-passe</label><input id="rP2" type="password" minlength="8" required autocomplete="new-password">
+    <button class="pk" style="width:100%;margin-top:16px">Guardar e entrar</button>
+    <p class="err" id="rErr"></p>
   </form>
 </section>
 
@@ -153,7 +161,8 @@
     <div class="box">
       <h3>Horário de trabalho</h3>
       <p class="muted" style="margin:0 0 6px">Segunda a sábado. As clientes só veem as horas livres dentro deste horário.</p>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
+        <div id="weekT" hidden></div>
+        <div id="oldHrs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
           <div><label for="sOpen">Abre</label><input id="sOpen" type="time"></div>
           <div><label for="sClose">Fecha</label><input id="sClose" type="time"></div>
           <div><label for="sL1">Almoço das</label><input id="sL1" type="time"></div>
@@ -162,6 +171,15 @@
         <label for="sBuf">Tempo de limpeza entre clientes (minutos)</label><input id="sBuf" type="number" min="0" max="60" step="5" placeholder="0">
         <p class="muted" style="margin:4px 0 0;font-size:13px">Fica bloqueado depois de cada marcação, para higienizar. 0 = sem pausa.</p>
         <button class="pk" id="save" style="width:100%;margin-top:16px">Guardar horário</button>
+    </div>
+    <div class="box" id="slotBox">
+      <h3>Bloquear horas</h3>
+      <p class="muted" style="margin:0 0 6px">Para um dia em que só podes trabalhar a certas horas (consulta, formação…). Ninguém consegue marcar nessas horas.</p>
+      <label for="kD">Dia</label><input id="kD" type="date">
+      <div class="two"><span><label for="kA">Das</label><input id="kA" type="time" value="09:00"></span><span><label for="kB">Às</label><input id="kB" type="time" value="13:00"></span></div>
+      <label for="kR">Motivo (opcional)</label><input id="kR" maxlength="60" placeholder="Ex.: Consulta médica">
+      <button class="pk" id="kBtn" style="width:100%;margin-top:12px">Bloquear estas horas</button>
+      <div id="kList" style="margin-top:10px"></div>
     </div>
     <div class="box" id="closedBox">
       <h3>Dias fechados</h3>
@@ -226,9 +244,10 @@
 <script src="common.js"></script>
 <script>
 {
-const { feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots } = U;
+const { feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
+const hash0 = location.hash, recovering = /type=recovery/.test(hash0), linkErr = /error_description/.test(hash0);
 const db = U.sb();
-let set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
+let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
 const toMin = v => { const [h, m] = (v || '0:0').split(':').map(Number); return h * 60 + m; };
 const cliUrl = new URL('./', location.href).href;
 
@@ -247,6 +266,7 @@ async function loadAll() {
   set = a.data; svcs = b.data; clients = c.data.map(x => ({ ...x, phone: x.phone || '', email: x.email || '' })); bookings = d.data;
   const cd = await db.from('closed_days').select('*').gte('day', from < today() ? from : iso(addD(new Date(), -31))).order('day');
   closedOK = !cd.error; closed = {}; (cd.data || []).forEach(x => closed[x.day] = x.reason);
+  try { const k = await db.from('blocked_slots').select('*').gte('day', today()).order('day').order('start_min'); slotsOK = !k.error; slotsBlk = k.error ? [] : k.data || []; } catch (e) { slotsOK = false; slotsBlk = []; }
   let bl; try { bl = await db.from('blocked_contacts').select('*').order('created_at', { ascending: false }); } catch (e) { bl = { error: e }; }
   blockedOK = !!bl && !bl.error; blocked = (bl && bl.data) || [];
   try { const [pr, sp] = await Promise.all([db.from('products').select('*').order('ord').order('name'), db.from('service_products').select('*')]);
@@ -395,9 +415,10 @@ function render() {
       <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(s.price / 2 + Number(b.home_fee || 0))}</span>
       ${!done && disc ? ' <span class="tag y">10.ª VISITA -50%</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${b.reminder_sent_at ? ' <span class="tag pk">LEMBRETE ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
-      ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
-      ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
+      ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
+      ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
     </div></div>`; }).join('') + wlDay(ui.agDay) : '<p class="muted">Sem marcações neste dia.</p>' + wlDay(ui.agDay);
+  $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
   if (ui.view === 'sem') {
     const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i)));
     $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[5]).toUpperCase().replace(/^\S+ /, '');
@@ -415,7 +436,7 @@ function render() {
     : '<p class="muted">Nenhuma marcação à espera de caução ✓</p>';
   $('pcN').textContent = tc.length ? tc.length + ' por pagar' : '';
   badge('tbA', tc.length + dueL.length);
-  $('agBook').hidden = !(ui.agDay >= t && !closed[ui.agDay] && parse(ui.agDay).getDay() !== 0);
+  $('agBook').hidden = !(ui.agDay >= t && !closed[ui.agDay] && dayOpen(set, ui.agDay));
   $('agBook').textContent = '+ Marcar ' + (ui.agDay === t ? 'hoje' : 'neste dia');
   renderClosed(); renderBlocked(); renderStock();
   renderClients(); renderHome();
@@ -492,6 +513,8 @@ function fichaForm(c) {
     <label for="fP">💅 Preferências</label><textarea id="fP" rows="2" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
     <label for="fN">🔒 Notas privadas</label><textarea id="fN" rows="3" maxlength="1500" placeholder="Só tu vês isto">${esc(c.notes)}</textarea>
     ${c.phone && c.token ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Cliente sem email? Envia-lhe o acesso pessoal à app: ela abre o link e vê o cartão e as marcações. É só dela, não o partilhes.</p><a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent('Olá ' + nome(c.first_name) + '! Este é o seu acesso pessoal à app do ' + set.name + ' 💅 Abra no seu telemóvel para ver o seu cartão e as suas marcações (guarde esta mensagem): ' + cliUrl + '#entrar=' + c.token))}">Enviar acesso por WhatsApp</a>` : ''}
+    <div class="phs"><label>📷 Fotos das unhas <span class="muted" style="font-weight:400">(só tu vês)</span></label><div id="fPh" data-ph="${c.id}">${phCache[c.id] || '<span class="muted">A carregar…</span>'}</div>
+      <label class="alt" style="display:inline-block;margin-top:6px;padding:9px 14px;border:1px solid var(--line,#ccc);border-radius:10px;cursor:pointer">+ Adicionar fotos<input id="fPhF" type="file" accept="image/*" multiple hidden></label></div>
     <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted" style="font-size:13px">Cliente desde ${nice(String(c.created_at).slice(0, 10))}${vis ? ' · ' + vis + ' visita(s) feitas recentemente' : ''}</span><button class="pk">Guardar ficha</button></div>
   </form>`;
 }
@@ -510,7 +533,7 @@ async function report() {
   const miss = cur.filter(b => b.status === 'faltou'), canc = cur.filter(b => b.status === 'cancelada');
   const fat = sum(done), fatPrev = sum(prev.filter(b => b.status === 'concluida')), prevNo = sum(fut);
   const occ = [...done, ...fut], usedMin = occ.reduce((a, b) => a + b.end_min - b.start_min, 0);
-  let openMin = 0; for (let d = parse(d1); iso(d) <= d2; d = addD(d, 1)) if (d.getDay() !== 0 && !closed[iso(d)]) openMin += (set.close_min - set.open_min) - (set.lunch_end - set.lunch_start);
+  let openMin = 0; for (let d = parse(d1); iso(d) <= d2; d = addD(d, 1)) { const h = hoursFor(set, iso(d)); if (h && !closed[iso(d)]) openMin += (h.c - h.o) - (h.le > h.ls ? h.le - h.ls : 0); }
   const occP = openMin ? Math.round(usedMin / openMin * 100) : 0;
   const by = {}; occ.concat(miss).forEach(b => { const s = bsv(b); s.list.forEach(x => { const n = x.name; (by[n] = by[n] || { n: 0, v: 0 }).n++; if (b.status === 'concluida') by[n].v += s.price ? Number(b.price) * Number(x.price) / s.price : Number(b.price) / s.list.length; }); });
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n), max = top.length ? top[0][1].n : 1;
@@ -592,6 +615,7 @@ $('rNext').onclick = () => { repYm = ymAdd(repYm, 1); report(); };
 function fillSettings() {
   $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = set.prize;
   $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
+  fillWeek();
   $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);
   $('svcs').innerHTML = svcs.filter(s => s.active !== false).map(s => `<div class="svc" data-id="${s.id}"><span><input value="${esc(s.name)}" aria-label="Nome do serviço" data-f="name"><input value="${esc(s.description || '')}" placeholder="Descrição" aria-label="Descrição" data-f="description" style="margin-top:4px;font-size:14px"></span><input type="number" min="15" max="300" step="5" value="${s.minutes}" aria-label="Minutos" data-f="minutes"><input type="number" min="0" step="0.5" value="${s.price}" aria-label="Preço" data-f="price"><span class="pmv"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></span></div>`).join(''); svcArrows();
 }
@@ -736,23 +760,25 @@ function fillBook() {
   if (!$('nD').value || $('nD').value < today()) $('nD').value = ui.agDay >= today() ? ui.agDay : today();
   fillHours();
 }
+const takenAll = skip => bookings.filter(b => b.id !== skip && (live(b) || b.status === 'concluida')).map(b => ({ ...b, start_min: b.start_min - (b.pre_min || 0) })).concat(slotsBlk.map(k => ({ day: k.day, start_min: k.start_min, end_min: k.end_min })));
 function fillHours() {
-  const s = bsel(), day = $('nD').value, taken = bookings.filter(b => live(b) || b.status === 'concluida').map(b => ({ ...b, start_min: b.start_min - (b.pre_min || 0) })), hm_ = homeSel(), trv = hm_ ? Number(set.home_travel_min) || 0 : 0;
+  renderBlkList();
+  const s = bsel(), day = $('nD').value, taken = takenAll(), hm_ = homeSel(), trv = hm_ ? Number(set.home_travel_min) || 0 : 0;
   const slots = d => hm_ ? freeSlots(set, d, s.minutes + 2 * trv, taken, 0).map(h => h + trv) : freeSlots(set, d, s.minutes, taken);
-  let free = !day || parse(day).getDay() === 0 || day < today() ? [] : slots(day);
+  let free = !day || !dayOpen(set, day) || day < today() ? [] : slots(day);
   if (day === today()) { const n = new Date(), now = n.getHours() * 60 + n.getMinutes(); free = free.filter(h => h > now); }
   if (!free.includes(bk.h)) bk.h = null;
   const max = iso(addD(new Date(), 365));
   $('nHl').textContent = day ? 'Horas livres · ' + nice(day) : 'Horas livres';
   if (!bk.ym || bk.ym < ymOf(today())) bk.ym = ymOf(day || today());
-  const okD = d => d >= today() && d <= max && parse(d).getDay() !== 0 && !closed[d];
+  const okD = d => d >= today() && d <= max && dayOpen(set, d) && !closed[d];
   $('nCal').innerHTML = month(bk.ym, day, d => {
     if (!okD(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : '' };
     const n = slots(d).filter(h => d !== today() || h > new Date().getHours() * 60 + new Date().getMinutes()).length;
     return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' };
   }, bk.ym > ymOf(today()), bk.ym < ymOf(max));
   $('nH').innerHTML = free.length ? free.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join('')
-    : `<p class="muted" style="margin:0">${day && parse(day).getDay() === 0 ? 'Domingo: fechado.' : 'Sem horas livres neste dia.'}</p>`;
+    : `<p class="muted" style="margin:0">${day && !dayOpen(set, day) ? 'Fechado neste dia.' : 'Sem horas livres neste dia.'}</p>`;
   info();
 }
 // ao domicílio: só para clientes registadas que estão na lista do domicílio
@@ -839,8 +865,10 @@ $('svcs').addEventListener('click', async e => {
   }
 });
 $('save').onclick = () => act(async () => {
+  let hrs = { open_min: toMin($('sOpen').value), close_min: toMin($('sClose').value), lunch_start: toMin($('sL1').value), lunch_end: toMin($('sL2').value) };
+  if ('week' in set) { const w = readWeek(); if (w.error) return { error: new Error(w.error) }; hrs = w.hrs; }
   const r = await db.from('settings').update({ name: $('sName').value.trim() || set.name, reminder_days: Math.max(7, +$('sDays').value || 21), prize: $('sPrize').value.trim() || set.prize,
-    open_min: toMin($('sOpen').value), close_min: toMin($('sClose').value), lunch_start: toMin($('sL1').value), lunch_end: toMin($('sL2').value), ...('buffer_min' in set ? { buffer_min: Math.min(60, Math.max(0, Math.round(+$('sBuf').value || 0))) } : {}) }).eq('id', 1);
+    ...hrs, ...('buffer_min' in set ? { buffer_min: Math.min(60, Math.max(0, Math.round(+$('sBuf').value || 0))) } : {}) }).eq('id', 1);
   if (r.error) return r;
   const rows = [...$('svcs').querySelectorAll('.svc')].map((el, i) => { const v = f => el.querySelector(`[data-f=${f}]`).value; return { id: el.dataset.id ? +el.dataset.id : null, name: v('name').trim(), description: v('description').trim(), minutes: +v('minutes'), price: +v('price'), ord: i + 1 }; }).filter(x => x.name);
   for (const x of rows) {
@@ -904,11 +932,141 @@ $('bkp').onclick = async () => {
   } catch (e) { console.error(e); toast('Não foi possível fazer a cópia. Tenta outra vez.'); }
   b.disabled = false; b.textContent = 'Descarregar cópia';
 };
+
+// ---------- Horário por dia da semana ----------
+const WD6 = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado']];
+function fillWeek() {
+  const ok = 'week' in set; $('weekT').hidden = !ok; $('oldHrs').hidden = ok; if (!ok) return;
+  $('weekT').innerHTML = WD6.map(([i, n]) => { const w = set.week && set.week[i], x = !!(w && w.x), o = w && !w.x ? w.o : set.open_min, c = w && !w.x ? w.c : set.close_min, l1 = w && !w.x ? (w.ls || 0) : set.lunch_start, l2 = w && !w.x ? (w.le || 0) : set.lunch_end;
+    return `<div class="wkr" data-i="${i}"><label class="wkn"><input type="checkbox" class="wkx" ${x ? '' : 'checked'}> <b>${n}</b></label><div class="wkg"><label>Abre<input type="time" class="wo" value="${hm(o)}"></label><label>Fecha<input type="time" class="wc" value="${hm(c)}"></label><label>Almoço das<input type="time" class="wl1" value="${hm(l1)}"></label><label>às<input type="time" class="wl2" value="${hm(l2)}"></label></div></div>`; }).join('')
+    + '<p class="muted" style="margin:6px 0 0;font-size:13px">Tira o visto num dia para ficar fechado. Domingo está sempre fechado. Almoço das 00:00 às 00:00 = sem pausa.</p>';
+}
+function readWeek() {
+  const week = {}, ops = [];
+  for (const [i, n] of WD6) {
+    const r = document.querySelector(`.wkr[data-i="${i}"]`); if (!r) return { error: 'Falta o horário' };
+    if (!r.querySelector('.wkx').checked) { week[i] = { x: 1 }; continue; }
+    const q = c => toMin(r.querySelector(c).value), o = q('.wo'), c = q('.wc'), ls = q('.wl1'), le = q('.wl2');
+    if (!(c > o)) return { error: n + ': a hora de fecho tem de ser depois da de abertura' };
+    if (le > ls && (ls < o || le > c)) return { error: n + ': o almoço tem de ficar dentro do horário' };
+    week[i] = le > ls ? { o, c, ls, le } : { o, c }; ops.push(week[i]);
+  }
+  if (!ops.length) return { error: 'Tem de haver pelo menos um dia aberto' };
+  // valores gerais: abrangem todos os dias (o servidor confirma cada dia pelo seu horário)
+  const allL = ops.every(w => w.le > w.ls); let ls = 0, le = 0;
+  if (allL) { ls = Math.max(...ops.map(w => w.ls)); le = Math.min(...ops.map(w => w.le)); if (ls >= le) ls = le = 0; }
+  return { hrs: { week, open_min: Math.min(...ops.map(w => w.o)), close_min: Math.max(...ops.map(w => w.c)), lunch_start: ls, lunch_end: le } };
+}
+
+// ---------- Bloquear horas ----------
+function blkDay(d) {
+  return slotsBlk.filter(k => k.day === d).map(k => `<div class="bk"><div class="t">${hm(k.start_min)}</div><div><b>🚫 Horas bloqueadas</b> <span class="muted">· ${hm(k.start_min)}–${hm(k.end_min)}${k.reason ? ' · ' + esc(k.reason) : ''}</span><div class="a"><button class="alt" data-ksd="${k.id}">Desbloquear</button></div></div></div>`).join('');
+}
+function renderBlkList() {
+  const el = $('kList'); if (!el) return;
+  if (!slotsOK) { el.innerHTML = '<p class="muted">Para bloquear horas, corre primeiro <b>supabase/horarios-bloqueios-fotos.sql</b> no SQL Editor.</p>'; return; }
+  el.innerHTML = slotsBlk.length ? slotsBlk.map(k => `<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid rgba(0,0,0,.1);padding:8px 0"><span>${nice(k.day)} · ${hm(k.start_min)}–${hm(k.end_min)}${k.reason ? '<br><span class="muted">' + esc(k.reason) + '</span>' : ''}</span><button class="alt" data-ksd="${k.id}" style="min-height:36px">Tirar</button></div>`).join('') : '<p class="muted" style="margin:0">Sem horas bloqueadas.</p>';
+}
+$('kBtn').onclick = () => {
+  const day = $('kD').value, a = toMin($('kA').value), b = toMin($('kB').value);
+  if (!slotsOK) return toast('Corre primeiro o ficheiro supabase/horarios-bloqueios-fotos.sql');
+  if (!day) return toast('Escolhe o dia');
+  if (day < today()) return toast('Esse dia já passou');
+  if (!(b > a)) return toast('A hora final tem de ser depois da inicial');
+  const ov = bookings.filter(x => x.day === day && live(x) && x.start_min < b && x.end_min > a);
+  if (ov.length && !confirm(`Já tens ${ov.length} marcação(ões) nessas horas (${ov.map(x => fullName(cli(x.client_id)) + ' ' + hm(x.start_min)).join(', ')}).\n\nO bloqueio não as cancela. Queres bloquear na mesma?`)) return;
+  act(() => db.from('blocked_slots').insert({ day, start_min: a, end_min: b, reason: $('kR').value.trim() }), 'Horas bloqueadas');
+};
+$('panel').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.ksd) { act(() => db.from('blocked_slots').delete().eq('id', t.dataset.ksd), 'Horas desbloqueadas'); return; }
+  if (t.dataset.mv) { openMove(t.dataset.mv); return; }
+  if (t.dataset.phd) { if (!confirm('Apagar esta foto?')) return;
+    (async () => { await db.storage.from('fichas').remove([t.dataset.pp2]); const r = await db.from('client_photos').delete().eq('id', t.dataset.phd); toast(r.error ? errMsg(r.error) : 'Foto apagada'); const f = $('fPh'); if (f) loadPhotos(f.dataset.ph); })(); }
+});
+
+// ---------- Mudar a hora de uma marcação ----------
+function openMove(id) {
+  const b = bookings.find(x => x.id === id); if (!b) return;
+  const c = cli(b.client_id), sv = bsv(b), dur = b.end_min - b.start_min, trv = b.home ? (b.pre_min || 0) : 0;
+  const slotsOf = d => { if (!d || d < today() || closed[d] || !dayOpen(set, d)) return []; const tk = takenAll(b.id);
+    return b.home ? freeSlots(set, d, sv.minutes + 2 * trv, tk, 0).map(h => h + trv) : freeSlots(set, d, sv.minutes, tk); };
+  const ov = document.createElement('div'); ov.className = 'mvov';
+  ov.innerHTML = `<div class="mvb" role="dialog" aria-modal="true" aria-label="Mudar hora"><h3 style="margin:0 0 4px">Mudar a hora · ${esc(fullName(c))}</h3>
+    <p class="muted" style="margin:0 0 8px">Agora: ${esc(longDay(b.day))}, às ${hm(b.start_min)} · ${esc(sv.name)}</p>
+    <label for="mvD">Novo dia</label><input id="mvD" type="date" min="${today()}" value="${b.day}">
+    <label>Nova hora</label><div class="slots" id="mvH"></div><div id="mvMsg" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:12px;gap:8px"><button class="pk" id="mvOk" disabled>Guardar nova hora</button><button class="alt" id="mvX">Fechar</button></div></div>`;
+  document.body.appendChild(ov);
+  let pick = null; const draw = () => { const d = $('mvD').value, l = slotsOf(d);
+    if (!l.includes(pick)) pick = null;
+    $('mvH').innerHTML = l.length ? l.map(h => `<button type="button" data-mh="${h}" aria-pressed="${h === pick}">${hm(h)}</button>`).join('') : `<p class="muted" style="margin:0">${d && (closed[d] || !dayOpen(set, d)) ? 'Fechado neste dia.' : 'Sem horas livres neste dia.'}</p>`;
+    $('mvOk').disabled = pick === null; };
+  draw(); $('mvD').onchange = draw;
+  $('mvH').onclick = e => { const x = e.target.closest('[data-mh]'); if (!x) return; pick = +x.dataset.mh; draw(); };
+  $('mvX').onclick = () => ov.remove(); ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  $('mvOk').onclick = async () => {
+    const day = $('mvD').value; $('mvOk').disabled = true;
+    const r = await db.from('bookings').update({ day, start_min: pick, end_min: pick + dur, reminder_sent_at: null, email_sent_at: null }).eq('id', b.id);
+    if (r.error) { toast(errMsg(r.error)); $('mvOk').disabled = false; return; }
+    const nb = { ...b, day, start_min: pick, end_min: pick + dur };
+    const msg = `Olá ${nome(c.first_name)}! Mudámos a sua marcação no ${set.name} 📅\n\nNova data: ${longDay(day)}, às ${hm(pick)}\n💅 ${sv.name}\n\nSe esta hora não lhe der jeito, diga-nos e combinamos outra. Pode também ver ou alterar na app: ${cliUrl}\n\nObrigada! 💛`;
+    $('mvH').innerHTML = ''; $('mvD').closest('.mvb').querySelectorAll('label,input').forEach(x => x.remove());
+    $('mvMsg').innerHTML = `<p><b>Hora mudada ✓</b><br>Agora: ${esc(longDay(day))}, às ${hm(pick)}.</p>` + (c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent(msg))}">💬 Avisar a cliente no WhatsApp</a>` : '<p class="muted">Esta cliente não tem contacto: avisa-a por email ou por outro meio.</p>');
+    $('mvOk').remove(); $('mvX').textContent = 'Fechar'; $('mvX').className = 'pk'; ui.agDay = day; ui.agYm = ymOf(day); reload();
+  };
+}
+
+// ---------- Fotos das unhas (ficha) ----------
+const phCache = {};
+async function loadPhotos(id) {
+  const box = document.querySelector(`#fPh[data-ph="${id}"]`); if (!box) return;
+  const r = await db.from('client_photos').select('*').eq('client_id', id).order('created_at', { ascending: false });
+  const set_ = h => { phCache[id] = h; const b2 = document.querySelector(`#fPh[data-ph="${id}"]`); if (b2) b2.innerHTML = h; };
+  if (r.error) return set_('<span class="muted">Para usar as fotos, corre primeiro <b>supabase/horarios-bloqueios-fotos.sql</b> no SQL Editor.</span>');
+  const rows = r.data || []; if (!rows.length) return set_('<span class="muted">Ainda sem fotos.</span>');
+  const u = await db.storage.from('fichas').createSignedUrls(rows.map(x => x.path), 3600), m = {}; ((u && u.data) || []).forEach(x => { m[x.path] = x.signedUrl; });
+  set_('<div class="phg">' + rows.map(x => `<figure><a href="${esc(m[x.path] || '')}" target="_blank" rel="noopener"><img src="${esc(m[x.path] || '')}" alt="Foto das unhas" loading="lazy"></a><figcaption class="muted">${esc(nice(String(x.created_at).slice(0, 10)))}</figcaption><button type="button" class="alt" data-phd="${x.id}" data-pp2="${esc(x.path)}">Apagar</button></figure>`).join('') + '</div>');
+}
+{ const rc = renderClients; renderClients = function () { rc.apply(this, arguments); const f = document.getElementById('fPh'); if (f) loadPhotos(f.dataset.ph); }; }
+document.addEventListener('change', async e => {
+  if (!e.target || e.target.id !== 'fPhF') return;
+  const box = $('fPh'), id = box && box.dataset.ph, files = [...e.target.files]; e.target.value = ''; if (!id || !files.length) return;
+  let n = 0; toast('A enviar ' + files.length + ' foto(s)…');
+  for (const f of files) {
+    try { const blob = await shrink(f), path = id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const up = await db.storage.from('fichas').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+      const ins = await db.from('client_photos').insert({ client_id: id, path }); if (ins.error) { await db.storage.from('fichas').remove([path]); throw ins.error; } n++;
+    } catch (x) { toast('Uma foto falhou: ' + (x.message || x)); }
+  }
+  if (n) toast(n + ' foto(s) guardada(s)'); loadPhotos(id);
+});
+
+// ---------- Recuperar a palavra-passe ----------
+function showRec() { $('loginBox').hidden = false; $('panel').hidden = true; $('loginF').hidden = true; $('recF').hidden = false; }
+$('lForgot').onclick = async () => {
+  const em = $('lE').value.trim(); $('lErr').textContent = '';
+  if (!em) { $('lErr').textContent = 'Escreve primeiro o teu email, no campo de cima.'; return; }
+  const { error } = await db.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+  $('lErr').textContent = error ? 'Não foi possível enviar agora. Tenta daqui a pouco.' : 'Se este email tiver acesso, vais receber uma ligação para escolher uma palavra-passe nova. Vê também o spam.';
+};
+$('recF').onsubmit = async e => {
+  e.preventDefault(); $('rErr').textContent = '';
+  const a = $('rP1').value, b = $('rP2').value;
+  if (a.length < 8) { $('rErr').textContent = 'A palavra-passe precisa de pelo menos 8 caracteres.'; return; }
+  if (a !== b) { $('rErr').textContent = 'As duas palavras-passe não são iguais.'; return; }
+  const { error } = await db.auth.updateUser({ password: a });
+  if (error) { $('rErr').textContent = 'Não foi possível guardar. A ligação pode ter expirado: pede outra em "Esqueci-me da palavra-passe".'; return; }
+  history.replaceState(null, '', location.pathname); $('recF').hidden = true; $('loginF').hidden = false; toast('Palavra-passe nova guardada'); showPanel();
+};
 $('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
 
 if (!db) { $('loginBox').hidden = false; $('loginF').innerHTML = '<p>O painel ainda não está ligado à base de dados. Preenche o ficheiro config.js.</p>'; }
 else {
-  db.auth.getSession().then(({ data }) => data.session ? showPanel() : ($('loginBox').hidden = false));
+  db.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') showRec(); });
+  if (linkErr) { $('loginBox').hidden = false; $('lErr').textContent = 'A ligação expirou. Escreve o teu email e pede outra.'; }
+  else if (recovering) showRec();
+  else db.auth.getSession().then(({ data }) => data.session ? showPanel() : ($('loginBox').hidden = false));
   setInterval(() => { if (!document.hidden && !$('panel').hidden && !document.activeElement?.matches('input,select,textarea') && ![...document.querySelectorAll('#panel textarea, #panel .ficha input')].some(x => x.value !== x.defaultValue)) reload(); }, 20000);
 }
 }

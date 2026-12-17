@@ -2,6 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
+<script>if(/type=recovery/.test(location.hash))location.replace("estudio.html"+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KHRÔMA · Nail &amp; Beauty · Andy Zanotty</title>
 <meta name="description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 10.ª visita tem 50% de desconto.">
@@ -57,7 +58,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, bottle, pad, diff } = U;
+const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // acesso pessoal enviado pelo estúdio (WhatsApp) a clientes sem email: #entrar=<código>
@@ -296,7 +297,7 @@ function scrInicio(who, up, set, left, prize) {
 function scrMarcar(who, up, set, mv, s, tk, disc) {
   if (ui.done) return scrDone();
   const maxDay = iso(addD(new Date(), 365));
-  const ok = d => d >= today() && d <= maxDay && parse(d).getDay() !== 0 && !closed[d];
+  const ok = d => d >= today() && d <= maxDay && dayOpen(set, d) && !closed[d];
   const nFree = d => s ? slotsFor(set, d, s, tk).length : 1;
   // dia escolhido sozinho: volta a procurar se, com os serviços escolhidos, já não tiver horas livres
   if (!ui.day || !ok(ui.day) || (ui.dayAuto && s && !nFree(ui.day))) { ui.day = null; ui.dayAuto = true; let d = new Date(); for (let i = 0; i < 60; i++, d = addD(new Date(), i)) { const x = iso(d); if (ok(x) && nFree(x)) { ui.day = x; break; } } if (!ui.day) ui.day = today(); ui.ym = ymOf(ui.day); }
@@ -317,8 +318,8 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
     ${disc && s ? `<p class="disc"><span class="tag y">10.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
-    const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (parse(d).getDay() === 0) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
-    const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : parse(d).getDay() === 0 ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : wlOn() ? { cls: 'vermelho', label: 'cheio · lista de espera' } : { off: true, cls: 'vermelho', label: 'cheio' }; };
+    const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (!dayOpen(set, d)) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
+    const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : !dayOpen(set, d) ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : wlOn() ? { cls: 'vermelho', label: 'cheio · lista de espera' } : { off: true, cls: 'vermelho', label: 'cheio' }; };
     const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
     const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
     return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)}${s.home ? ' · 🏠 ao domicílio' : ''} ${mv ? '' : '<u>mudar</u>'}</button>
