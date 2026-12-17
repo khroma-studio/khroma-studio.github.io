@@ -721,3 +721,13 @@ details.inf{border:1px solid #e3e3e3;border-radius:12px;padding:12px 14px;margin
 details.inf summary{cursor:pointer;font-weight:600;font-size:15px}
 details.inf p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#333}
 .inf2{border:1px solid #e3e3e3;border-radius:12px;padding:4px 14px;background:#fff;font-size:14px;line-height:1.5}
+details.sg{border:1px solid #e3e3e3;border-radius:14px;margin:8px 0;background:#fff;overflow:hidden}
+details.sg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
+details.sg>summary::-webkit-details-marker{display:none}
+details.sg>summary b{font-size:16px}
+details.sg>summary span{font-size:13px;color:#555;margin-left:auto;text-align:right}
+details.sg>summary em{font-style:normal;font-weight:700;color:#111}
+details.sg>summary::after{content:'›';font-size:22px;line-height:1;transition:transform .2s;transform:rotate(90deg)}
+details.sg[open]>summary::after{transform:rotate(-90deg)}
+details.sg .sgb{padding:0 10px 10px}
+details.sg .sgb .sc{box-shadow:none}

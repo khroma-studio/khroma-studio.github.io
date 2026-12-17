@@ -197,7 +197,16 @@ function svcCard(x, mode) {
 function svcInner(mode) {
   const G = [['Aplicação', /^(aplica|gel com|fibra|verniz gel|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
   info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
-  return G.map((g, i) => buckets[i].length ? `<h4 class="sgh">${g[0]}</h4>${buckets[i].map(x => svcCard(x, mode)).join('')}` : '').join('');
+  const anySel = mode === 'pick' && ui.svcs.length;
+  let first = true;
+  return G.map((g, i) => {
+    const l = buckets[i]; if (!l.length) return '';
+    const k = 'g' + (mode || 'h') + i, sel = mode === 'pick' && l.some(x => ui.svcs.includes(x.id));
+    const op = ui.dopen && k in ui.dopen ? ui.dopen[k] : mode === 'pick' && (sel || (!anySel && first));
+    first = false;
+    const n = l.filter(x => mode === 'pick' && ui.svcs.includes(x.id)).length;
+    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><b>${g[0]}</b><span>${l.length} ${l.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}${n ? ` · <em>${n} escolhido${n > 1 ? 's' : ''}</em>` : ''}</span></summary><div class="sgb">${l.map(x => svcCard(x, mode)).join('')}</div></details>`;
+  }).join('');
 }
 const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
 $('cli').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) (ui.dopen = ui.dopen || {})[k] = e.target.open; }, true);
