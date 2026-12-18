@@ -55,6 +55,7 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="i18n.js"></script>
 <script src="common.js"></script>
 <script>
 {
@@ -454,7 +455,7 @@ function bind(who) {
     ui.move = { id: bk.id }; ui.day = bk.day; ui.dayAuto = false; ui.ym = ymOf(bk.day); ui.start = null; ui.done = null; go('marcar', { step: 2 });
   });
   c.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
-    if (!confirm('Cancelar esta marcação?')) return;
+    if (!confirm(window.tr('Cancelar esta marcação?'))) return;
     b.disabled = true;
     const { error } = await db.rpc('cancel_booking', { p_token: token, p_booking: b.dataset.cancel });
     if (error) { toast(errMsg(error)); b.disabled = false; return; }

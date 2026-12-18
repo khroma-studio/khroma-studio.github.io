@@ -10,11 +10,12 @@ window.U = (() => {
   const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const today = () => iso(new Date());
   const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
-  const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-  const MO = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const EN = window.LANG === 'en';
+  const WD = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  const MO = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const nice = s => { const d = parse(s); return WD[d.getDay()] + ', ' + d.getDate() + ' ' + MO[d.getMonth()]; };
   const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
-  const eur = v => (Math.round(Number(v) * 100) / 100).toLocaleString('pt-PT', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0€';
+  const eur = v => { const t = (Math.round(Number(v) * 100) / 100).toLocaleString(EN ? 'en-GB' : 'pt-PT', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }); return EN ? '€' + t : t + '\u00a0€'; };
   const N = 10;
   const bottle = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="7" rx="1.5" fill="${on ? '#111' : '#111'}"/><path d="M6 11a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="${on ? '#111' : '#11111155'}"/><rect x="8" y="12" width="3" height="6" rx="1.5" fill="#ffffff88"/></svg>`;
   const card = (studio, name, stamps) => {
@@ -98,9 +99,9 @@ window.U = (() => {
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + d + 'T' + t(start) + '/' + d + 'T' + t(end)
       + '&ctz=Europe/Lisbon&details=' + encodeURIComponent(desc);
   };
-  const longDay = day => parse(day).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+  const longDay = day => parse(day).toLocaleDateString(EN ? 'en-GB' : 'pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
   // Calendário de um mês. ym = 'AAAA-MM'; info(dia) => { off, cls, badge, label }
-  const MOL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const MOL = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const month = (ym, sel, info, canPrev, canNext) => {
     const [y, m] = ym.split('-').map(Number), first = new Date(y, m - 1, 1), n = new Date(y, m, 0).getDate();
     const lead = (first.getDay() + 6) % 7, cells = [];

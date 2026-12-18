@@ -1,0 +1,215 @@
+// Inglês para a app das clientes. A escolha fica guardada no telemóvel (localStorage "lang").
+// Os textos continuam em português no código; quando a língua é inglês, este ficheiro traduz o que aparece no ecrã.
+// Para acrescentar uma frase: junta uma linha em D (texto exato) ou em P (com {x} para as partes que mudam).
+(() => {
+  let L = 'pt'; try { L = localStorage.getItem('lang') === 'en' ? 'en' : 'pt'; } catch (e) {}
+  window.LANG = L;
+  document.documentElement.lang = L === 'en' ? 'en' : 'pt';
+  const setLang = l => { try { localStorage.setItem('lang', l); } catch (e) {} location.reload(); };
+  window.setLang = setLang;
+  const D = {
+    // topo, instalar
+    'Instala a app': 'Install the app', 'Fica no teu telemóvel, com o cartão e as marcações sempre à mão.': 'Keep it on your phone, with your card and bookings always at hand.',
+    'Instalar': 'Install', 'Fechar': 'Close', 'Abre este link no navegador para instalares a app.': 'Open this link in your browser to install the app.',
+    'Fica no teu ecrã, como uma app. Vê como em 3 passos.': 'Keep it on your home screen like an app. See how in 3 steps.',
+    'Como?': 'How?', 'Ver como': 'Show me how', 'Como instalar': 'How to install', 'Instalar no telemóvel': 'Install on your phone', 'Abre no navegador': 'Open in your browser',
+    'Toca em': 'Tap', 'Partilhar': 'Share', ', o quadrado com a seta para cima (em baixo no Safari, ou ao lado do endereço).': ', the square with an arrow pointing up (at the bottom in Safari, or next to the address).',
+    'Desce e escolhe': 'Scroll down and choose', 'Adicionar ao ecrã principal': 'Add to Home Screen', 'Adicionar': 'Add',
+    '. A app fica no teu ecrã, com o cartão e as marcações.': '. The app will be on your home screen, with your card and bookings.',
+    'Toca no': 'Tap the', 'menu ⋮': '⋮ menu', 'do navegador.': 'of your browser.', 'Escolhe': 'Choose', 'Instalar app': 'Install app', 'ou': 'or',
+    'Confirma. A app fica no teu ecrã.': 'Confirm. The app will be on your home screen.', 'Toca nos': 'Tap the', 'três pontinhos': 'three dots', 'no canto de cima.': 'in the top corner.',
+    'Abrir no': 'Open in', 'Safari': 'Safari', 'navegador': 'browser', 'Lá, volta a abrir este guia e instala a app.': 'There, open this guide again and install the app.',
+    'Copiar o link': 'Copy the link', 'Link copiado': 'Link copied', 'App instalada': 'App installed',
+    // início
+    'BEM-VINDA 💅': 'WELCOME 💅', 'Marca a tua visita e junta carimbos.': 'Book your visit and collect stamps.', 'Cartão fidelidade': 'Loyalty card',
+    'Regista-te e ganha': 'Sign up and get', 'na 10.ª visita': 'on your 10th visit', 'Já sou cliente': "I'm already a client", 'Sou nova cliente': "I'm a new client",
+    'CARTÃO FIDELIDADE': 'LOYALTY CARD', 'Começar ›': 'Start ›', 'NOVIDADES': 'WHAT\'S NEW', 'Ver no Instagram ›': 'See on Instagram ›',
+    'Nail art de inverno ❄️ Vê os trabalhos mais recentes': 'Winter nail art ❄️ See our latest work', 'Nail art de primavera 🌸 Vê os trabalhos mais recentes': 'Spring nail art 🌸 See our latest work',
+    'Nail art de verão ☀️ Vê os trabalhos mais recentes': 'Summer nail art ☀️ See our latest work', 'Nail art de outono 🍂 Vê os trabalhos mais recentes': 'Autumn nail art 🍂 See our latest work',
+    'MARCAÇÃO ONLINE': 'ONLINE BOOKING', 'Marca em 1 minuto, a qualquer hora do dia': 'Book in 1 minute, any time of day', 'Marcar agora ›': 'Book now ›', 'Marcar agora': 'Book now',
+    'Serviços': 'Services', 'Serviço': 'Service', 'Ver todos ›': 'See all ›', 'Marcar ›': 'Book ›', 'Aplicação': 'New sets', 'Manutenção': 'Infills', 'Pés': 'Feet', 'Extras': 'Extras',
+    'Reservar': 'Book', 'Extra': 'Extra', 'Os nossos trabalhos': 'Our work', 'Ver mais no Instagram': 'See more on Instagram',
+    'Nail art, gel e muito brilho. Vê os trabalhos mais recentes no Instagram.': 'Nail art, gel and lots of shine. See our latest work on Instagram.',
+    'O que dizem as clientes': 'What our clients say', 'Quem sou': 'About me', 'Olá, sou o': "Hi, I'm",
+    '. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.': '. At KHRÔMA I take care of your nails calmly and with attention to detail, so you leave happy with the result.',
+    'Perguntas frequentes': 'Frequently asked questions', 'Posso alterar ou cancelar a marcação?': 'Can I change or cancel my booking?',
+    'E se me atrasar?': 'What if I am late?', 'Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.': 'We allow 15 minutes. Let us know as soon as possible on WhatsApp. If you are more than 15 minutes late, we may have to shorten the service or reschedule, so as not to delay the next client.',
+    'Quanto tempo demora?': 'How long does it take?', 'Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.': 'It is shown on each service. If you choose several, the times add up.',
+    'Como funciona o cartão fidelidade?': 'How does the loyalty card work?', 'Que cuidados devo ter depois?': 'How should I look after my nails?',
+    'Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.': 'Wear gloves when cleaning the house and avoid acetone and harsh products. Do not use your nails as tools (opening cans, scraping). Moisturise your hands and cuticles with oil every day. Do not peel off the gel or fibre: if a nail breaks or lifts, talk to us. Get an infill every 3 to 4 weeks to keep your nails beautiful and strong.',
+    'Como tratam os meus dados?': 'How is my data handled?', 'Podes ler a': 'You can read our', 'política de privacidade': 'privacy policy', 'Privacidade': 'Privacy',
+    'Início': 'Home', 'Marcar': 'Book', 'Marcações': 'Bookings', 'Cartão': 'Card',
+    '📍 R. da Fonte Velha 3, 9240-225 São Vicente': '📍 R. da Fonte Velha 3, 9240-225 São Vicente', '🕘 Segunda a sábado, 09:00–19:00 · Domingo encerrado': '🕘 Monday to Saturday, 09:00–19:00 · Closed on Sundays',
+    'Como chegar': 'Directions', '💬 WhatsApp': '💬 WhatsApp', 'Navegação': 'Navigation', 'Abrir o cartão fidelidade': 'Open the loyalty card',
+    'A ligação está lenta… só mais um momento.': 'The connection is slow… just a moment.', 'A carregar': 'Loading',
+    // entrar / registo
+    'Cria o teu cartão fidelidade. Podes marcar já ou mais tarde.': 'Create your loyalty card. You can book now or later.', 'Primeiro nome': 'First name', 'Último nome': 'Last name',
+    'Contacto (WhatsApp)': 'Phone (WhatsApp)', 'Email': 'Email', 'Criar o meu cartão': 'Create my card', 'A criar…': 'Creating…', 'Preferes marcar já?': 'Prefer to book right away?',
+    'Começar a marcar': 'Start booking', 'Ex.: Ana': 'E.g. Ana', 'Ex.: Martins': 'E.g. Martins', 'Ex.: 912 345 678': 'E.g. 912 345 678', 'Ex.: ana@email.com': 'E.g. ana@email.com',
+    'Pelo menos 9 algarismos': 'At least 9 digits', 'O teu email ou telemóvel': 'Your email or mobile number', 'Entrar': 'Log in', 'A entrar…': 'Logging in…',
+    'Primeira vez?': 'First time?', 'Primeira vez? Toca em': 'First time? Tap', 'Toca em': 'Tap', 'O email ou telemóvel com que te registaste': 'The email or mobile number you registered with', 'Entrar ou criar cartão': 'Log in or create a card',
+    // marcar
+    'Que serviços queres?': 'Which services would you like?', 'Que serviço queres?': 'Which service would you like?', 'Podes escolher mais do que um (até 4).': 'You can choose more than one (up to 4).',
+    'Dia e hora': 'Day and time', 'Confirmar': 'Confirm', 'Que tamanho escolher? (S, M, L, XL)': 'Which size should I choose? (S, M, L, XL)',
+    'O tamanho é o comprimento das tuas unhas depois de feitas:': 'The size is the length of your nails once done:', 'é o mais curto,': 'is the shortest,', 'médio,': 'medium,', 'comprido e': 'long and',
+    'o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.': 'the longest. The bigger the size, the more time and material. If you are unsure, choose the closest one and talk to us on WhatsApp.',
+    'Continuar': 'Continue', 'Voltar': 'Back', 'No estúdio': 'At the studio', '🏠 Ao domicílio': '🏠 At your home', 'Onde': 'Where', 'mudar': 'change',
+    'Ver mês': 'Month view', 'Fechar mês': 'Close month', 'Manhã': 'Morning', 'Tarde': 'Afternoon', 'livre': 'free', 'poucas vagas': 'few spots', 'cheio': 'full', 'fechado': 'closed',
+    'Sem horas livres neste dia. Escolhe outro.': 'No free times on this day. Choose another.', 'Este dia está cheio.': 'This day is fully booked.',
+    'Estás em lista de espera ✓': "You're on the waiting list ✓", 'Sair da lista de espera': 'Leave the waiting list', 'Avisar-me se vagar uma hora': 'Let me know if a slot opens up',
+    'Confirma a tua marcação': 'Confirm your booking', 'Dia': 'Day', 'Hora': 'Time', 'Local': 'Place', 'Total': 'Total', 'Caução (MB Way)': 'Deposit (MB Way)',
+    'Os teus dados': 'Your details', 'Só precisas de preencher uma vez. Ficas logo com o cartão fidelidade.': 'You only need to fill this in once. You get your loyalty card right away.',
+    'Já tens cartão?': 'Already have a card?', 'Entra com o teu email': 'Log in with your email', 'Confirmar marcação': 'Confirm booking', 'Mudar para este horário': 'Move to this time',
+    'Reservar (com caução)': 'Book (with deposit)', 'A marcar…': 'Booking…', 'A alterar…': 'Changing…', 'Marcar e criar o meu cartão': 'Book and create my card', 'Não alterar': "Don't change",
+    'Hora reservada': 'Time reserved', 'Horário alterado!': 'Time changed!', 'Marcação confirmada!': 'Booking confirmed!', 'Falta só a caução para confirmar.': 'Only the deposit is needed to confirm.',
+    'Vais receber a confirmação por email.': "You'll receive a confirmation by email.", 'Adicionar ao calendário': 'Add to calendar', 'Ver as minhas marcações': 'See my bookings', 'Voltar ao início': 'Back to home',
+    'Copiar número MB Way': 'Copy MB Way number', 'Número MB Way copiado': 'MB Way number copied', 'por': 'by', 'MB Way': 'MB Way', 'para o': 'to',
+    'para confirmar.': 'to confirm.', 'por MB Way para o': 'by MB Way to', 'Calendário': 'Calendar',
+    // marcações / cartão
+    'As minhas marcações': 'My bookings', 'Entra para veres, alterares ou cancelares as tuas marcações.': 'Log in to see, change or cancel your bookings.', 'O teu nome': 'Your name',
+    'Olá,': 'Hello,', 'A TUA PRÓXIMA MARCAÇÃO': 'YOUR NEXT BOOKING', 'RESERVA · FALTA A CAUÇÃO': 'RESERVED · DEPOSIT NEEDED', 'CONFIRMADA ✓': 'CONFIRMED ✓', 'Alterar': 'Change', 'Cancelar': 'Cancel',
+    'SEM MARCAÇÕES': 'NO BOOKINGS', 'Está na hora de te mimares?': 'Time to treat yourself?', 'Hora da manutenção!': 'Time for an infill!', 'Não tens marcações futuras.': 'You have no upcoming bookings.',
+    'Como correu a tua visita?': 'How was your visit?', 'Comentário (opcional)': 'Comment (optional)', 'O que gostaste mais?': 'What did you like most?', 'Enviar avaliação': 'Send review', 'Agora não': 'Not now',
+    'Estrelas': 'Stars', 'Ver o meu cartão ›': 'See my card ›', 'O meu cartão': 'My card', 'Lista de espera': 'Waiting list', 'Se vagar uma hora num destes dias, recebes um email.': 'If a slot opens up on one of these days, you will get an email.',
+    'Sair': 'Log out', 'Histórico': 'History', 'FEITA ✓': 'DONE ✓', 'FALTOU': 'NO-SHOW', 'Nome': 'Name', 'Visitas feitas': 'Visits done', 'Carimbos': 'Stamps', 'Segue-nos no Instagram': 'Follow us on Instagram',
+    'Próxima: -50%!': 'Next: -50%!', '10.ª visita -50%': '10th visit -50%', '10.ª VISITA -50%': '10th VISIT -50%', 'Pagas': 'You pay', 'em vez de': 'instead of',
+    'A cada visita, um carimbo.': 'One stamp per visit.', 'Cartão fidelidade:': 'Loyalty card:',
+    'Faltam menos de 24 horas. Para alterar ou cancelar, fala com o estúdio.': 'Less than 24 hours to go. To change or cancel, talk to the studio.',
+    'Obrigada! 💛': 'Thank you! 💛', 'Ajudas muito o estúdio se deixares também a tua avaliação no Google.': 'You would help the studio a lot by leaving your review on Google too.',
+    ' O teu comentário fica copiado, é só colar.': ' Your comment is copied, just paste it.', 'Avaliar no Google': 'Review on Google',
+    'Este dia está cheio': 'This day is fully booked', 'Entra ou criar cartão': 'Log in or create a card',
+    'Ficaste em lista de espera 💌': "You're on the waiting list 💌", 'Saíste da lista de espera': 'You left the waiting list', 'Marcação cancelada': 'Booking cancelled', 'Cancelar esta marcação?': 'Cancel this booking?',
+    'Obrigada pela avaliação 💛': 'Thank you for your review 💛', 'Cartão criado.': 'Card created.',
+    'O nail art é um extra: escolhe também outro serviço.': 'Nail art is an extra: choose another service as well.', 'O nail art é um extra: junta-o a outro serviço.': 'Nail art is an extra: add it to another service.',
+    'A app ainda não está ligada à base de dados. Preenche o ficheiro config.js.': 'The app is not connected to the database yet.',
+    'Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.': 'We could not reach the server. Check your internet and try again.', 'Tentar outra vez': 'Try again', 'Sem ligação': 'No connection',
+    'A guardar…': 'Saving…', 'Fechar mês ': 'Close month ',
+    // erros
+    'Essa hora acabou de ser marcada por outra pessoa. Escolhe outra.': 'That time has just been booked by someone else. Choose another.', 'Essa hora não cabe no horário do estúdio para este serviço.': "That time doesn't fit the studio's opening hours for this service.",
+    'Essa hora já passou.': 'That time has already passed.', 'Não é possível marcar nesse dia.': 'Booking is not possible on that day.', 'Já tens 2 marcações futuras. Cancela uma para marcar outra.': 'You already have 2 upcoming bookings. Cancel one to make another.',
+    'Não encontrámos o teu cartão. Regista-te outra vez.': 'We could not find your card. Please sign up again.', 'Essa hora já está ocupada. Escolhe outra.': 'That time is already taken. Choose another.',
+    'Já existe uma cliente com esse email.': 'There is already a client with that email.', 'Contacto inválido.': 'Invalid phone number.', 'Não é possível marcar pela app. Por favor contacta o estúdio.': 'Booking through the app is not possible. Please contact the studio.',
+    'Escolhe de 1 a 5 estrelas.': 'Choose from 1 to 5 stars.', 'Faltam menos de 24 horas para a marcação. Para alterar ou cancelar, fala com o estúdio.': 'Less than 24 hours to go. To change or cancel, talk to the studio.',
+    'Essa marcação já não existe. Atualiza a página.': 'That booking no longer exists. Refresh the page.', 'Falta um passo do lado do estúdio para alterar horários. Contacta o estúdio.': 'To change times, please contact the studio.',
+    'Essa hora está bloqueada. Escolhe outra.': 'That time is blocked. Choose another.', 'O estúdio está fechado nesse dia. Escolhe outro dia.': 'The studio is closed that day. Choose another day.',
+    'Esse serviço já não está disponível.': 'That service is no longer available.', 'O atendimento ao domicílio não está disponível para ti. Fala com o estúdio.': 'Home visits are not available for you. Talk to the studio.',
+    'Só podes estar em lista de espera para 3 dias ao mesmo tempo.': 'You can only be on the waiting list for 3 days at a time.', 'Podes escolher até 4 serviços na mesma marcação.': 'You can choose up to 4 services in the same booking.',
+    'Esta marcação já foi tratada.': 'This booking has already been handled.', 'Sem permissão. Entra com o email do estúdio.': 'No permission.', 'Não foi possível ligar ao servidor. Tenta outra vez.': 'Could not connect to the server. Please try again.',
+    'Esse telemóvel está em mais do que um cartão. Pede ao estúdio para te enviar o acesso.': 'That mobile number is on more than one card. Ask the studio to send you access.',
+    'Não encontrámos esse email ou telemóvel. Se é a primeira vez, toca em «Sou nova cliente».': 'We could not find that email or mobile number. If this is your first time, tap "I\'m a new client".',
+    // serviços e outros
+    'Verniz gel': 'Gel polish', 'Gel com Fibra de Vidro': 'Fibreglass gel', 'Nail Art': 'Nail Art', 'Pedicure': 'Pedicure',
+    'Cor resistente e brilhante sobre a unha natural, sem extensão.': 'Long-lasting, shiny colour on your natural nail, no extension.',
+    'Aplicação completa em gel, com forma à tua escolha.': 'Full gel application, in the shape of your choice.',
+    'Aplicação completa em gel, com forma e comprimento à tua escolha.': 'Full gel application, in the shape and length of your choice.',
+    'Reforço e reequilíbrio das tuas unhas de gel, com cor à escolha.': 'Infill and rebalance of your gel nails, with the colour of your choice.',
+    'Reforço e reequilíbrio das tuas unhas de verniz gel, com cor à escolha.': 'Infill and rebalance of your gel polish nails, with the colour of your choice.',
+    'Decoração personalizada.': 'Custom decoration.', '🏠 ao domicílio': '🏠 at your home', 'ao domicílio': 'at your home', '(com deslocação)': '(including travel)',
+    'Ano Novo': "New Year's Day", 'Sexta-feira Santa': 'Good Friday', 'Páscoa': 'Easter', '25 de Abril': 'Freedom Day (25 April)', 'Dia do Trabalhador': "Workers' Day", 'Corpo de Deus': 'Corpus Christi',
+    'Dia de Portugal': 'Portugal Day', 'Assunção de Nossa Senhora': 'Assumption Day', 'Implantação da República': 'Republic Day', 'Todos os Santos': "All Saints' Day",
+    'Restauração da Independência': 'Restoration of Independence', 'Imaculada Conceição': 'Immaculate Conception', 'Natal': 'Christmas',
+    'seg': 'Mon', 'ter': 'Tue', 'qua': 'Wed', 'qui': 'Thu', 'sex': 'Fri', 'sáb': 'Sat', 'dom': 'Sun', 'cheio · lista de espera': 'full · waiting list'
+  };
+  // frases com partes que mudam: {x} apanha qualquer texto e é traduzido também
+  const P = [
+    ['Faltam só {n} visitas para teres {p} 💅', 'Only {n} more visits to get {p} 💅'], ['Faltam só {n} visita para teres {p} 💅', 'Only {n} more visit to get {p} 💅'],
+    ['A tua próxima visita tem {p} 💅', 'Your next visit gets {p} 💅'], ['A tua próxima visita tem {p}!', 'Your next visit gets {p}!'], ['A 10.ª visita tem {p}.', 'The 10th visit gets {p}.'], ['A 10.ª visita tem {p}', 'The 10th visit gets {p}'],
+    ['A cada visita, um carimbo. A 10.ª visita tem {p}.', 'One stamp per visit. The 10th visit gets {p}.'], ['Cada visita dá um carimbo. A 10.ª visita tem {p}.', 'Each visit earns a stamp. The 10th visit gets {p}.'],
+    ['Marca a tua visita e junta carimbos. A 10.ª visita tem {p}.', 'Book your visit and collect stamps. The 10th visit gets {p}.'],
+    ['Faltam {n} visitas para teres {p}', '{n} more visits to get {p}'], ['Faltam {n} visita para teres {p}', '{n} more visit to get {p}'],
+    ['{n}% de desconto', '{n}% off'], ['{n} % de desconto', '{n}% off'],
+    ['Faltam', 'Only'], ['visitas para', 'visits to go for'], ['visita para', 'visit to go for'],
+    ['{n} visitas', '{n} visits'], ['{n} visita(s)', '{n} visit(s)'], ['{n} visita', '{n} visit'], ['{n} serviços', '{n} services'], ['{n} escolhidos', '{n} selected'], ['{n} escolhido', '{n} selected'],
+    ['{n} opções · desde {p}', '{n} options · from {p}'], ['{n} opção · desde {p}', '{n} option · from {p}'], ['{n} opções', '{n} options'], ['{n} opção', '{n} option'], ['desde {p}', 'from {p}'],
+    ['{n} horas livres', '{n} free times'], ['poucas vagas: {n}', 'few spots: {n}'], ['fechado: {r}', 'closed: {r}'],
+    ['{n}/10 visitas', '{n}/10 visits'], ['{n}/10', '{n}/10'], ['{n} estrela', '{n} star'], ['{n} estrelas', '{n} stars'],
+    ['Sim, na app, até {n} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.', 'Yes, in the app, up to {n} hours before. After that, talk to the studio on WhatsApp.'],
+    ['Podes alterar ou cancelar na app até {n} horas antes. Depois disso, fala com o estúdio.', 'You can change or cancel in the app up to {n} hours before. After that, talk to the studio.'],
+    ['Podes alterar ou cancelar até {n} horas antes.', 'You can change or cancel up to {n} hours before.'],
+    ['Faltam menos de {n} horas. Para alterar ou cancelar, fala com o estúdio.', 'Less than {n} hours to go. To change or cancel, talk to the studio.'],
+    ['Faltam menos de {n} horas para a marcação. Para alterar ou cancelar, fala com o estúdio.', 'Less than {n} hours to go. To change or cancel, talk to the studio.'],
+    ['Podes escolher até {n} serviços na mesma marcação.', 'You can choose up to {n} services in the same booking.'],
+    ['+ {n} outra marcação ›', '+ {n} other booking ›'], ['+ {n} outras marcações ›', '+ {n} other bookings ›'],
+    ['A mudar {x}', 'Changing {x}'], ['Olá, {x} ✨', 'Hello, {x} ✨'], ['Olá, {x}', 'Hello, {x}'], ['Cartão criado! Bem-vinda, {x}', 'Card created! Welcome, {x}'], ['Cartão criado. {x}', 'Card created. {x}'],
+    ['Paga a caução de', 'Pay the deposit of'], ['por MB Way para o', 'by MB Way to'],
+    ['Como tens mais de {n} faltas, a marcação fica', 'As you have more than {n} no-shows, the booking is'], ['reservada', 'reserved'],
+    ['até pagares uma caução de', 'until you pay a deposit of'], ['(o valor dos serviços), por', '(the price of the services), by'], ['(o valor do serviço), por', '(the price of the service), by'],
+    ['Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.', 'As soon as the studio receives it, the booking is confirmed and you get an email.'],
+    ['A hora fica reservada até o estúdio receber a caução por MB Way ({n}).', 'The time stays reserved until the studio receives the deposit by MB Way ({n}).'],
+    ['Entra ou cria o teu cartão para ficares em lista de espera. Se vagar uma hora na {d}, avisamos-te por email.', 'Log in or create your card to join the waiting list. If a slot opens up on {d}, we will email you.'],
+    ['Se vagar uma hora na {d}, recebes um email. Quem marcar primeiro fica com ela.', 'If a slot opens up on {d}, you will get an email. Whoever books first gets it.'],
+    ['Queres ficar em lista de espera? Se alguém cancelar na {d}, recebes um email.', 'Want to join the waiting list? If someone cancels on {d}, you will get an email.'],
+    ['Deslocação {x}', 'Travel {x}'], ['deslocação {x}', 'travel {x}'], ['Ao domicílio · deslocação {x}', 'At your home · travel {x}'], ['🏠 Ao domicílio · +{x}', '🏠 At your home · +{x}'],
+    ['Cartão fidelidade: {n} de 10 visitas', 'Loyalty card: {n} of 10 visits'], ['{n} estrela', '{n} star'],
+    ['Regista-te e ganha {p} na 10.ª visita', 'Sign up and get {p} on your 10th visit'], ['Ex.: {x}', 'E.g. {x}'],
+    ['KHRÔMA · Nail & Beauty · Andy Zanotty', 'KHRÔMA · Nail & Beauty · Andy Zanotty']
+  ];
+  const MONTHS = { janeiro: 'January', fevereiro: 'February', 'março': 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const PR = P.map(([pt, en]) => {
+    const names = []; const re = new RegExp('^' + pt.split(/(\{[a-z]\})/).map(p => { const m = p.match(/^\{([a-z])\}$/); if (m) { names.push(m[1]); return '(.+?)'; } return esc(p); }).join('') + '$');
+    return { re, names, en };
+  });
+  PR.sort((a, b) => b.en.length - a.en.length);
+  const cache = new Map();
+  function tr(s) {
+    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), a = m[1], t = m[2], z = m[3]; if (!t) return s;
+    return a + tr1(t) + z;
+  }
+  function tr1(t) {
+    if (D[t] !== undefined) return D[t];
+    if (cache.has(t)) return cache.get(t);
+    let out = null;
+    for (const p of PR) { const m = t.match(p.re); if (m) { out = p.en.replace(/\{([a-z])\}/g, (_, k) => { const v = m[1 + p.names.indexOf(k)]; return k === 'n' || k === 'p' && false ? v : tr1(v); }); break; } }
+    if (out == null) {
+      // junta partes separadas por " · " ou " + "
+      const parts = t.split(/( · | \+ )/);
+      if (parts.length > 1) out = parts.map((x, i) => i % 2 ? x : (x.trim() ? tr(x) : x)).join('');
+    }
+    if (out == null) {
+      // nome dos serviços com tamanho: "Aplicação Unhas de gel M", "Manutenção de gel XL"
+      let m;
+      if ((m = t.match(/^Aplicação Unhas (?:de )?gel (\w+)$/))) out = 'Gel nails (new set) ' + m[1];
+      else if ((m = t.match(/^Manutenção de gel (\w+)$/))) out = 'Gel infill ' + m[1];
+      else if ((m = t.match(/^(\d{1,2}) de (\p{L}+)$/u)) && MONTHS[m[2]]) out = m[1] + ' ' + MONTHS[m[2]];
+    }
+    if (out == null && t.startsWith('· ')) out = '· ' + tr1(t.slice(2));
+    if (out == null) out = t;
+    if (cache.size > 2000) cache.clear(); cache.set(t, out); return out;
+  }
+  window.tr = L === 'en' ? tr : s => s;
+  const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+  // guarda o original de cada texto para o poder voltar a mostrar
+  const origT = new WeakMap(), lastT = new WeakMap();
+  function doText(n) {
+    const v = n.nodeValue; if (!v || !v.trim()) return;
+    if (lastT.get(n) === v) return;                    // já é a nossa tradução
+    const e = tr(v); lastT.set(n, e); origT.set(n, v); if (e !== v) n.nodeValue = e;
+  }
+  const origA = new WeakMap();
+  function doAttrs(el) {
+    for (const a of ATTRS) { const v = el.getAttribute && el.getAttribute(a); if (!v) continue; const o = origA.get(el) || {}; if (o[a] && o[a].t === v) continue; const e = tr(v); o[a] = { t: e }; origA.set(el, o); if (e !== v) el.setAttribute(a, e); }
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1) return;
+    if (['SCRIPT', 'STYLE'].includes(root.tagName)) return;
+    doAttrs(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => n.nodeType === 1 && ['SCRIPT', 'STYLE'].includes(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    let n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+  }
+  function start() {
+    // botão PT / EN no topo
+    const top = document.querySelector('.top'); if (top) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'langb'; b.id = 'langB';
+      b.textContent = L === 'en' ? 'PT' : 'EN'; b.setAttribute('aria-label', L === 'en' ? 'Mudar para português' : 'Switch to English'); b.title = b.getAttribute('aria-label');
+      b.onclick = () => setLang(L === 'en' ? 'pt' : 'en'); top.appendChild(b);
+    }
+    if (L !== 'en') return;
+    document.title = document.title.replace(' · Marcações', ' · Bookings');
+    walk(document.body);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') doText(m.target); else if (m.type === 'attributes') doAttrs(m.target); else m.addedNodes.forEach(walk); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
