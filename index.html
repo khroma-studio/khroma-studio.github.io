@@ -88,10 +88,20 @@ async function loadInfo() {
   ui.svcs = ui.svcs.filter(id => svcById(id));
   if (!info.multi && !ui.svcs.length && info.services[0]) ui.svcs = [info.services[0].id];
 }
+// traduções de serviços novos (feitas no painel) e língua da cliente (para os emails)
+async function loadTr() {
+  if (window.LANG === 'pt' || !window.i18nAdd) return;
+  try { const { data } = await db.rpc('service_translations'); (data || []).forEach(x => { const l = window.LANG === 'es' ? 'es' : 'en'; if (x['name_' + l]) window.i18nAdd(x.name, x['name_' + l]); if (x.description && x['description_' + l]) window.i18nAdd(x.description, x['description_' + l]); }); } catch (e) {}
+}
+function syncLang() {
+  if (!token) return; const k = TK + '-lang', v = token + window.LANG;
+  try { if (localStorage.getItem(k) === v) return; } catch (e) {}
+  db.rpc('set_lang', { p_token: token, p_lang: window.LANG }).then(r => { if (!r.error) try { localStorage.setItem(k, v); } catch (e) {} }, () => {});
+}
 async function loadMe() {
   if (!token) { me = null; return; }
   const { data, error } = await db.rpc('my_card', { p_token: token }); if (error) throw error;
-  me = data; if (!me) { token = null; try { localStorage.removeItem(TK); } catch (e) {} }
+  me = data; if (!me) { token = null; try { localStorage.removeItem(TK); } catch (e) {} } else syncLang();
 }
 async function loadTaken() {
   const d1 = today(), d2 = iso(addD(new Date(), 365));
@@ -586,7 +596,7 @@ if (db) {
     const slow = setTimeout(() => { const x = $('skSlow'); if (x) x.hidden = false; }, 6000);
     try {
       await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
-      await Promise.all([refresh(), loadExtras()]); render();
+      await Promise.all([refresh(), loadExtras(), loadTr()]); render();
     } catch (e) {
       $('cli').innerHTML = `<div class="box center offl">${ic('info', 30)}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
       $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };

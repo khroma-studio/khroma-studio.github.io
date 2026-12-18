@@ -27,67 +27,110 @@ const rest = async (path: string, init: RequestInit = {}) => {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (m: number) => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+type Lang = 'pt' | 'en' | 'es';
+const LOC: Record<Lang, string> = { pt: 'pt-PT', en: 'en-GB', es: 'es-MX' };
+const lg = (x: unknown): Lang => x === 'en' || x === 'es' ? x : 'pt';
+const eurL = (v: number, l: Lang) => { const t = Number(v).toLocaleString(LOC[l], { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }); return l === 'pt' ? t + ' €' : '€' + t; };
+// nomes dos serviços de origem em EN/ES (os serviços novos usam name_en / name_es, escritos no painel)
+const SVC_EN: Record<string, string> = { 'Verniz gel': 'Gel polish', 'Gel com Fibra de Vidro': 'Fibreglass gel', 'Nail Art': 'Nail Art', 'Pedicure': 'Pedicure' };
+const SVC_ES: Record<string, string> = { 'Verniz gel': 'Esmalte en gel', 'Gel com Fibra de Vidro': 'Gel con fibra de vidrio', 'Nail Art': 'Nail Art', 'Pedicure': 'Pedicure' };
+const svcName = (n: string, en: string | null, es: string | null, l: Lang) => {
+  if (l === 'pt') return n;
+  const own = (l === 'en' ? en : es)?.trim(); if (own) return own;
+  const m = n.match(/^(Aplicação Unhas (?:de )?gel|Manutenção de gel) (\w+)$/);
+  if (m) return m[1].startsWith('Aplic') ? (l === 'en' ? 'Gel nails (new set) ' : 'Uñas de gel (nuevas) ') + m[2] : (l === 'en' ? 'Gel infill ' : 'Mantenimiento de gel ') + m[2];
+  return (l === 'en' ? SVC_EN : SVC_ES)[n] ?? n;
+};
 const eur = (v: number) => Number(v).toLocaleString('pt-PT', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
 const esc = (s: string) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const longDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const longDay = (d: string, l: Lang = 'pt') => new Date(d + 'T12:00:00Z').toLocaleDateString(LOC[l], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 // "LUIS" ou "luis" passa a "Luis"; nomes já bem escritos ficam como estão
 const nome = (n: string) => n === n.toUpperCase() || n === n.toLowerCase() ? n.toLowerCase().replace(/(^|[\s-])\p{L}/gu, m => m.toUpperCase()) : n;
 const todayLisbon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' });
 const tomorrowLisbon = () => { const d = new Date(todayLisbon() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 
 type Kind = 'confirmacao' | 'lembrete' | 'remarcacao';
-const TXT = {
-  confirmacao: { col: 'email_sent_at', kicker: 'MARCAÇÃO CONFIRMADA ✓', intro: 'A sua marcação está confirmada. Estamos à sua espera 💅',
-    subject: (w: string, h: string) => `Marcação confirmada · ${w}, ${h}`, lead: (st: string) => `A sua marcação no ${st} está confirmada.` },
-  remarcacao: { col: 'email_sent_at', kicker: 'HORA ALTERADA 📅', intro: 'Mudámos a hora da sua marcação. Se não lhe der jeito, diga-nos e combinamos outra 💅',
-    subject: (w: string, h: string) => `Hora alterada · ${w}, ${h}`, lead: (st: string) => `A hora da sua marcação no ${st} foi alterada. Fica assim:` },
-  lembrete: { col: 'reminder_sent_at', kicker: 'LEMBRETE · É AMANHÃ', intro: 'Só para lembrar: amanhã temos encontro marcado 💅 Se não puder vir, avise-nos pela app.',
-    subject: (_w: string, h: string) => `Lembrete: amanhã às ${h}`, lead: (st: string) => `Lembramos que amanhã tem marcação no ${st}.` },
+const COL = { confirmacao: 'email_sent_at', remarcacao: 'email_sent_at', lembrete: 'reminder_sent_at' };
+// textos dos emails às clientes, nas 3 línguas
+const TXT: Record<Lang, any> = {
+  pt: { hi: (n: string) => `Olá ${n}!`, day: 'Dia', time: 'Hora', svc: 'Serviço', place: 'Local', price: 'Preço', home: 'Ao domicílio', disc: '10.ª visita -50%', cal: '📅 Adicionar ao calendário', ics: 'No iPhone, abra o ficheiro anexo (marcacao.ics).',
+    resched: 'Precisa de remarcar ou cancelar? Use a app:', open: 'Abrir a app', icsDesc: 'Remarcar ou cancelar: ', bye: 'Até já!', calLine: 'Adicionar ao calendário: ', reLine: 'Remarcar ou cancelar: ', disc2: ' (10.ª visita, -50%)',
+    confirmacao: { kicker: 'MARCAÇÃO CONFIRMADA ✓', intro: 'A sua marcação está confirmada. Estamos à sua espera 💅', subject: (w: string, h: string) => `Marcação confirmada · ${w}, ${h}`, lead: (st: string) => `A sua marcação no ${st} está confirmada.` },
+    remarcacao: { kicker: 'HORA ALTERADA 📅', intro: 'Mudámos a hora da sua marcação. Se não lhe der jeito, diga-nos e combinamos outra 💅', subject: (w: string, h: string) => `Hora alterada · ${w}, ${h}`, lead: (st: string) => `A hora da sua marcação no ${st} foi alterada. Fica assim:` },
+    lembrete: { kicker: 'LEMBRETE · É AMANHÃ', intro: 'Só para lembrar: amanhã temos encontro marcado 💅 Se não puder vir, avise-nos pela app.', subject: (_w: string, h: string) => `Lembrete: amanhã às ${h}`, lead: (st: string) => `Lembramos que amanhã tem marcação no ${st}.` },
+    maint: { subject: 'Está na hora da manutenção 💅', kicker: 'ESTÁ NA HORA 💅', btn: 'Marcar agora', book: 'Marcar: ',
+      body: (n: number) => `Já passaram ${n} dias desde a sua última visita. Está na hora de cuidar das unhas.`, bodyH: (n: number) => `Já passaram <b>${n} dias</b> desde a sua última visita. Está na hora da manutenção!`,
+      loy: (left: number, prize: string) => left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para ter ${prize}.` : `A sua próxima visita tem ${prize}!` },
+    vaga: { subject: (w: string) => `Vagou uma hora · ${w}`, kicker: 'VAGOU UMA HORA ✨', btn: 'Ver horas livres', view: 'Ver horas livres: ',
+      text: (w: string) => `Ficou uma hora livre no dia ${w}, o dia em que estava em lista de espera.\nQuem marcar primeiro fica com ela.`, html: (w: string) => `Ficou uma hora livre na <b>${w}</b>, o dia em que estava em lista de espera.<br><br>Quem marcar primeiro fica com ela, por isso não espere muito!` } },
+  en: { hi: (n: string) => `Hi ${n}!`, day: 'Day', time: 'Time', svc: 'Service', place: 'Place', price: 'Price', home: 'At your home', disc: '10th visit -50%', cal: '📅 Add to calendar', ics: 'On iPhone, open the attached file (marcacao.ics).',
+    resched: 'Need to reschedule or cancel? Use the app:', open: 'Open the app', icsDesc: 'Reschedule or cancel: ', bye: 'See you soon!', calLine: 'Add to calendar: ', reLine: 'Reschedule or cancel: ', disc2: ' (10th visit, -50%)',
+    confirmacao: { kicker: 'BOOKING CONFIRMED ✓', intro: 'Your booking is confirmed. We look forward to seeing you 💅', subject: (w: string, h: string) => `Booking confirmed · ${w}, ${h}`, lead: (st: string) => `Your booking at ${st} is confirmed.` },
+    remarcacao: { kicker: 'TIME CHANGED 📅', intro: "We have changed the time of your booking. If it doesn't suit you, let us know and we'll find another 💅", subject: (w: string, h: string) => `Time changed · ${w}, ${h}`, lead: (st: string) => `The time of your booking at ${st} has changed. It is now:` },
+    lembrete: { kicker: 'REMINDER · IT IS TOMORROW', intro: "Just a reminder: we have an appointment tomorrow 💅 If you can't make it, let us know in the app.", subject: (_w: string, h: string) => `Reminder: tomorrow at ${h}`, lead: (st: string) => `A reminder that you have a booking at ${st} tomorrow.` },
+    maint: { subject: 'Time for your infill 💅', kicker: "IT'S TIME 💅", btn: 'Book now', book: 'Book: ',
+      body: (n: number) => `It has been ${n} days since your last visit. Time to look after your nails.`, bodyH: (n: number) => `It has been <b>${n} days</b> since your last visit. Time for an infill!`,
+      loy: (left: number, prize: string) => left ? `Only ${left} more visit${left > 1 ? 's' : ''} to get ${prize}.` : `Your next visit gets ${prize}!` },
+    vaga: { subject: (w: string) => `A slot opened up · ${w}`, kicker: 'A SLOT OPENED UP ✨', btn: 'See free times', view: 'See free times: ',
+      text: (w: string) => `A slot has opened up on ${w}, the day you were waiting for.\nWhoever books first gets it.`, html: (w: string) => `A slot has opened up on <b>${w}</b>, the day you were waiting for.<br><br>Whoever books first gets it, so don't wait too long!` } },
+  es: { hi: (n: string) => `¡Hola ${n}!`, day: 'Día', time: 'Hora', svc: 'Servicio', place: 'Lugar', price: 'Precio', home: 'A domicilio', disc: '10.ª visita -50%', cal: '📅 Agregar al calendario', ics: 'En iPhone, abre el archivo adjunto (marcacao.ics).',
+    resched: '¿Necesitas cambiar o cancelar? Usa la app:', open: 'Abrir la app', icsDesc: 'Cambiar o cancelar: ', bye: '¡Hasta pronto!', calLine: 'Agregar al calendario: ', reLine: 'Cambiar o cancelar: ', disc2: ' (10.ª visita, -50%)',
+    confirmacao: { kicker: 'RESERVA CONFIRMADA ✓', intro: 'Tu reserva está confirmada. Te esperamos 💅', subject: (w: string, h: string) => `Reserva confirmada · ${w}, ${h}`, lead: (st: string) => `Tu reserva en ${st} está confirmada.` },
+    remarcacao: { kicker: 'HORARIO CAMBIADO 📅', intro: 'Cambiamos el horario de tu reserva. Si no te acomoda, avísanos y acordamos otro 💅', subject: (w: string, h: string) => `Horario cambiado · ${w}, ${h}`, lead: (st: string) => `El horario de tu reserva en ${st} cambió. Queda así:` },
+    lembrete: { kicker: 'RECORDATORIO · ES MAÑANA', intro: 'Solo para recordarte: mañana tenemos cita 💅 Si no puedes venir, avísanos por la app.', subject: (_w: string, h: string) => `Recordatorio: mañana a las ${h}`, lead: (st: string) => `Te recordamos que mañana tienes una reserva en ${st}.` },
+    maint: { subject: 'Es hora del mantenimiento 💅', kicker: 'ES HORA 💅', btn: 'Reservar ahora', book: 'Reservar: ',
+      body: (n: number) => `Han pasado ${n} días desde tu última visita. Es hora de cuidar tus uñas.`, bodyH: (n: number) => `Han pasado <b>${n} días</b> desde tu última visita. ¡Es hora del mantenimiento!`,
+      loy: (left: number, prize: string) => left ? `Solo faltan ${left} visita${left > 1 ? 's' : ''} para tener ${prize}.` : `¡Tu próxima visita tiene ${prize}!` },
+    vaga: { subject: (w: string) => `Se liberó un horario · ${w}`, kicker: 'SE LIBERÓ UN HORARIO ✨', btn: 'Ver horarios libres', view: 'Ver horarios libres: ',
+      text: (w: string) => `Se liberó un horario el ${w}, el día en que estabas en lista de espera.\nQuien reserve primero se queda con él.`, html: (w: string) => `Se liberó un horario el <b>${w}</b>, el día en que estabas en lista de espera.<br><br>Quien reserve primero se queda con él, ¡así que no esperes mucho!` } },
 };
+// "50% de desconto" (texto do prémio, escrito em português no painel) para as outras línguas
+const prizeL = (p: string, l: Lang) => { const m = p.match(/^(\d+)\s*%/); return l === 'pt' || !m ? p.toLowerCase() : l === 'en' ? m[1] + '% off' : m[1] + '% de descuento'; };
 
-function ics(studio: string, what: string, day: string, start: number, end: number) {
+function ics(studio: string, what: string, day: string, start: number, end: number, l: Lang) {
   const d = day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
   const e = (x: string) => x.replace(/([,;\\])/g, '\\$1');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nail Beauty//PT', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     'UID:' + d + t(start) + '-' + crypto.randomUUID() + '@nailbeauty',
     'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
     'DTSTART;TZID=Europe/Lisbon:' + d + 'T' + t(start), 'DTEND;TZID=Europe/Lisbon:' + d + 'T' + t(end),
-    'SUMMARY:' + e(studio + ' · ' + what), 'DESCRIPTION:' + e('Remarcar ou cancelar: ' + APP),
+    'SUMMARY:' + e(studio + ' · ' + what), 'DESCRIPTION:' + e(TXT[l].icsDesc + APP),
     'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(studio), 'END:VALARM',
     'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(studio), 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 
-function html(k: Kind, studio: string, first: string, when: string, time: string, service: string, price: string, disc: boolean, gcal: string, place = '') {
+function html(k: Kind, l: Lang, studio: string, first: string, when: string, time: string, service: string, price: string, disc: boolean, gcal: string, place = '') {
+  const X = TXT[l];
   const row = (k: string, v: string) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;color:#6d6d6d;font-size:14px;width:90px">${k}</td><td style="padding:10px 0;border-bottom:1px solid #e5e5e5;color:#111;font-size:16px;font-weight:600">${v}</td></tr>`;
-  return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
+  return `<!doctype html><html lang="${l === 'pt' ? 'pt-PT' : l === 'en' ? 'en' : 'es-419'}"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
 <tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#111111;font-family:Georgia,serif;font-size:22px"></td></tr>
 <tr><td style="padding:28px 26px 8px">
-<p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${TXT[k].kicker}</p>
-<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">Olá ${esc(first)}!</h1>
-<p style="margin:0 0 18px;color:#333;font-size:15px;line-height:1.5">${TXT[k].intro}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row('Dia', esc(when))}${row('Hora', time)}${row('Serviço', esc(service))}${place ? row('Local', '🏠 ' + esc(place)) : ''}${row('Preço', price + (disc ? ' <span style="background:#111111;color:#ffffff;border-radius:99px;padding:2px 8px;font-size:12px">10.ª visita -50%</span>' : ''))}</table>
+<p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${X[k].kicker}</p>
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">${esc(X.hi(first))}</h1>
+<p style="margin:0 0 18px;color:#333;font-size:15px;line-height:1.5">${X[k].intro}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row(X.day, esc(when))}${row(X.time, time)}${row(X.svc, esc(service))}${place ? row(X.place, '🏠 ' + esc(place)) : ''}${row(X.price, price + (disc ? ` <span style="background:#111111;color:#ffffff;border-radius:99px;padding:2px 8px;font-size:12px">${X.disc}</span>` : ''))}</table>
 </td></tr>
 <tr><td style="padding:18px 26px 6px" align="center">
-<a href="${esc(gcal)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px">📅 Adicionar ao calendário</a>
-${k !== 'lembrete' ? '<p style="margin:10px 0 0;color:#6d6d6d;font-size:12px">No iPhone, abra o ficheiro anexo (marcacao.ics).</p>' : ''}</td></tr>
+<a href="${esc(gcal)}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:999px">${X.cal}</a>
+${k !== 'lembrete' ? `<p style="margin:10px 0 0;color:#6d6d6d;font-size:12px">${X.ics}</p>` : ''}</td></tr>
 <tr><td style="padding:18px 26px 26px;color:#555;font-size:14px;line-height:1.5" align="center">
-Precisa de remarcar ou cancelar? Use a app:<br><a href="${APP}" style="color:#111111;font-weight:700">Abrir a app</a></td></tr>
+${X.resched}<br><a href="${APP}" style="color:#111111;font-weight:700">${X.open}</a></td></tr>
 <tr><td style="padding:16px;font-size:12px;color:#6d6d6d;border-top:1px solid #e5e5e5" align="center">${esc(studio)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 // email simples (manutenção e hora livre) com o mesmo aspeto da confirmação
-function simpleHtml(studio: string, kicker: string, first: string, body: string, btn: string, url: string) {
-  return `<!doctype html><html lang="pt-PT"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
+function simpleHtml(studio: string, kicker: string, first: string, body: string, btn: string, url: string, l: Lang = 'pt') {
+  return `<!doctype html><html lang="${l === 'pt' ? 'pt-PT' : l === 'en' ? 'en' : 'es-419'}"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
 <tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#111111;font-family:Georgia,serif;font-size:22px"></td></tr>
 <tr><td style="padding:28px 26px 8px">
 <p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${kicker}</p>
-<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">Olá ${esc(first)}!</h1>
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">${esc(TXT[l].hi(first))}</h1>
 <p style="margin:0 0 8px;color:#333;font-size:15px;line-height:1.6">${body}</p>
 </td></tr>
 <tr><td style="padding:14px 26px 26px" align="center">
@@ -102,16 +145,18 @@ const daysSince = (d: string) => Math.round((Date.parse(todayLisbon() + 'T12:00:
 async function sendMaint(studio: string, prize: string) {
   const rows: { id: string; first_name: string; email: string; last_visit: string; stamps: number }[] = await rest('rpc/maint_claim', { method: 'POST', body: '{}' });
   const out: Record<string, string> = {};
+  const langs: { id: string; lang: string }[] = rows.length ? await rest(`clients?id=in.(${rows.map(r => r.id).join(',')})&select=id,lang`).catch(() => []) : [];
   for (const c of rows) {
     if (!c.email) continue;
     try {
+      const l = lg(langs.find(x => x.id === c.id)?.lang), M = TXT[l].maint;
       const first = nome(c.first_name.trim()), n = daysSince(c.last_visit), left = Math.max(0, 9 - c.stamps), url = APP + '#marcar';
-      const loy = left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para ter ${prize.toLowerCase()}.` : `A sua próxima visita tem ${prize.toLowerCase()}!`;
+      const loy = M.loy(left, prizeL(prize, l));
       await transport().sendMail({
         from: { name: studio, address: GMAIL }, to: c.email, replyTo: GMAIL,
-        subject: 'Está na hora da manutenção 💅',
-        text: `Olá ${first}!\n\nJá passaram ${n} dias desde a sua última visita. Está na hora de cuidar das unhas.\n${loy}\n\nMarcar: ${url}\n\nAté já!`,
-        html: simpleHtml(studio, 'ESTÁ NA HORA 💅', first, `Já passaram <b>${n} dias</b> desde a sua última visita. Está na hora da manutenção!<br><br>${esc(loy)}`, 'Marcar agora', url),
+        subject: M.subject,
+        text: `${TXT[l].hi(first)}\n\n${M.body(n)}\n${loy}\n\n${M.book}${url}\n\n${TXT[l].bye}`,
+        html: simpleHtml(studio, M.kicker, first, `${M.bodyH(n)}<br><br>${esc(loy)}`, M.btn, url, l),
       });
       out[c.id] = 'enviado';
     } catch (e) {
@@ -124,18 +169,19 @@ async function sendMaint(studio: string, prize: string) {
 
 // hora livre: avisa quem está em lista de espera dos dias marcados como "pending" pela base de dados
 async function sendVagas(studio: string) {
-  const rows = await rest(`waitlist?pending=eq.true&notified_at=is.null&day=gte.${todayLisbon()}&select=*,clients(first_name,email)`,
+  const rows = await rest(`waitlist?pending=eq.true&notified_at=is.null&day=gte.${todayLisbon()}&select=*,clients(first_name,email,lang)`,
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ pending: false, notified_at: new Date().toISOString() }) });
   const out: Record<string, string> = {};
   for (const w of rows ?? []) {
     if (!w.clients?.email) continue;
     try {
-      const first = nome(w.clients.first_name.trim()), when = longDay(w.day), url = APP + '#marcar';
+      const l = lg(w.clients.lang), V = TXT[l].vaga;
+      const first = nome(w.clients.first_name.trim()), when = longDay(w.day, l), url = APP + '#marcar';
       await transport().sendMail({
         from: { name: studio, address: GMAIL }, to: w.clients.email, replyTo: GMAIL,
-        subject: `Vagou uma hora · ${when}`,
-        text: `Olá ${first}!\n\nFicou uma hora livre no dia ${when}, o dia em que estava em lista de espera.\nQuem marcar primeiro fica com ela.\n\nVer horas livres: ${url}\n\nAté já!`,
-        html: simpleHtml(studio, 'VAGOU UMA HORA ✨', first, `Ficou uma hora livre na <b>${esc(when)}</b>, o dia em que estava em lista de espera.<br><br>Quem marcar primeiro fica com ela, por isso não espere muito!`, 'Ver horas livres', url),
+        subject: V.subject(when),
+        text: `${TXT[l].hi(first)}\n\n${V.text(when)}\n\n${V.view}${url}\n\n${TXT[l].bye}`,
+        html: simpleHtml(studio, V.kicker, first, V.html(esc(when)), V.btn, url, l),
       });
       out[w.id] = 'enviado';
     } catch (e) {
@@ -174,33 +220,34 @@ const transport = () => mailer ??= nodemailer.createTransport({
 });
 
 async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
-  const col = TXT[k].col;
+  const col = COL[k];
   // reserva a marcação (assim nunca sai o mesmo email duas vezes); o lembrete só sai para marcações de amanhã
-  const claimed = await rest(`bookings?id=eq.${id}&${col}=is.null&status=eq.marcada${k === 'lembrete' ? '&day=eq.' + tomorrowLisbon() : ''}&select=*,clients(*),services(name,minutes)`,
+  const claimed = await rest(`bookings?id=eq.${id}&${col}=is.null&status=eq.marcada${k === 'lembrete' ? '&day=eq.' + tomorrowLisbon() : ''}&select=*,clients(*),services(name,minutes,name_en,name_es)`,
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ [col]: new Date().toISOString() }) });
   const b = claimed?.[0];
   if (!b) return 'já tratada';
   if (!b.clients?.email) return 'sem email (avisar por WhatsApp)';
   try {
+    const l = lg(b.clients.lang), X = TXT[l];
     // vários serviços na mesma marcação: junta os nomes pela ordem escolhida (ex.: "Gelinho + Nail art")
     const ids: number[] = [b.service_id, ...(b.extra_ids ?? [])];
     let s = b.services;
     if (ids.length > 1) {
-      const rows: { id: number; name: string }[] = await rest(`services?id=in.(${ids.map(Number).join(',')})&select=id,name`);
-      s = { ...s, name: ids.map(i => rows.find(r => r.id === i)?.name).filter(Boolean).join(' + ') || s.name };
-    }
-    const c = { ...b.clients, first_name: nome(b.clients.first_name.trim()) }, when = longDay(b.day), d = b.day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
+      const rows: { id: number; name: string; name_en?: string; name_es?: string }[] = await rest(`services?id=in.(${ids.map(Number).join(',')})&select=*`);
+      s = { ...s, name: ids.map(i => { const r = rows.find(x => x.id === i); return r ? svcName(r.name, r.name_en ?? null, r.name_es ?? null, l) : ''; }).filter(Boolean).join(' + ') || s.name };
+    } else s = { ...s, name: svcName(s.name, s.name_en ?? null, s.name_es ?? null, l) };
+    const c = { ...b.clients, first_name: nome(b.clients.first_name.trim()) }, when = longDay(b.day, l), d = b.day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
     // ao domicílio: a hora de fim não inclui a viagem de volta; mostra a morada
-    const endMin = b.home ? b.end_min - (b.pre_min ?? 0) : b.end_min, place = b.home ? 'Ao domicílio' + (b.clients.address ? ': ' + b.clients.address : '') : '';
+    const endMin = b.home ? b.end_min - (b.pre_min ?? 0) : b.end_min, place = b.home ? X.home + (b.clients.address ? ': ' + b.clients.address : '') : '';
     const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(studio + ' · ' + s.name)
-      + '&dates=' + d + 'T' + t(b.start_min) + '/' + d + 'T' + t(endMin) + '&ctz=Europe/Lisbon&details=' + encodeURIComponent('Remarcar ou cancelar: ' + APP);
-    const price = eur(b.price);
+      + '&dates=' + d + 'T' + t(b.start_min) + '/' + d + 'T' + t(endMin) + '&ctz=Europe/Lisbon&details=' + encodeURIComponent(X.icsDesc + APP);
+    const price = eurL(b.price, l);
     await transport().sendMail({
       from: { name: studio, address: GMAIL }, to: c.email, replyTo: GMAIL,
-      subject: TXT[k].subject(when, hm(b.start_min)),
-      text: `Olá ${c.first_name}!\n\n${TXT[k].lead(studio)}\n\nDia: ${when}\nHora: ${hm(b.start_min)}\nServiço: ${s.name}${place ? '\nLocal: ' + place : ''}\nPreço: ${price}${b.discount ? ' (10.ª visita, -50%)' : ''}\n\nAdicionar ao calendário: ${gcal}\nRemarcar ou cancelar: ${APP}\n\nAté já!`,
-      html: html(k, studio, c.first_name, when, `${hm(b.start_min)}–${hm(endMin)}`, s.name, price, b.discount, gcal, place),
-      attachments: k === 'lembrete' ? [] : [{ filename: 'marcacao.ics', content: ics(studio, s.name, b.day, b.start_min, endMin), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
+      subject: X[k].subject(when, hm(b.start_min)),
+      text: `${X.hi(c.first_name)}\n\n${X[k].lead(studio)}\n\n${X.day}: ${when}\n${X.time}: ${hm(b.start_min)}\n${X.svc}: ${s.name}${place ? '\n' + X.place + ': ' + place : ''}\n${X.price}: ${price}${b.discount ? X.disc2 : ''}\n\n${X.calLine}${gcal}\n${X.reLine}${APP}\n\n${X.bye}`,
+      html: html(k, l, studio, c.first_name, when, `${hm(b.start_min)}–${hm(endMin)}`, s.name, price, b.discount, gcal, place),
+      attachments: k === 'lembrete' ? [] : [{ filename: 'marcacao.ics', content: ics(studio, s.name, b.day, b.start_min, endMin, l), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
     });
     return 'enviado';
   } catch (e) {

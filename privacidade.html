@@ -17,7 +17,7 @@ body{background:#fff;color:#111;font-family:system-ui,-apple-system,Segoe UI,Rob
 <body>
 <div class="pv">
 <a href="./"><img src="logo/khroma-preto.png" alt="KHRÔMA · Nail &amp; Beauty" width="900" height="323"></a>
-<h1>Política de privacidade</h1>
+<div data-l="pt"><h1>Política de privacidade</h1>
 <p>Atualizada em dezembro de 2026.</p>
 
 <h2>Quem trata os teus dados</h2>
@@ -44,7 +44,71 @@ body{background:#fff;color:#111;font-family:system-ui,-apple-system,Segoe UI,Rob
 <h2>Os teus direitos</h2>
 <p>Podes pedir para ver, corrigir ou apagar os teus dados, limitar o seu uso ou levá-los contigo. Basta falares connosco pelos contactos acima.</p>
 
-<p style="margin-top:28px"><a href="./">← Voltar ao site</a></p>
 </div>
+<div data-l="en" hidden><h1>Privacy policy</h1>
+<p>Updated December 2026.</p>
+
+<h2>Who handles your data</h2>
+<p>KHRÔMA · Nail &amp; Beauty (Andy Zanotty), R. da Fonte Velha 3, 9240-225 São Vicente, Portugal. Contact: <a href="https://wa.me/351939226238">WhatsApp 939 226 238</a> or <a href="mailto:khromastudio.1@gmail.com">khromastudio.1@gmail.com</a>.</p>
+
+<h2>What data we ask for and why</h2>
+<ul>
+<li><b>Name, phone and email:</b> to create your account, manage your bookings and talk to you about them.</li>
+<li><b>Bookings and visits:</b> services, days, times and the loyalty card (stamps and the 10th-visit discount).</li>
+<li><b>Notes you give us</b> (for example allergies or preferences) and, if you ask for a home visit, your address: to provide the service safely.</li>
+<li><b>Profile photo</b>, only if you choose one.</li>
+</ul>
+<p>We send emails or messages only to confirm, remind or change bookings, and for studio notices (for example, closures).</p>
+
+<h2>Why we can process this data</h2>
+<p>To carry out the booking you ask for (performance of the service) and for the normal running of the studio. The profile photo and other optional information are based on your consent, which you can withdraw at any time.</p>
+
+<h2>Who we share it with</h2>
+<p>We do not sell your data. We use technical providers to store the information and send emails (Supabase, GitHub Pages and the studio's email service), only so the site works.</p>
+
+<h2>How long we keep it</h2>
+<p>While you have an account and the history is useful for the service. If you ask, we delete it.</p>
+
+<h2>Your rights</h2>
+<p>You can ask to see, correct or delete your data, limit its use or take it with you. Just talk to us using the contacts above.</p>
+
+</div>
+<div data-l="es" hidden><h1>Política de privacidad</h1>
+<p>Actualizada en diciembre de 2026.</p>
+
+<h2>Quién trata tus datos</h2>
+<p>KHRÔMA · Nail &amp; Beauty (Andy Zanotty), R. da Fonte Velha 3, 9240-225 São Vicente, Portugal. Contacto: <a href="https://wa.me/351939226238">WhatsApp 939 226 238</a> o <a href="mailto:khromastudio.1@gmail.com">khromastudio.1@gmail.com</a>.</p>
+
+<h2>Qué datos pedimos y para qué</h2>
+<ul>
+<li><b>Nombre, teléfono y email:</b> para crear tu cuenta, gestionar las reservas y hablar contigo sobre ellas.</li>
+<li><b>Reservas y visitas:</b> servicios, días, horas y la tarjeta de fidelidad (sellos y descuento de la 10.ª visita).</li>
+<li><b>Notas que nos des</b> (por ejemplo alergias o preferencias) y, si pides servicio a domicilio, la dirección: para prestar el servicio de forma segura.</li>
+<li><b>Foto de perfil</b>, solo si la eliges.</li>
+</ul>
+<p>Enviamos emails o mensajes solo para confirmar, recordar o cambiar reservas, y para avisos del estudio (por ejemplo, cierres).</p>
+
+<h2>Por qué podemos tratar estos datos</h2>
+<p>Para cumplir la reserva que pides (ejecución del servicio) y para el funcionamiento normal del estudio. La foto de perfil y otra información opcional se basan en tu consentimiento, que puedes retirar cuando quieras.</p>
+
+<h2>Con quién los compartimos</h2>
+<p>No vendemos tus datos. Usamos proveedores técnicos para guardar la información y enviar emails (Supabase, GitHub Pages y el servicio de email del estudio), solo para que el sitio funcione.</p>
+
+<h2>Cuánto tiempo los guardamos</h2>
+<p>Mientras tengas cuenta y el historial sea útil para el servicio. Si lo pides, los borramos.</p>
+
+<h2>Tus derechos</h2>
+<p>Puedes pedir ver, corregir o borrar tus datos, limitar su uso o llevártelos. Basta con hablar con nosotros por los contactos de arriba.</p>
+
+</div>
+<p style="margin-top:28px"><a href="./" id="bk">← Voltar ao site</a></p>
+</div>
+<script>
+(function(){var l='pt';try{var v=localStorage.getItem('lang');if(v==='en'||v==='es')l=v}catch(e){}
+document.documentElement.lang=l==='es'?'es-419':l;
+document.querySelectorAll('[data-l]').forEach(function(d){d.hidden=d.dataset.l!==l});
+var T={pt:['Política de privacidade · KHRÔMA','← Voltar ao site'],en:['Privacy policy · KHRÔMA','← Back to the site'],es:['Política de privacidad · KHRÔMA','← Volver al sitio']}[l];
+document.title=T[0];document.getElementById('bk').textContent=T[1]})();
+</script>
 </body>
 </html>

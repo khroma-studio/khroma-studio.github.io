@@ -180,6 +180,7 @@
     if (out == null) out = t;
     if (cache.size > 2000) cache.clear(); cache.set(t, out); return out;
   }
+  window.i18nAdd = (pt, t) => { if (pt && t) { D[pt.trim()] = t.trim(); cache.clear(); } };
   window.tr = L !== 'pt' ? tr : s => s;
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   // guarda o original de cada texto para o poder voltar a mostrar

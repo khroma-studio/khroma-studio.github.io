@@ -752,3 +752,4 @@ details.sg .sgb .sc{box-shadow:none}
 .langb button[aria-pressed=true]{background:#111;color:#fff}
 .top.kh:has(.langb){padding-top:40px}
 .langb{top:8px;right:8px}
+.svtr{margin-top:6px;font-size:13px}.svtr summary{cursor:pointer;opacity:.7}.svtr input{margin-top:4px;font-size:14px}
