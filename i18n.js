@@ -2,12 +2,13 @@
 // Os textos continuam em português no código; quando a língua é inglês, este ficheiro traduz o que aparece no ecrã.
 // Para acrescentar uma frase: junta uma linha em D (texto exato) ou em P (com {x} para as partes que mudam).
 (() => {
-  let L = 'pt'; try { L = localStorage.getItem('lang') === 'en' ? 'en' : 'pt'; } catch (e) {}
+  let L = 'pt'; try { const v = localStorage.getItem('lang'); L = v === 'en' || v === 'es' ? v : 'pt'; } catch (e) {}
   window.LANG = L;
-  document.documentElement.lang = L === 'en' ? 'en' : 'pt';
+  document.documentElement.lang = L === 'es' ? 'es-419' : L;
   const setLang = l => { try { localStorage.setItem('lang', l); } catch (e) {} location.reload(); };
   window.setLang = setLang;
-  const D = {
+  const ES = window.I18N_ES || { D: {}, P: [], MONTHS: {}, SVC: {} };
+  const D0 = {
     // topo, instalar
     'Instala a app': 'Install the app', 'Fica no teu telemóvel, com o cartão e as marcações sempre à mão.': 'Keep it on your phone, with your card and bookings always at hand.',
     'Instalar': 'Install', 'Fechar': 'Close', 'Abre este link no navegador para instalares a app.': 'Open this link in your browser to install the app.',
@@ -111,7 +112,7 @@
     'seg': 'Mon', 'ter': 'Tue', 'qua': 'Wed', 'qui': 'Thu', 'sex': 'Fri', 'sáb': 'Sat', 'dom': 'Sun', 'cheio · lista de espera': 'full · waiting list'
   };
   // frases com partes que mudam: {x} apanha qualquer texto e é traduzido também
-  const P = [
+  const P0 = [
     ['Faltam só {n} visitas para teres {p} 💅', 'Only {n} more visits to get {p} 💅'], ['Faltam só {n} visita para teres {p} 💅', 'Only {n} more visit to get {p} 💅'],
     ['A tua próxima visita tem {p} 💅', 'Your next visit gets {p} 💅'], ['A tua próxima visita tem {p}!', 'Your next visit gets {p}!'], ['A 10.ª visita tem {p}.', 'The 10th visit gets {p}.'], ['A 10.ª visita tem {p}', 'The 10th visit gets {p}'],
     ['A cada visita, um carimbo. A 10.ª visita tem {p}.', 'One stamp per visit. The 10th visit gets {p}.'], ['Cada visita dá um carimbo. A 10.ª visita tem {p}.', 'Each visit earns a stamp. The 10th visit gets {p}.'],
@@ -144,8 +145,10 @@
     ['Regista-te e ganha {p} na 10.ª visita', 'Sign up and get {p} on your 10th visit'], ['Ex.: {x}', 'E.g. {x}'],
     ['KHRÔMA · Nail & Beauty · Andy Zanotty', 'KHRÔMA · Nail & Beauty · Andy Zanotty']
   ];
-  const MONTHS = { janeiro: 'January', fevereiro: 'February', 'março': 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+  const MONTHS0 = { janeiro: 'January', fevereiro: 'February', 'março': 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
+  const D = L === 'es' ? ES.D : D0, MONTHS = L === 'es' ? ES.MONTHS : MONTHS0;
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const P = L === 'es' ? ES.P : P0;
   const PR = P.map(([pt, en]) => {
     const names = []; const re = new RegExp('^' + pt.split(/(\{[a-z]\})/).map(p => { const m = p.match(/^\{([a-z])\}$/); if (m) { names.push(m[1]); return '(.+?)'; } return esc(p); }).join('') + '$');
     return { re, names, en };
@@ -169,15 +172,15 @@
     if (out == null) {
       // nome dos serviços com tamanho: "Aplicação Unhas de gel M", "Manutenção de gel XL"
       let m;
-      if ((m = t.match(/^Aplicação Unhas (?:de )?gel (\w+)$/))) out = 'Gel nails (new set) ' + m[1];
-      else if ((m = t.match(/^Manutenção de gel (\w+)$/))) out = 'Gel infill ' + m[1];
-      else if ((m = t.match(/^(\d{1,2}) de (\p{L}+)$/u)) && MONTHS[m[2]]) out = m[1] + ' ' + MONTHS[m[2]];
+      if ((m = t.match(/^Aplicação Unhas (?:de )?gel (\w+)$/))) out = (L === 'es' ? ES.SVC.app : 'Gel nails (new set) ') + m[1];
+      else if ((m = t.match(/^Manutenção de gel (\w+)$/))) out = (L === 'es' ? ES.SVC.man : 'Gel infill ') + m[1];
+      else if ((m = t.match(/^(\d{1,2}) de (\p{L}+)$/u)) && MONTHS[m[2]]) out = m[1] + (L === 'es' ? ' de ' : ' ') + MONTHS[m[2]];
     }
     if (out == null && t.startsWith('· ')) out = '· ' + tr1(t.slice(2));
     if (out == null) out = t;
     if (cache.size > 2000) cache.clear(); cache.set(t, out); return out;
   }
-  window.tr = L === 'en' ? tr : s => s;
+  window.tr = L !== 'pt' ? tr : s => s;
   const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
   // guarda o original de cada texto para o poder voltar a mostrar
   const origT = new WeakMap(), lastT = new WeakMap();
@@ -201,12 +204,15 @@
   function start() {
     // botão PT / EN no topo
     const top = document.querySelector('.top'); if (top) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'langb'; b.id = 'langB';
-      b.textContent = L === 'en' ? 'PT' : 'EN'; b.setAttribute('aria-label', L === 'en' ? 'Mudar para português' : 'Switch to English'); b.title = b.getAttribute('aria-label');
-      b.onclick = () => setLang(L === 'en' ? 'pt' : 'en'); top.appendChild(b);
+      const w = document.createElement('div'); w.className = 'langb'; w.id = 'langB'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Língua / Language / Idioma');
+      [['pt', 'PT', 'Português'], ['en', 'EN', 'English'], ['es', 'ES', 'Español']].forEach(([c, t, n]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.title = n; b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', c === L);
+        b.onclick = () => { if (c !== L) setLang(c); }; w.appendChild(b);
+      });
+      top.appendChild(w);
     }
-    if (L !== 'en') return;
-    document.title = document.title.replace(' · Marcações', ' · Bookings');
+    if (L === 'pt') return;
+    document.title = document.title.replace(' · Marcações', L === 'es' ? ' · Reservas' : ' · Bookings');
     walk(document.body);
     new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') doText(m.target); else if (m.type === 'attributes') doAttrs(m.target); else m.addedNodes.forEach(walk); } })
       .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
