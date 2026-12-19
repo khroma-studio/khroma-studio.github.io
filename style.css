@@ -767,3 +767,7 @@ details.sg .sgb .sc{box-shadow:none}
 .cliapp h1,.cliapp h2,.cliapp h3{letter-spacing:.05em}
 .cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b{letter-spacing:.06em}
 .cliapp button,.cliapp input,.cliapp select{letter-spacing:.03em}
+/* preços dos serviços mais pequenos: o nome ocupa menos linhas */
+.cliapp .sc .price{font-size:17px;letter-spacing:.02em}
+.cliapp .sc{gap:10px}
+.cliapp .svcs .pr b{font-size:18px;letter-spacing:.02em}
