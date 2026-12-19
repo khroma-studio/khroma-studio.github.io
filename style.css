@@ -762,3 +762,8 @@ details.sg .sgb .sc{box-shadow:none}
 .cliapp .calg button{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 .cliapp details summary span{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums}
 .cliapp details:not(.sg) summary{font-family:var(--fb);font-weight:600;font-size:17px;line-height:1.3}
+/* letras mais espaçadas no site das clientes */
+.cliapp{letter-spacing:.03em}
+.cliapp h1,.cliapp h2,.cliapp h3{letter-spacing:.05em}
+.cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b{letter-spacing:.06em}
+.cliapp button,.cliapp input,.cliapp select{letter-spacing:.03em}
