@@ -838,3 +838,19 @@ details.sg .sgb .sc{box-shadow:none}
   .done h2{animation:dpop .45s .55s cubic-bezier(.22,.8,.3,1) both}
   .done .muted,.done .rcpt{animation:dpop .45s .7s cubic-bezier(.22,.8,.3,1) both}
 }
+
+/* painel: movimento suave ao mudar de secção */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes pin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes tpop{0%{transform:scale(.8)}55%{transform:scale(1.2)}100%{transform:scale(1)}}
+  .estapp .tabp:not([hidden])>*{animation:pin .36s cubic-bezier(.22,.8,.3,1) both}
+  .estapp .tabp:not([hidden])>*:nth-child(2){animation-delay:.05s}
+  .estapp .tabp:not([hidden])>*:nth-child(3){animation-delay:.1s}
+  .estapp .tabp:not([hidden])>*:nth-child(4){animation-delay:.15s}
+  .estapp .tabp:not([hidden])>*:nth-child(n+5){animation-delay:.2s}
+  .estapp .tabs button{transition:background .25s,color .25s,transform .15s}
+  .estapp .tabs button:active{transform:scale(.94)}
+  .estapp .tabs button[aria-selected="true"] .ic{animation:tpop .4s cubic-bezier(.3,1.4,.5,1)}
+  .estapp button:not(:disabled):not(.hb):active{transform:scale(.97)}
+  .estapp .hb{transition:transform .15s,box-shadow .2s}.estapp .hb:active{transform:scale(.985)}
+}
