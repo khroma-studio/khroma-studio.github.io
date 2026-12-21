@@ -52,7 +52,7 @@
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
     <div class="box agbox">
-      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button></span><span class="tag" id="agDay"></span><button type="button" class="alt" id="agPrint" style="min-height:36px;font-size:13px;padding:0 12px">🖨 Imprimir</button></span></div>
+      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button><button type="button" id="vHor">Horas</button></span><span class="tag" id="agDay"></span><button type="button" class="alt" id="agPrint" style="min-height:36px;font-size:13px;padding:0 12px">🖨 Imprimir</button></span></div>
       <div id="agDays"></div>
       <div id="agClosed"></div>
       <div id="agenda"></div>
@@ -411,8 +411,8 @@ function render() {
   $('agDay').textContent = ui.agDay === t ? 'HOJE' : nice(ui.agDay).toUpperCase();
   $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : '';
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
-  $('vDia').setAttribute('aria-pressed', ui.view !== 'sem'); $('vSem').setAttribute('aria-pressed', ui.view === 'sem');
-  $('agenda').innerHTML = list.length ? list.map(b => { const c = cli(b.client_id), s = bsv(b), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
+  $('vDia').setAttribute('aria-pressed', ui.view !== 'sem' && ui.view !== 'hor'); $('vSem').setAttribute('aria-pressed', ui.view === 'sem'); $('vHor').setAttribute('aria-pressed', ui.view === 'hor');
+  const bkCard = b => { const c = cli(b.client_id), s = bsv(b), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
     return `<div class="bk"><div class="t">${hm(b.start_min)}</div><div>
       <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
       ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
@@ -422,8 +422,23 @@ function render() {
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${b.reminder_sent_at ? ' <span class="tag pk">LEMBRETE ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
       ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
-    </div></div>`; }).join('') + wlDay(ui.agDay) : '<p class="muted">Sem marcações neste dia.</p>' + wlDay(ui.agDay);
+    </div></div>`; };
+  $('agenda').innerHTML = list.length ? list.map(bkCard).join('') + wlDay(ui.agDay) : '<p class="muted">Sem marcações neste dia.</p>' + wlDay(ui.agDay);
   $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
+  if (ui.view === 'hor') {
+    // vista por horas: o dia inteiro numa grelha, cada marcação é um bloco com o tamanho do serviço
+    const w = set.week && set.week[parse(ui.agDay).getDay()], ob = w && !w.x ? w.o : set.open_min, cb = w && !w.x ? w.c : set.close_min;
+    const end = b => b.home ? b.end_min - (b.pre_min || 0) : Math.min(b.end_min, b.start_min + bsv(b).minutes);
+    const o = Math.floor(Math.min(ob || 540, ...list.map(b => b.start_min)) / 60) * 60, e = Math.ceil(Math.max(cb || 1200, ...list.map(end)) / 60) * 60, K = 1.15;
+    if (!list.some(b => b.id === ui.sel)) ui.sel = null;
+    const lines = []; for (let m = o; m <= e; m += 60) lines.push(`<div class="hl" style="top:${(m - o) * K}px"><span>${hm(m)}</span></div>`);
+    const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(38, (en - b.start_min) * K - 3), small = h < 52;
+      return `<button type="button" class="hb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${(b.start_min - o) * K + 1}px;height:${h}px"><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' ⚠' : ''}</b>${small ? ' ' : '<br>'}<span>${esc(s.name)} · ${hm(b.start_min)}–${hm(en)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('');
+    const pick = list.find(b => b.id === ui.sel);
+    $('agenda').innerHTML = `<div class="hg" style="height:${(e - o) * K}px">${lines.join('')}${blocks}</div>` + (list.length ? '' : '<p class="muted">Sem marcações neste dia.</p>')
+      + (pick ? `<p class="muted" style="margin:14px 0 6px">Marcação escolhida:</p>${bkCard(pick)}` : list.length ? '<p class="muted" style="margin:12px 0 0">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
+    $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
+  }
   if (ui.view === 'sem') {
     const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i)));
     $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[5]).toUpperCase().replace(/^\S+ /, '');
@@ -694,7 +709,8 @@ $('panel').addEventListener('click', e => {
   else if (d.calnav && t.closest('#agDays')) { ui.agYm = ymAdd(ui.agYm, +d.calnav); reload(); }
   else if (d.wk) { ui.agDay = iso(addD(parse(ui.agDay), +d.wk)); if (ymOf(ui.agDay) !== ui.agYm) { ui.agYm = ymOf(ui.agDay); reload(); } else render(); }
   else if (d.wday) { ui.view = 'dia'; ui.agDay = d.wday; try { localStorage.setItem('painel-vista', 'dia'); } catch (e) {} render(); }
-  else if (t.id === 'vDia' || t.id === 'vSem') { ui.view = t.id === 'vSem' ? 'sem' : 'dia'; try { localStorage.setItem('painel-vista', ui.view); } catch (e) {} render(); }
+  else if (d.sel) { ui.sel = ui.sel === d.sel ? null : d.sel; render(); }
+  else if (t.id === 'vDia' || t.id === 'vSem' || t.id === 'vHor') { ui.view = t.id === 'vSem' ? 'sem' : t.id === 'vHor' ? 'hor' : 'dia'; try { localStorage.setItem('painel-vista', ui.view); } catch (e) {} render(); }
   else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
   else if (d.done) {
     const bk0 = bookings.find(x => x.id === d.done), cl0 = bk0 && clients.find(x => x.id === bk0.client_id);
