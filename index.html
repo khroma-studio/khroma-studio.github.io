@@ -465,10 +465,11 @@ ${refBox()}${pushBox()}
     <a class="ig" href="${IG}" target="_blank" rel="noopener">${ic('ig', 20)}Segue-nos no Instagram</a>
     <button class="alt big" id="out">${ic('out', 18)} Sair</button>`;
 }
-function tabbar(who, up) {
+const TABS = ['inicio', 'marcar', 'marcacoes', 'cartao'];
+function tabbar(who, up, ent) {
   const t = [['inicio', 'Início', 'home'], ['marcacoes', 'Marcações', 'list'], ['marcar', 'Marcar', 'plus'], ['cartao', 'Cartão', 'card']];
   const order = [t[0], t[1], t[2], t[3]];
-  return `<nav class="tbar" aria-label="Navegação">${[order[0], order[2], order[1], order[3]].map(([k, l, i]) => `<button class="${k === 'marcar' ? 'mid' : ''}" data-go="${k}" aria-current="${ui.tab === k ? 'page' : 'false'}"><span>${ic(i, k === 'marcar' ? 24 : 22)}</span>${l}${k === 'marcacoes' && up.length ? `<em>${up.length}</em>` : ''}</button>`).join('')}</nav>`;
+  return `<nav class="tbar${ent ? ' pop' : ''}" aria-label="Navegação"><i class="tdot" aria-hidden="true"></i>${[order[0], order[2], order[1], order[3]].map(([k, l, i]) => `<button class="${k === 'marcar' ? 'mid' : ''}" data-go="${k}" aria-current="${ui.tab === k ? 'page' : 'false'}"><span>${ic(i, k === 'marcar' ? 24 : 22)}</span>${l}${k === 'marcacoes' && up.length ? `<em>${up.length}</em>` : ''}</button>`).join('')}</nav>`;
 }
 
 function render() {
@@ -486,7 +487,12 @@ function render() {
   const disc = who && who.stamps >= N - 1 && !up.length && !mv;
   const keep = {}; ['rF', 'rL', 'rP', 'rE', 'sF', 'sL', 'sP', 'sE', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
   const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
-  $('cli').innerHTML = `<div class="view v-${ui.tab}">${body}</div>${tabbar(who, up)}`;
+  // movimento só quando se muda de separador (não a cada toque dentro do mesmo ecrã)
+  const chg = ui.tab !== window.__lastTab, prevI = TABS.indexOf(window.__lastTab); if (chg) window.__entT = Date.now(); const ent = chg, again = !chg && Date.now() - (window.__entT || 0) < 900; window.__lastTab = ui.tab;
+  $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${tabbar(who, up, ent)}`;
+  { const dot = document.querySelector('.tbar .tdot'), ni = TABS.indexOf(ui.tab);
+    if (dot) { dot.style.setProperty('--x', (prevI < 0 || !ent ? ni : prevI)); dot.classList.toggle('hide', ui.tab === 'marcar');
+      if (ent && prevI >= 0 && prevI !== ni) requestAnimationFrame(() => requestAnimationFrame(() => dot.style.setProperty('--x', ni))); } }
   for (const k in keep) if ($(k)) $(k).value = keep[k];
   bind(who);
 }
