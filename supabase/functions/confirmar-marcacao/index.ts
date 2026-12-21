@@ -83,8 +83,8 @@ type Kind = 'confirmacao' | 'lembrete' | 'remarcacao';
 const COL = { confirmacao: 'email_sent_at', remarcacao: 'email_sent_at', lembrete: 'reminder_sent_at' };
 // textos dos emails às clientes, nas 3 línguas
 const TXT: Record<Lang, any> = {
-  pt: { hi: (n: string) => `Olá ${n}!`, day: 'Dia', time: 'Hora', svc: 'Serviço', place: 'Local', price: 'Preço', home: 'Ao domicílio', disc: '10.ª visita -50%', cal: '📅 Adicionar ao calendário', ics: 'No iPhone, abra o ficheiro anexo (marcacao.ics).',
-    resched: 'Precisa de remarcar ou cancelar? Use a app:', open: 'Abrir a app', icsDesc: 'Remarcar ou cancelar: ', bye: 'Até já!', calLine: 'Adicionar ao calendário: ', reLine: 'Remarcar ou cancelar: ', disc2: ' (10.ª visita, -50%)',
+  pt: { hi: (n: string) => `Olá ${n}!`, day: 'Dia', time: 'Hora', svc: 'Serviço', place: 'Local', price: 'Preço', home: 'Ao domicílio', disc: '6.ª visita -50%', cal: '📅 Adicionar ao calendário', ics: 'No iPhone, abra o ficheiro anexo (marcacao.ics).',
+    resched: 'Precisa de remarcar ou cancelar? Use a app:', open: 'Abrir a app', icsDesc: 'Remarcar ou cancelar: ', bye: 'Até já!', calLine: 'Adicionar ao calendário: ', reLine: 'Remarcar ou cancelar: ', disc2: ' (6.ª visita, -50%)',
     confirmacao: { kicker: 'MARCAÇÃO CONFIRMADA ✓', intro: 'A sua marcação está confirmada. Estamos à sua espera 💅', subject: (w: string, h: string) => `Marcação confirmada · ${w}, ${h}`, lead: (st: string) => `A sua marcação no ${st} está confirmada.` },
     remarcacao: { kicker: 'HORA ALTERADA 📅', intro: 'Mudámos a hora da sua marcação. Se não lhe der jeito, diga-nos e combinamos outra 💅', subject: (w: string, h: string) => `Hora alterada · ${w}, ${h}`, lead: (st: string) => `A hora da sua marcação no ${st} foi alterada. Fica assim:` },
     lembrete: { kicker: 'LEMBRETE · É AMANHÃ', intro: 'Só para lembrar: amanhã temos encontro marcado 💅 Se não puder vir, avise-nos pela app.', subject: (_w: string, h: string) => `Lembrete: amanhã às ${h}`, lead: (st: string) => `Lembramos que amanhã tem marcação no ${st}.` },
@@ -93,8 +93,8 @@ const TXT: Record<Lang, any> = {
       loy: (left: number, prize: string) => left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para ter ${prize}.` : `A sua próxima visita tem ${prize}!` },
     vaga: { subject: (w: string) => `Vagou uma hora · ${w}`, kicker: 'VAGOU UMA HORA ✨', btn: 'Ver horas livres', view: 'Ver horas livres: ',
       text: (w: string) => `Ficou uma hora livre no dia ${w}, o dia em que estava em lista de espera.\nQuem marcar primeiro fica com ela.`, html: (w: string) => `Ficou uma hora livre na <b>${w}</b>, o dia em que estava em lista de espera.<br><br>Quem marcar primeiro fica com ela, por isso não espere muito!` } },
-  en: { hi: (n: string) => `Hi ${n}!`, day: 'Day', time: 'Time', svc: 'Service', place: 'Place', price: 'Price', home: 'At your home', disc: '10th visit -50%', cal: '📅 Add to calendar', ics: 'On iPhone, open the attached file (marcacao.ics).',
-    resched: 'Need to reschedule or cancel? Use the app:', open: 'Open the app', icsDesc: 'Reschedule or cancel: ', bye: 'See you soon!', calLine: 'Add to calendar: ', reLine: 'Reschedule or cancel: ', disc2: ' (10th visit, -50%)',
+  en: { hi: (n: string) => `Hi ${n}!`, day: 'Day', time: 'Time', svc: 'Service', place: 'Place', price: 'Price', home: 'At your home', disc: '6th visit -50%', cal: '📅 Add to calendar', ics: 'On iPhone, open the attached file (marcacao.ics).',
+    resched: 'Need to reschedule or cancel? Use the app:', open: 'Open the app', icsDesc: 'Reschedule or cancel: ', bye: 'See you soon!', calLine: 'Add to calendar: ', reLine: 'Reschedule or cancel: ', disc2: ' (6th visit, -50%)',
     confirmacao: { kicker: 'BOOKING CONFIRMED ✓', intro: 'Your booking is confirmed. We look forward to seeing you 💅', subject: (w: string, h: string) => `Booking confirmed · ${w}, ${h}`, lead: (st: string) => `Your booking at ${st} is confirmed.` },
     remarcacao: { kicker: 'TIME CHANGED 📅', intro: "We have changed the time of your booking. If it doesn't suit you, let us know and we'll find another 💅", subject: (w: string, h: string) => `Time changed · ${w}, ${h}`, lead: (st: string) => `The time of your booking at ${st} has changed. It is now:` },
     lembrete: { kicker: 'REMINDER · IT IS TOMORROW', intro: "Just a reminder: we have an appointment tomorrow 💅 If you can't make it, let us know in the app.", subject: (_w: string, h: string) => `Reminder: tomorrow at ${h}`, lead: (st: string) => `A reminder that you have a booking at ${st} tomorrow.` },
@@ -103,8 +103,8 @@ const TXT: Record<Lang, any> = {
       loy: (left: number, prize: string) => left ? `Only ${left} more visit${left > 1 ? 's' : ''} to get ${prize}.` : `Your next visit gets ${prize}!` },
     vaga: { subject: (w: string) => `A slot opened up · ${w}`, kicker: 'A SLOT OPENED UP ✨', btn: 'See free times', view: 'See free times: ',
       text: (w: string) => `A slot has opened up on ${w}, the day you were waiting for.\nWhoever books first gets it.`, html: (w: string) => `A slot has opened up on <b>${w}</b>, the day you were waiting for.<br><br>Whoever books first gets it, so don't wait too long!` } },
-  es: { hi: (n: string) => `¡Hola ${n}!`, day: 'Día', time: 'Hora', svc: 'Servicio', place: 'Lugar', price: 'Precio', home: 'A domicilio', disc: '10.ª visita -50%', cal: '📅 Agregar al calendario', ics: 'En iPhone, abre el archivo adjunto (marcacao.ics).',
-    resched: '¿Necesitas cambiar o cancelar? Usa la app:', open: 'Abrir la app', icsDesc: 'Cambiar o cancelar: ', bye: '¡Hasta pronto!', calLine: 'Agregar al calendario: ', reLine: 'Cambiar o cancelar: ', disc2: ' (10.ª visita, -50%)',
+  es: { hi: (n: string) => `¡Hola ${n}!`, day: 'Día', time: 'Hora', svc: 'Servicio', place: 'Lugar', price: 'Precio', home: 'A domicilio', disc: '6.ª visita -50%', cal: '📅 Agregar al calendario', ics: 'En iPhone, abre el archivo adjunto (marcacao.ics).',
+    resched: '¿Necesitas cambiar o cancelar? Usa la app:', open: 'Abrir la app', icsDesc: 'Cambiar o cancelar: ', bye: '¡Hasta pronto!', calLine: 'Agregar al calendario: ', reLine: 'Cambiar o cancelar: ', disc2: ' (6.ª visita, -50%)',
     confirmacao: { kicker: 'RESERVA CONFIRMADA ✓', intro: 'Tu reserva está confirmada. Te esperamos 💅', subject: (w: string, h: string) => `Reserva confirmada · ${w}, ${h}`, lead: (st: string) => `Tu reserva en ${st} está confirmada.` },
     remarcacao: { kicker: 'HORARIO CAMBIADO 📅', intro: 'Cambiamos el horario de tu reserva. Si no te acomoda, avísanos y acordamos otro 💅', subject: (w: string, h: string) => `Horario cambiado · ${w}, ${h}`, lead: (st: string) => `El horario de tu reserva en ${st} cambió. Queda así:` },
     lembrete: { kicker: 'RECORDATORIO · ES MAÑANA', intro: 'Solo para recordarte: mañana tenemos cita 💅 Si no puedes venir, avísanos por la app.', subject: (_w: string, h: string) => `Recordatorio: mañana a las ${h}`, lead: (st: string) => `Te recordamos que mañana tienes una reserva en ${st}.` },
@@ -180,7 +180,7 @@ async function sendMaint(studio: string, prize: string) {
     if (!c.email) continue;
     try {
       const l = lg(langs.find(x => x.id === c.id)?.lang), M = TXT[l].maint;
-      const first = nome(c.first_name.trim()), n = daysSince(c.last_visit), left = Math.max(0, 9 - c.stamps), url = APP + '#marcar';
+      const first = nome(c.first_name.trim()), n = daysSince(c.last_visit), left = Math.max(0, 5 - c.stamps), url = APP + '#marcar';
       const loy = M.loy(left, prizeL(prize, l));
       await transport().sendMail({
         from: { name: studio, address: GMAIL }, to: c.email, replyTo: GMAIL,

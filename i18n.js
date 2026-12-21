@@ -23,7 +23,7 @@
     'Copiar o link': 'Copy the link', 'Link copiado': 'Link copied', 'App instalada': 'App installed',
     // início
     'BEM-VINDA 💅': 'WELCOME 💅', 'Marca a tua visita e junta carimbos.': 'Book your visit and collect stamps.', 'Cartão fidelidade': 'Loyalty card',
-    'Regista-te e ganha': 'Sign up and get', 'na 10.ª visita': 'on your 10th visit', 'Já sou cliente': "I'm already a client", 'Sou nova cliente': "I'm a new client",
+    'Regista-te e ganha': 'Sign up and get', 'na 6.ª visita': 'on your 6th visit', 'Já sou cliente': "I'm already a client", 'Sou nova cliente': "I'm a new client",
     'CARTÃO FIDELIDADE': 'LOYALTY CARD', 'Começar ›': 'Start ›', 'NOVIDADES': 'WHAT\'S NEW', 'Ver no Instagram ›': 'See on Instagram ›',
     'Nail art de inverno ❄️ Vê os trabalhos mais recentes': 'Winter nail art ❄️ See our latest work', 'Nail art de primavera 🌸 Vê os trabalhos mais recentes': 'Spring nail art 🌸 See our latest work',
     'Nail art de verão ☀️ Vê os trabalhos mais recentes': 'Summer nail art ☀️ See our latest work', 'Nail art de outono 🍂 Vê os trabalhos mais recentes': 'Autumn nail art 🍂 See our latest work',
@@ -102,7 +102,7 @@
     'O código de amiga só vale antes da primeira visita.': 'The friend code only works before your first visit.',
     'Esse é o teu próprio código. Dá-o a uma amiga.': 'That is your own code. Give it to a friend.',
     'Sair': 'Log out', 'Histórico': 'History', 'FEITA ✓': 'DONE ✓', 'FALTOU': 'NO-SHOW', 'Nome': 'Name', 'Visitas feitas': 'Visits done', 'Carimbos': 'Stamps', 'Segue-nos no Instagram': 'Follow us on Instagram',
-    'Próxima: -50%!': 'Next: -50%!', '10.ª visita -50%': '10th visit -50%', '10.ª VISITA -50%': '10th VISIT -50%', 'Pagas': 'You pay', 'em vez de': 'instead of',
+    'Próxima: -50%!': 'Next: -50%!', '6.ª visita -50%': '6th visit -50%', '6.ª VISITA -50%': '6th VISIT -50%', 'Pagas': 'You pay', 'em vez de': 'instead of',
     'A cada visita, um carimbo.': 'One stamp per visit.', 'Cartão fidelidade:': 'Loyalty card:',
     'Faltam menos de 24 horas. Para alterar ou cancelar, fala com o estúdio.': 'Less than 24 hours to go. To change or cancel, talk to the studio.',
     'Obrigada! 💛': 'Thank you! 💛', 'Ajudas muito o estúdio se deixares também a tua avaliação no Google.': 'You would help the studio a lot by leaving your review on Google too.',
@@ -143,16 +143,16 @@
   // frases com partes que mudam: {x} apanha qualquer texto e é traduzido também
   const P0 = [
     ['Faltam só {n} visitas para teres {p} 💅', 'Only {n} more visits to get {p} 💅'], ['Faltam só {n} visita para teres {p} 💅', 'Only {n} more visit to get {p} 💅'],
-    ['A tua próxima visita tem {p} 💅', 'Your next visit gets {p} 💅'], ['A tua próxima visita tem {p}!', 'Your next visit gets {p}!'], ['A 10.ª visita tem {p}.', 'The 10th visit gets {p}.'], ['A 10.ª visita tem {p}', 'The 10th visit gets {p}'],
-    ['A cada visita, um carimbo. A 10.ª visita tem {p}.', 'One stamp per visit. The 10th visit gets {p}.'], ['Cada visita dá um carimbo. A 10.ª visita tem {p}.', 'Each visit earns a stamp. The 10th visit gets {p}.'],
-    ['Marca a tua visita e junta carimbos. A 10.ª visita tem {p}.', 'Book your visit and collect stamps. The 10th visit gets {p}.'],
+    ['A tua próxima visita tem {p} 💅', 'Your next visit gets {p} 💅'], ['A tua próxima visita tem {p}!', 'Your next visit gets {p}!'], ['A 6.ª visita tem {p}.', 'The 6th visit gets {p}.'], ['A 6.ª visita tem {p}', 'The 6th visit gets {p}'],
+    ['A cada visita, um carimbo. A 6.ª visita tem {p}.', 'One stamp per visit. The 6th visit gets {p}.'], ['Cada visita dá um carimbo. A 6.ª visita tem {p}.', 'Each visit earns a stamp. The 6th visit gets {p}.'],
+    ['Marca a tua visita e junta carimbos. A 6.ª visita tem {p}.', 'Book your visit and collect stamps. The 6th visit gets {p}.'],
     ['Faltam {n} visitas para teres {p}', '{n} more visits to get {p}'], ['Faltam {n} visita para teres {p}', '{n} more visit to get {p}'],
     ['{n}% de desconto', '{n}% off'], ['{n} % de desconto', '{n}% off'],
     ['Faltam', 'Only'], ['visitas para', 'visits to go for'], ['visita para', 'visit to go for'],
     ['{n} visitas', '{n} visits'], ['{n} visita(s)', '{n} visit(s)'], ['{n} visita', '{n} visit'], ['{n} serviços', '{n} services'], ['{n} escolhidos', '{n} selected'], ['{n} escolhido', '{n} selected'],
     ['{n} opções · desde {p}', '{n} options · from {p}'], ['{n} opção · desde {p}', '{n} option · from {p}'], ['{n} opções', '{n} options'], ['{n} opção', '{n} option'], ['desde {p}', 'from {p}'],
     ['{n} horas livres', '{n} free times'], ['poucas vagas: {n}', 'few spots: {n}'], ['fechado: {r}', 'closed: {r}'],
-    ['{n}/10 visitas', '{n}/10 visits'], ['{n}/10', '{n}/10'], ['{n} estrela', '{n} star'], ['{n} estrelas', '{n} stars'],
+    ['{n}/6 visitas', '{n}/6 visits'], ['{n}/6', '{n}/6'], ['{n} estrela', '{n} star'], ['{n} estrelas', '{n} stars'],
     ['Sim, na app, até {n} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.', 'Yes, in the app, up to {n} hours before. After that, talk to the studio on WhatsApp.'],
     ['Podes alterar ou cancelar na app até {n} horas antes. Depois disso, fala com o estúdio.', 'You can change or cancel in the app up to {n} hours before. After that, talk to the studio.'],
     ['Podes alterar ou cancelar até {n} horas antes.', 'You can change or cancel up to {n} hours before.'],
@@ -170,8 +170,8 @@
     ['Se vagar uma hora na {d}, recebes um email. Quem marcar primeiro fica com ela.', 'If a slot opens up on {d}, you will get an email. Whoever books first gets it.'],
     ['Queres ficar em lista de espera? Se alguém cancelar na {d}, recebes um email.', 'Want to join the waiting list? If someone cancels on {d}, you will get an email.'],
     ['Deslocação {x}', 'Travel {x}'], ['deslocação {x}', 'travel {x}'], ['Ao domicílio · deslocação {x}', 'At your home · travel {x}'], ['🏠 Ao domicílio · +{x}', '🏠 At your home · +{x}'],
-    ['Cartão fidelidade: {n} de 10 visitas', 'Loyalty card: {n} of 10 visits'], ['{n} estrela', '{n} star'],
-    ['Regista-te e ganha {p} na 10.ª visita', 'Sign up and get {p} on your 10th visit'], ['Ex.: {x}', 'E.g. {x}'],
+    ['Cartão fidelidade: {n} de 6 visitas', 'Loyalty card: {n} of 6 visits'], ['{n} estrela', '{n} star'],
+    ['Regista-te e ganha {p} na 6.ª visita', 'Sign up and get {p} on your 6th visit'], ['Ex.: {x}', 'E.g. {x}'],
     ['KHRÔMA · Nail & Beauty · Andy Zanotty', 'KHRÔMA · Nail & Beauty · Andy Zanotty']
   ];
   const MONTHS0 = { janeiro: 'January', fevereiro: 'February', 'março': 'March', abril: 'April', maio: 'May', junho: 'June', julho: 'July', agosto: 'August', setembro: 'September', outubro: 'October', novembro: 'November', dezembro: 'December' };
