@@ -100,3 +100,6 @@ language sql security definer set search_path = public as $$
     and client_id = (select id from clients where token = p_token);
 $$;
 grant execute on function drop_push(uuid, text) to anon, authenticated;
+
+-- a função de emails (service_role) precisa de aceder às tabelas dos avisos
+grant select, insert, update, delete on push_subs, push_config to service_role;
