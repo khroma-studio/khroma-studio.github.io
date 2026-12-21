@@ -427,16 +427,32 @@ function render() {
   $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
   if (ui.view === 'hor') {
     // vista por horas: o dia inteiro numa grelha, cada marcação é um bloco com o tamanho do serviço
-    const w = set.week && set.week[parse(ui.agDay).getDay()], ob = w && !w.x ? w.o : set.open_min, cb = w && !w.x ? w.c : set.close_min;
+    const dow = parse(ui.agDay).getDay(), w = set.week && set.week[dow], ob = (w && !w.x ? w.o : set.open_min) || 540, cb = (w && !w.x ? w.c : set.close_min) || 1200;
+    const ls = (w && !w.x ? w.ls : set.lunch_start) || 0, le = (w && !w.x ? w.le : set.lunch_end) || 0;
     const end = b => b.home ? b.end_min - (b.pre_min || 0) : Math.min(b.end_min, b.start_min + bsv(b).minutes);
-    const o = Math.floor(Math.min(ob || 540, ...list.map(b => b.start_min)) / 60) * 60, e = Math.ceil(Math.max(cb || 1200, ...list.map(end)) / 60) * 60, K = 1.15;
+    const o = Math.floor(Math.min(ob, ...list.map(b => b.start_min)) / 60) * 60, e = Math.ceil(Math.max(cb, ...list.map(end)) / 60) * 60, K = 1.25;
     if (!list.some(b => b.id === ui.sel)) ui.sel = null;
-    const lines = []; for (let m = o; m <= e; m += 60) lines.push(`<div class="hl" style="top:${(m - o) * K}px"><span>${hm(m)}</span></div>`);
-    const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(38, (en - b.start_min) * K - 3), small = h < 52;
-      return `<button type="button" class="hb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${(b.start_min - o) * K + 1}px;height:${h}px"><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' ⚠' : ''}</b>${small ? ' ' : '<br>'}<span>${esc(s.name)} · ${hm(b.start_min)}–${hm(en)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('');
+    const dur = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + pad2(m % 60) : '') : m + ' min'), pad2 = n => String(n).padStart(2, '0');
+    const y = m => (m - o) * K;
+    const lines = []; for (let m = o; m <= e; m += 60) { lines.push(`<div class="hl" style="top:${y(m)}px"><span>${hm(m)}</span></div>`); if (m < e) lines.push(`<div class="hl half" style="top:${y(m + 30)}px"></div>`); }
+    // fora do horário e almoço
+    let shade = '';
+    if (ob > o) shade += `<div class="hx" style="top:0;height:${y(ob)}px"></div>`;
+    if (cb < e) shade += `<div class="hx" style="top:${y(cb)}px;height:${y(e) - y(cb)}px"></div>`;
+    if (le > ls) shade += `<div class="hx lunch" style="top:${y(ls)}px;height:${y(le) - y(ls)}px"><span>Almoço</span></div>`;
+    // tempo livre entre marcações
+    const busy = list.map(b => [b.start_min, end(b)]), gaps = []; let cur = ob;
+    busy.forEach(([s0, e0]) => { if (s0 - cur >= 45) gaps.push([cur, s0]); cur = Math.max(cur, e0); }); if (cb - cur >= 45) gaps.push([cur, cb]);
+    const free = gaps.map(([g0, g1]) => `<div class="hf" style="top:${y(g0)}px;height:${y(g1) - y(g0)}px"><span>livre · ${dur(g1 - g0)}</span></div>`).join('');
+    // linha da hora de agora
+    const nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes(), now = ui.agDay === t && nm >= o && nm <= e ? `<div class="hnow" style="top:${y(nm)}px"><i></i></div>` : '';
+    const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(40, (en - b.start_min) * K - 4), tall = h >= 78, st = b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · concluída ✓' : '';
+      return `<button type="button" class="hb ${h < 64 ? 'sm' : ''} ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${y(b.start_min) + 2}px;height:${h}px"><em>${hm(b.start_min)}–${hm(en)}</em><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' <u>⚠</u>' : ''}</b><span>${esc(s.name)}${st}</span>${tall && live(b) && (b.discount || c.stamps >= N - 1) ? '<small>10.ª visita -50%</small>' : ''}</button>`; }).join('');
+    const used = list.filter(live).reduce((a, b) => a + (end(b) - b.start_min), 0), open = Math.max(0, cb - ob - Math.max(0, le - ls));
+    const chips = `<div class="hsum"><span><b>${list.length}</b> marcaç${list.length === 1 ? 'ão' : 'ões'}</span><span><b>${dur(used)}</b> ocupadas</span><span><b>${dur(Math.max(0, open - used))}</b> livres</span></div>`;
     const pick = list.find(b => b.id === ui.sel);
-    $('agenda').innerHTML = `<div class="hg" style="height:${(e - o) * K}px">${lines.join('')}${blocks}</div>` + (list.length ? '' : '<p class="muted">Sem marcações neste dia.</p>')
-      + (pick ? `<p class="muted" style="margin:14px 0 6px">Marcação escolhida:</p>${bkCard(pick)}` : list.length ? '<p class="muted" style="margin:12px 0 0">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
+    $('agenda').innerHTML = chips + `<div class="hgw"><div class="hg" style="height:${y(e)}px">${lines.join('')}${shade}${free}${now}${blocks}</div></div>` + (list.length ? '' : '<p class="muted">Sem marcações neste dia.</p>')
+      + (pick ? `<p class="muted" style="margin:16px 0 6px">Marcação escolhida:</p>${bkCard(pick)}` : list.length ? '<p class="muted" style="margin:12px 0 0;text-align:center">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
     $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
   }
   if (ui.view === 'sem') {
