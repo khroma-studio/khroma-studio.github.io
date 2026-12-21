@@ -443,7 +443,7 @@ function render() {
     // tempo livre entre marcações
     const busy = list.map(b => [b.start_min, end(b)]), gaps = []; let cur = ob;
     busy.forEach(([s0, e0]) => { if (s0 - cur >= 45) gaps.push([cur, s0]); cur = Math.max(cur, e0); }); if (cb - cur >= 45) gaps.push([cur, cb]);
-    const free = gaps.map(([g0, g1]) => `<div class="hf" style="top:${y(g0)}px;height:${y(g1) - y(g0)}px"><span>livre · ${dur(g1 - g0)}</span></div>`).join('');
+    const free = gaps.map(([g0, g1]) => `<button type="button" class="hf" data-gap="${g0}" aria-label="Marcar às ${hm(g0)}" style="top:${y(g0)}px;height:${y(g1) - y(g0)}px"><span>livre · ${dur(g1 - g0)}${ui.agDay >= t && !closed[ui.agDay] ? ' · marcar' : ''}</span></button>`).join('');
     // linha da hora de agora
     const nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes(), now = ui.agDay === t && nm >= o && nm <= e ? `<div class="hnow" style="top:${y(nm)}px"><i></i></div>` : '';
     const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(40, (en - b.start_min) * K - 4), tall = h >= 78, st = b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · concluída ✓' : '';
@@ -726,6 +726,12 @@ $('panel').addEventListener('click', e => {
   else if (d.wk) { ui.agDay = iso(addD(parse(ui.agDay), +d.wk)); if (ymOf(ui.agDay) !== ui.agYm) { ui.agYm = ymOf(ui.agDay); reload(); } else render(); }
   else if (d.wday) { ui.view = 'dia'; ui.agDay = d.wday; try { localStorage.setItem('painel-vista', 'dia'); } catch (e) {} render(); }
   else if (d.sel) { ui.sel = ui.sel === d.sel ? null : d.sel; render(); }
+  else if (d.gap) { // toca num espaço livre da grelha: abre «Marcar» com o dia e a primeira hora livre a partir dali
+    if (ui.agDay < today() || closed[ui.agDay]) return toast('Neste dia não dá para marcar');
+    $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); bk.h = null; render(); fillHours();
+    const hs = [...$('nH').querySelectorAll('[data-h]')].map(x => +x.dataset.h), h0 = hs.find(h => h >= +d.gap);
+    if (h0 != null) { bk.h = h0; fillHours(); } else toast('Sem hora livre neste espaço: escolhe outra');
+    tab('marcar'); window.scrollTo({ top: 0 }); }
   else if (t.id === 'vDia' || t.id === 'vSem' || t.id === 'vHor') { ui.view = t.id === 'vSem' ? 'sem' : t.id === 'vHor' ? 'hor' : 'dia'; try { localStorage.setItem('painel-vista', ui.view); } catch (e) {} render(); }
   else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
   else if (d.done) {

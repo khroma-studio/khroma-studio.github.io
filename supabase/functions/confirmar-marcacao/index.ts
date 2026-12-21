@@ -4,6 +4,7 @@
 //  - o lembrete de manutenção: chamada todos os dias de manhã com {"manutencao": true} (supabase/manutencao-lista-espera.sql);
 //  - o aviso de hora livre a quem está em lista de espera: chamada quando uma marcação é cancelada, com {"vagas": true};
 //  - o aviso de hora mudada: o painel chama com {"booking_id": "...", "remarcada": true} depois de mudares a hora;
+//  - os avisos no telemóvel (push): {"push_key": true} devolve a chave pública; os avisos saem junto com os emails;
 //  - o resumo do dia para o estúdio: chamada todas as manhãs com {"resumo": true} (supabase/resumo-dia.sql). Vai para o próprio Gmail do estúdio.
 // Cada marcação só recebe um email de cada: as colunas email_sent_at e reminder_sent_at ficam preenchidas.
 //
@@ -24,6 +25,34 @@ const rest = async (path: string, init: RequestInit = {}) => {
   if (!r.ok) throw new Error(path.split('?')[0] + ': ' + r.status + ' ' + await r.text());
   return r.status === 204 ? null : r.json();
 };
+
+// ---- avisos no telemóvel (push) ----
+// As chaves são geradas sozinhas na primeira vez que uma cliente ativa os avisos e ficam guardadas em push_config.
+// Se algo falhar aqui, os emails continuam a sair normalmente.
+let wp: any = null;
+async function webpush() {
+  if (wp) return wp;
+  const mod: any = await import('npm:web-push@3.6.7'), w = mod.default ?? mod;
+  let cfg = (await rest('push_config?id=eq.1&select=pub,priv'))?.[0];
+  if (!cfg) {
+    const k = w.generateVAPIDKeys();
+    await rest('push_config', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ id: 1, pub: k.publicKey, priv: k.privateKey }) });
+    cfg = (await rest('push_config?id=eq.1&select=pub,priv'))?.[0];
+  }
+  w.setVapidDetails('mailto:' + (GMAIL || 'estudio@example.com'), cfg.pub, cfg.priv);
+  return wp = { w, pub: cfg.pub as string };
+}
+async function pushTo(clientId: string, title: string, text: string) {
+  try {
+    const subs: { id: string; endpoint: string; p256dh: string; auth: string }[] = await rest(`push_subs?client_id=eq.${clientId}&select=id,endpoint,p256dh,auth`);
+    if (!subs.length) return;
+    const { w } = await webpush();
+    for (const s of subs) {
+      try { await w.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title, body: text, url: APP }), { TTL: 86400 }); }
+      catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await rest(`push_subs?id=eq.${s.id}`, { method: 'DELETE' }).catch(() => {}); }
+    }
+  } catch (_) { /* os avisos nunca podem estragar o email */ }
+}
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (m: number) => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
@@ -226,7 +255,8 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
     { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ [col]: new Date().toISOString() }) });
   const b = claimed?.[0];
   if (!b) return 'já tratada';
-  if (!b.clients?.email) return 'sem email (avisar por WhatsApp)';
+  const pushMsg = () => { const X = TXT[lg(b.clients.lang)]; return pushTo(b.client_id ?? b.clients.id, studio, X[k].subject(longDay(b.day, lg(b.clients.lang)), hm(b.start_min))); };
+  if (!b.clients?.email) { await pushMsg(); return 'sem email (avisar por WhatsApp)'; }
   try {
     const l = lg(b.clients.lang), X = TXT[l];
     // vários serviços na mesma marcação: junta os nomes pela ordem escolhida (ex.: "Gelinho + Nail art")
@@ -249,6 +279,7 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
       html: html(k, l, studio, c.first_name, when, `${hm(b.start_min)}–${hm(endMin)}`, s.name, price, b.discount, gcal, place),
       attachments: k === 'lembrete' ? [] : [{ filename: 'marcacao.ics', content: ics(studio, s.name, b.day, b.start_min, endMin, l), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }],
     });
+    await pushMsg();
     return 'enviado';
   } catch (e) {
     await rest(`bookings?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ [col]: null }) }); // tenta outra vez da próxima
@@ -258,8 +289,9 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
 
 Deno.serve(async req => {
   try {
-    if (!GMAIL || !PASS) throw new Error('Faltam os segredos GMAIL_USER e GMAIL_APP_PASSWORD');
     const body = await req.json().catch(() => ({}));
+    if (body.push_key) return Response.json({ key: (await webpush()).pub }); // chave pública para a cliente ativar os avisos
+    if (!GMAIL || !PASS) throw new Error('Faltam os segredos GMAIL_USER e GMAIL_APP_PASSWORD');
     const st = (await rest('settings?id=eq.1&select=name,prize'))?.[0] ?? {};
     const studio = st.name ?? 'Nail & Beauty | Andy Zanotty';
     if (body.manutencao) return Response.json({ ok: true, resultado: await sendMaint(studio, st.prize ?? '50% de desconto') });

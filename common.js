@@ -53,6 +53,10 @@ window.U = (() => {
     lista_espera_cheia: 'Só podes estar em lista de espera para 3 dias ao mesmo tempo.',
     servicos_a_mais: 'Podes escolher até 4 serviços na mesma marcação.',
     ja_tratada: 'Esta marcação já foi tratada.',
+    codigo_invalido: 'Esse código não existe. Confirma com a tua amiga.',
+    ja_indicada: 'Já usaste o código de uma amiga.',
+    ja_tem_visitas: 'O código de amiga só vale antes da primeira visita.',
+    proprio_codigo: 'Esse é o teu próprio código. Dá-o a uma amiga.',
     sem_permissao: 'Sem permissão. Entra com o email do estúdio.'
   };
   const errMsg = e => { const m = (e && (e.message || e.details)) || ''; const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : 'Não foi possível ligar ao servidor. Tenta outra vez.'; };

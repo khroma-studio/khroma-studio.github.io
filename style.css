@@ -784,7 +784,7 @@ details.sg .sgb .sc{box-shadow:none}
 .hg .hx{position:absolute;left:0;right:0;background:#f4f4f4;z-index:0}
 .hg .hx.lunch{background:repeating-linear-gradient(135deg,#f4f4f4 0 7px,#ebebeb 7px 14px)}
 .hg .hx span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a}
-.hg .hf{position:absolute;left:8px;right:4px;border-radius:12px;border:1.5px dashed #d4d4d4;display:grid;place-items:center;z-index:1;pointer-events:none}
+.hg .hf{position:absolute;left:8px;right:4px;min-height:0;padding:0;border-radius:12px;border:1.5px dashed #d4d4d4;background:transparent;display:grid;place-items:center;z-index:1;cursor:pointer}.hg .hf:hover,.hg .hf:focus-visible{background:#f7f7f7;border-color:#111}
 .hg .hf span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a;background:#fff;padding:2px 10px;border-radius:99px}
 .hg .hnow{position:absolute;left:-6px;right:0;border-top:2px solid #b3261e;z-index:4;pointer-events:none}
 .hg .hnow i{position:absolute;left:0;top:-6px;width:10px;height:10px;border-radius:50%;background:#b3261e}
@@ -800,3 +800,8 @@ details.sg .sgb .sc{box-shadow:none}
 .hg .hb.sel{outline:3px solid #111;outline-offset:2px}
 .hg .hb.sel:not(.dep):not(.off){outline-color:#8a8a8a}
 .hg .hb.sm{flex-direction:row;align-items:center;gap:8px;padding:4px 12px;flex-wrap:nowrap;white-space:nowrap}.hg .hb.sm em{order:3;margin-left:auto;font-size:11px}.hg .hb.sm b{font-size:15px}.hg .hb.sm span{overflow:hidden;text-overflow:ellipsis}
+
+/* traz uma amiga */
+.cliapp .rcode{font-family:var(--fd);font-weight:700;font-size:34px;letter-spacing:.28em;text-align:center;padding:14px 0 14px .28em;margin:2px 0 12px;border:1.5px dashed #bdbdbd;border-radius:16px;background:#fafafa;color:#111;user-select:all}
+.cliapp .row2{display:flex;gap:10px}.cliapp .row2>*{flex:1}
+.cliapp .row2 input{min-height:44px;border-radius:999px;border:1.5px solid #d8d8d8;padding:0 16px;text-transform:uppercase;letter-spacing:.14em;background:#fff;color:#111}

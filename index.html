@@ -63,6 +63,48 @@
 const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
+// link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
+try { const r0 = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); if (r0.length >= 4) localStorage.setItem('ref-code', r0); } catch (e) {}
+let refI = null, pushSt = null;
+const PUSHFN = window.CONFIG.SUPABASE_URL + '/functions/v1/confirmar-marcacao', PUSHKEY = window.CONFIG.SUPABASE_ANON_KEY;
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function loadRef() {
+  refI = null; if (!token || !me) return;
+  try {
+    let r = await db.rpc('my_referral', { p_token: token }); refI = r.error ? null : r.data;
+    let saved = ''; try { saved = localStorage.getItem('ref-code') || ''; } catch (e) {}
+    if (saved && refI && refI.can_apply) {
+      const a = await db.rpc('apply_referral', { p_token: token, p_code: saved });
+      try { localStorage.removeItem('ref-code'); } catch (e) {}
+      if (!a.error) { toast('Código da amiga aplicado 🎉'); r = await db.rpc('my_referral', { p_token: token }); refI = r.error ? null : r.data; }
+    } else if (saved && refI && !refI.can_apply) { try { localStorage.removeItem('ref-code'); } catch (e) {} }
+  } catch (e) { refI = null; }
+}
+async function loadPush() {
+  pushSt = null; if (!me) return;
+  if (!pushOK()) { pushSt = /iphone|ipad/i.test(navigator.userAgent) ? 'ios' : 'no'; return; }
+  if (Notification.permission === 'denied') { pushSt = 'denied'; return; }
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); pushSt = sub ? 'on' : 'off'; } catch (e) { pushSt = 'off'; }
+}
+async function pushOn() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { pushSt = perm === 'denied' ? 'denied' : 'off'; render(); return toast('Os avisos não foram ativados'); }
+    const r = await fetch(PUSHFN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUSHKEY, Authorization: 'Bearer ' + PUSHKEY }, body: JSON.stringify({ push_key: true }) });
+    const j = await r.json(); if (!j.key) throw new Error('sem chave');
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(j.key) }), o = sub.toJSON();
+    const s = await db.rpc('save_push', { p_token: token, p_endpoint: o.endpoint, p_p256dh: o.keys.p256dh, p_auth: o.keys.auth }); if (s.error) throw s.error;
+    pushSt = 'on'; render(); toast('Avisos ativados ✓');
+  } catch (e) { toast('Não foi possível ativar os avisos. Tenta mais tarde.'); }
+}
+async function pushOff() {
+  try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { await db.rpc('drop_push', { p_token: token, p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
+    pushSt = 'off'; render(); toast('Avisos desativados'); } catch (e) { toast('Não foi possível desativar. Tenta outra vez.'); }
+}
+const refLink = c => location.origin + location.pathname.replace(/[^/]*$/, '') + '?ref=' + c;
 // acesso pessoal enviado pelo estúdio (WhatsApp) a clientes sem email: #entrar=<código>
 { const m = location.hash.match(/^#entrar=([0-9a-f-]{36})$/i); if (m) { try { localStorage.setItem(TK, m[1]); localStorage.setItem(TK + '-ja', '1'); } catch (e) {} history.replaceState(null, '', location.pathname + '#cartao'); } }
 let token = null, known = false; try { token = localStorage.getItem(TK); known = !!localStorage.getItem(TK + '-ja'); } catch (e) {}
@@ -394,6 +436,22 @@ function scrMarcacoes(who, up) {
     ${(who.waitlist || []).length ? `<div class="box"><div class="sh"><h3>Lista de espera</h3></div><p class="muted" style="margin:0 0 6px">Se vagar uma hora num destes dias, recebes um email.</p>${who.waitlist.map(d => `<div class="cl"><b>${esc(nice(d))}</b><button type="button" class="alt" data-wleave="${d}">Sair</button></div>`).join('')}</div>` : ''}
     ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · -50%' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
 }
+function refBox() {
+  if (!refI || !refI.code) return '';
+  return `<div class="box"><h3>Traz uma amiga</h3><p class="muted" style="margin:0 0 10px">Quando a tua amiga fizer a primeira visita, ganham as duas +1 carimbo.</p>
+    <div class="rcode" aria-label="O teu código">${esc(refI.code)}</div>
+    <div class="row2"><button type="button" class="pk" data-refshare>Partilhar</button><button type="button" class="alt" data-refcopy>Copiar</button></div>
+    ${Number(refI.rewarded) ? `<p class="center" style="margin:12px 0 0">Amigas que já te deram carimbo: <b>${Number(refI.rewarded)}</b></p>` : ''}
+    ${refI.can_apply ? `<div class="refuse"><p class="muted" style="margin:14px 0 6px">Tens o código de uma amiga?</p><div class="row2"><input id="refIn" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="Código"><button type="button" class="alt" data-refuse>Usar código</button></div></div>` : refI.applied ? `<p class="center" style="margin:12px 0 0"><b>Código de amiga aplicado ✓</b></p>` : ''}</div>`;
+}
+function pushBox() {
+  if (!pushSt || pushSt === 'no') return '';
+  const body = pushSt === 'on' ? '<button type="button" class="alt big" data-pushoff>Desativar avisos</button>'
+    : pushSt === 'off' ? '<button type="button" class="pk big" data-pushon>Ativar avisos</button>'
+    : pushSt === 'denied' ? '<p class="muted" style="margin:0">Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.</p>'
+    : '<p class="muted" style="margin:0">No iPhone, primeiro instala a app: toca em Partilhar e depois em «Adicionar ao ecrã principal». Depois abre-a pelo ícone e ativa aqui.</p>';
+  return `<div class="box"><h3>Avisos no telemóvel</h3><p class="muted" style="margin:0 0 10px">Recebe um aviso quando a tua marcação for confirmada e na véspera.</p>${body}</div>`;
+}
 function scrCartao(who, set, left, prize) {
   if (!who) return `<h2 class="sth">Cartão fidelidade</h2>${card(set.name, 'O teu nome', 0)}<p class="muted center">A cada visita, um carimbo. A 10.ª visita tem ${esc(prize)}.</p>${entryBox()}`;
   const visits = (who.history || []).filter(x => x.status === 'concluida').length;
@@ -403,6 +461,7 @@ function scrCartao(who, set, left, prize) {
     <div class="box"><div class="cl"><span>Nome</span><b>${esc(nome(who.first_name) + ' ' + nome(who.last_name))}</b></div>
       <div class="cl"><span>Visitas feitas</span><b>${visits}</b></div>
       <div class="cl"><span>Carimbos</span><b>${Math.min(who.stamps, N)}/${N}</b></div></div>
+${refBox()}${pushBox()}
     <a class="ig" href="${IG}" target="_blank" rel="noopener">${ic('ig', 20)}Segue-nos no Instagram</a>
     <button class="alt big" id="out">${ic('out', 18)} Sair</button>`;
 }
@@ -472,6 +531,15 @@ function bind(who) {
     if (error) { toast(errMsg(error)); b.disabled = false; return; }
     toast('Marcação cancelada'); await refresh();
   });
+  { const rs = document.querySelector('[data-refshare]'), rc = document.querySelector('[data-refcopy]'), ru = document.querySelector('[data-refuse]'), po = document.querySelector('[data-pushon]'), pf = document.querySelector('[data-pushoff]');
+    const msg = () => 'Marca no KHRÔMA Nail & Beauty com o meu código ' + refI.code + ' e ganhamos as duas +1 carimbo! ' + refLink(refI.code);
+    if (rs) rs.onclick = async () => { try { if (navigator.share) { await navigator.share({ title: 'KHRÔMA Nail & Beauty', text: msg() }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } window.open('https://wa.me/?text=' + encodeURIComponent(msg()), '_blank', 'noopener'); };
+    if (rc) rc.onclick = async () => { try { await navigator.clipboard.writeText(msg()); toast('Código copiado'); } catch (e) { toast(refI.code); } };
+    if (ru) ru.onclick = async () => { const v = ($('refIn').value || '').trim(); if (v.length < 4) return toast('Escreve o código da tua amiga'); ru.disabled = true;
+      const { error } = await db.rpc('apply_referral', { p_token: token, p_code: v }); if (error) { ru.disabled = false; return toast(errMsg(error)); }
+      toast('Código aplicado 🎉'); await loadRef(); render(); };
+    if (po) po.onclick = () => { po.disabled = true; pushOn(); };
+    if (pf) pf.onclick = () => { pf.disabled = true; pushOff(); }; }
   if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
   // avaliação
   c.querySelectorAll('[data-wjoin]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wjoin, true); });
@@ -587,7 +655,7 @@ function cal(x) {
   return calLink(info.settings.name, x.service, x.day, x.start, x.start + min, new URL('./', location.href).href);
 }
 async function refresh() {
-  try { await Promise.all([loadMe(), loadTaken()]); render(); }
+  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush()]); render(); }
   catch (e) { toast(errMsg(e)); }
 }
 if (db) {
