@@ -481,11 +481,22 @@ function render() {
 }
 const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n || ''; if (id === 'tbE') badge('tbS', n); };
 const TABS = ['agenda', 'marcar', 'clientes', 'resumo', 'estudio'];
+// secções abaixo do ecrã aparecem ao chegar lá (só ao mudar de separador; nunca com «reduzir movimento»)
+function revealPanel(n) {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sec = document.querySelector('.tabp[data-tab="' + n + '"]'); if (!sec) return;
+  const els = [...sec.children].filter(el => !el.hidden && el.getBoundingClientRect().top > innerHeight * .85);
+  if (!els.length) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const el = e.target; io.unobserve(el); el.classList.add('rvi'); setTimeout(() => el.classList.remove('rvh', 'rvi'), 900); } }), { threshold: .08, rootMargin: '0px 0px -4% 0px' });
+  els.forEach(el => { el.classList.add('rvh'); io.observe(el); });
+  setTimeout(() => els.forEach(el => el.classList.remove('rvh', 'rvi')), 15000);
+}
 function tab(n) {
   if (!TABS.includes(n)) n = 'agenda';
   document.querySelectorAll('.tabp').forEach(x => x.hidden = x.dataset.tab !== n);
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === n)));
   try { localStorage.setItem('painel-tab', n); } catch (e) {}
+  revealPanel(n);
   if (location.hash !== '#' + n) history.replaceState(null, '', '#' + n);
   if (n === 'resumo' && set) { report().catch(() => {}); loadReviews().catch(() => {}); }
   if (n === 'estudio' && set) loadGallery().catch(() => {});
