@@ -23,7 +23,8 @@ const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'applic
 const rest = async (path: string, init: RequestInit = {}) => {
   const r = await fetch(URL_DB + '/rest/v1/' + path, { ...init, headers: { ...H, ...(init.headers ?? {}) } });
   if (!r.ok) throw new Error(path.split('?')[0] + ': ' + r.status + ' ' + await r.text());
-  return r.status === 204 ? null : r.json();
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
 };
 
 // ---- avisos no telemóvel (push) ----
