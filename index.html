@@ -343,6 +343,7 @@ function scrInicio(who, up, set, left, prize) {
     ${due ? `<div class="notif"><div class="ic2">${bottle(false)}</div><div><b>Hora da manutenção!</b>${left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${esc(prize)} 💅` : `A tua próxima visita tem ${esc(prize)} 💅`}</div></div>` : ''}
     ${reviewForm(who)}${googleBox()}
     ${promo(who, left, prize)}
+    ${refBox()}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Marcar ›</button></div>
     <div class="scs">${svcInner()}</div>
     ${galleryBox()}${reviewsBox()}${aboutBox()}${faqBox()}`;
