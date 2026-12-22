@@ -20,11 +20,12 @@ window.U = (() => {
   const bottle = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="7" rx="1.5" fill="${on ? '#111' : '#111'}"/><path d="M6 11a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="${on ? '#111' : '#11111155'}"/><rect x="8" y="12" width="3" height="6" rx="1.5" fill="#ffffff88"/></svg>`;
   const card = (studio, name, stamps) => {
     const next = stamps >= N - 1;
-    return `<div class="lcard" aria-label="Cartão fidelidade: ${stamps} de ${N} visitas">
+    return `<div class="lcard${next ? ' win' : ''}" aria-label="Cartão fidelidade: ${stamps} de ${N} visitas">
       <img class="khc" src="logo/khroma-preto.png" alt="${esc(studio)}" width="900" height="323"><div class="cn">${esc(name)}</div>
       <div class="stamps">${Array.from({ length: N }, (_, i) => i === N - 1
         ? `<div class="st off50 ${i < stamps ? 'on' : ''}">-50%</div>`
-        : `<div class="st ${i < stamps ? 'on' : ''}"><img src="logo/carimbo.png" alt="" ></div>`).join('')}</div>
+        : `<div class="st ${i < stamps ? 'on' : ''}"><img src="logo/carimbo.png" alt=""><b>${i + 1}</b></div>`).join('')}</div>
+      <div class="pbar" aria-hidden="true"><i style="width:${Math.round(Math.min(stamps, N - 1) / (N - 1) * 100)}%"></i></div>
       <div class="ft"><span>${Math.min(stamps, N)}/${N} visitas</span><span class="prize">${next ? 'Próxima: -50%!' : '6.ª visita -50%'}</span></div>
     </div>`;
   };
