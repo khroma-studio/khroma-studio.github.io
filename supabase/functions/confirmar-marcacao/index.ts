@@ -69,6 +69,8 @@ const svcName = (n: string, en: string | null, es: string | null, l: Lang) => {
   const own = (l === 'en' ? en : es)?.trim(); if (own) return own;
   const m = n.match(/^(Aplicação Unhas (?:de )?gel|Manutenção de gel) (\w+)$/);
   if (m) return m[1].startsWith('Aplic') ? (l === 'en' ? 'Gel nails (new set) ' : 'Uñas de gel (nuevas) ') + m[2] : (l === 'en' ? 'Gel infill ' : 'Mantenimiento de gel ') + m[2];
+  const fv = n.match(/^Fibra de vidro (\w+)$/i);
+  if (fv) return (l === 'en' ? 'Fibreglass nails ' : 'Uñas de fibra de vidrio ') + fv[1];
   return (l === 'en' ? SVC_EN : SVC_ES)[n] ?? n;
 };
 const eur = (v: number) => Number(v).toLocaleString('pt-PT', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
@@ -117,6 +119,10 @@ const TXT: Record<Lang, any> = {
 // "50% de desconto" (texto do prémio, escrito em português no painel) para as outras línguas
 const prizeL = (p: string, l: Lang) => { const m = p.match(/^(\d+)\s*%/); return l === 'pt' || !m ? p.toLowerCase() : l === 'en' ? m[1] + '% off' : m[1] + '% de descuento'; };
 
+// desenhos dos emails (ficheiros em desenhos/email/ no site); largura e altura em que aparecem
+const ART = { confirmacao: ['confirmada', 118, 140], lembrete: ['amanha', 116, 140], remarcacao: ['agenda', 126, 140], manutencao: ['manutencao', 110, 140], vaga: ['vaga', 137, 120] } as const;
+const art = (k?: keyof typeof ART) => k ? `<tr><td style="padding:26px 24px 0" align="center"><img src="${APP}desenhos/email/${ART[k][0]}.png" width="${ART[k][1]}" height="${ART[k][2]}" alt="" style="display:block;border:0"></td></tr>\n` : '';
+
 function ics(studio: string, what: string, day: string, start: number, end: number, l: Lang) {
   const d = day.replace(/-/g, ''), t = (m: number) => pad(Math.floor(m / 60)) + pad(m % 60) + '00';
   const e = (x: string) => x.replace(/([,;\\])/g, '\\$1');
@@ -137,7 +143,7 @@ function html(k: Kind, l: Lang, studio: string, first: string, when: string, tim
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
 <tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#111111;font-family:Georgia,serif;font-size:22px"></td></tr>
-<tr><td style="padding:28px 26px 8px">
+${art(k)}<tr><td style="padding:22px 26px 8px">
 <p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${X[k].kicker}</p>
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">${esc(X.hi(first))}</h1>
 <p style="margin:0 0 18px;color:#333;font-size:15px;line-height:1.5">${X[k].intro}</p>
@@ -153,12 +159,12 @@ ${X.resched}<br><a href="${APP}" style="color:#111111;font-weight:700">${X.open}
 }
 
 // email simples (manutenção e hora livre) com o mesmo aspeto da confirmação
-function simpleHtml(studio: string, kicker: string, first: string, body: string, btn: string, url: string, l: Lang = 'pt') {
+function simpleHtml(studio: string, kicker: string, first: string, body: string, btn: string, url: string, l: Lang = 'pt', pic?: keyof typeof ART) {
   return `<!doctype html><html lang="${l === 'pt' ? 'pt-PT' : l === 'en' ? 'en' : 'es-419'}"><body style="margin:0;background:#f2f2f2;font-family:Montserrat,Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden">
 <tr><td style="padding:28px 24px 20px;border-bottom:2px solid #111111" align="center"><img src="${APP}logo/logo-email.png" width="300" alt="${esc(studio)}" style="display:block;width:300px;max-width:100%;height:auto;border:0;color:#111111;font-family:Georgia,serif;font-size:22px"></td></tr>
-<tr><td style="padding:28px 26px 8px">
+${art(pic)}<tr><td style="padding:22px 26px 8px">
 <p style="margin:0 0 6px;color:#111111;font-size:13px;font-weight:700;letter-spacing:.12em">${kicker}</p>
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:26px;color:#111">${esc(TXT[l].hi(first))}</h1>
 <p style="margin:0 0 8px;color:#333;font-size:15px;line-height:1.6">${body}</p>
@@ -186,7 +192,7 @@ async function sendMaint(studio: string, prize: string) {
         from: { name: studio, address: GMAIL }, to: c.email, replyTo: GMAIL,
         subject: M.subject,
         text: `${TXT[l].hi(first)}\n\n${M.body(n)}\n${loy}\n\n${M.book}${url}\n\n${TXT[l].bye}`,
-        html: simpleHtml(studio, M.kicker, first, `${M.bodyH(n)}<br><br>${esc(loy)}`, M.btn, url, l),
+        html: simpleHtml(studio, M.kicker, first, `${M.bodyH(n)}<br><br>${esc(loy)}`, M.btn, url, l, 'manutencao'),
       });
       out[c.id] = 'enviado';
     } catch (e) {
@@ -211,7 +217,7 @@ async function sendVagas(studio: string) {
         from: { name: studio, address: GMAIL }, to: w.clients.email, replyTo: GMAIL,
         subject: V.subject(when),
         text: `${TXT[l].hi(first)}\n\n${V.text(when)}\n\n${V.view}${url}\n\n${TXT[l].bye}`,
-        html: simpleHtml(studio, V.kicker, first, V.html(esc(when)), V.btn, url, l),
+        html: simpleHtml(studio, V.kicker, first, V.html(esc(when)), V.btn, url, l, 'vaga'),
       });
       out[w.id] = 'enviado';
     } catch (e) {
