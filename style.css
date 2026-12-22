@@ -484,10 +484,10 @@ button.big,a.big,.pk.big,.alt.big{width:100%;min-height:54px;font-size:16px;marg
 .top.ed,.cliapp .top.ed,.estapp .top.ed{position:relative;display:flex;justify-content:center;align-items:center;text-align:center;background:var(--blk);border:0;border-radius:0 0 26px 26px;padding:20px 16px 18px}
 .top.ed .fr{position:absolute;inset:7px;border:1px solid #ffffff55;border-radius:0 0 20px 20px;pointer-events:none}
 .top.ed .fr::before{content:"";position:absolute;inset:3px;border:1px solid #ffffff26;border-radius:0 0 17px 17px}
-.top.ed .k{font:500 10px/1.2 Montserrat,sans-serif;letter-spacing:.5em;padding-left:.5em;color:#111111}
+.top.ed .k{font:500 10px/1.2 Jost,sans-serif;letter-spacing:.5em;padding-left:.5em;color:#111111}
 .top.ed .n{font-family:var(--fd);font-weight:600;font-size:40px;line-height:1.05;letter-spacing:.02em;margin:6px 0 2px;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top.ed .n em{font-style:italic;font-weight:500}
-.top.ed .s{font:500 10.5px/1.2 Montserrat,sans-serif;letter-spacing:.36em;padding-left:.36em;color:var(--beige)}
+.top.ed .s{font:500 10.5px/1.2 Jost,sans-serif;letter-spacing:.36em;padding-left:.36em;color:var(--beige)}
 .top.ed .s::before,.top.ed .s::after{content:"✦";color:var(--gold);margin:0 10px;font-size:9px;letter-spacing:0}
 .estapp .top.ed{padding:24px 40px 22px}
 .estapp .top.ed .n{font-size:46px}
@@ -638,7 +638,7 @@ button.alt{box-shadow:inset 0 0 0 1.5px #111}
 .chipf{min-height:38px;padding:0 14px;border-radius:999px;background:#fff;color:#111;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px #d0d0d0}
 .chipf small{margin-left:4px;color:#6d6d6d;font-weight:500}
 .chipf[aria-pressed=true]{background:#111;color:#fff;box-shadow:none}.chipf[aria-pressed=true] small{color:#ccc}
-.pgh{margin:18px 0 6px;font:700 15px Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#111}.pgh small{color:#6d6d6d;font-weight:500}
+.pgh{margin:18px 0 6px;font:700 15px Jost,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#111}.pgh small{color:#6d6d6d;font-weight:500}
 .prows{border-top:2px solid #111}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 18px;padding:10px 6px;border-bottom:1px solid #e5e5e5}
 .pr:hover{background:#fafafa}
@@ -702,9 +702,9 @@ button.alt{box-shadow:inset 0 0 0 1.5px #111}
 #printSheet{display:none}
 @media print{
   body.estapp>*:not(#printSheet){display:none!important}
-  #printSheet{display:block;color:#000;background:#fff;font:13px/1.4 Montserrat,Arial,sans-serif}
+  #printSheet{display:block;color:#000;background:#fff;font:13px/1.4 Jost,Arial,sans-serif}
   #printSheet h1{font:600 24px var(--fd);margin:0}
-  #printSheet h2{font:600 16px Montserrat,Arial,sans-serif;margin:2px 0 14px}
+  #printSheet h2{font:600 16px Jost,Arial,sans-serif;margin:2px 0 14px}
   #printSheet table{width:100%;border-collapse:collapse}
   #printSheet th{text-align:left;border-bottom:2px solid #000;padding:6px 8px;font-size:12px;text-transform:uppercase}
   #printSheet td{border-bottom:1px solid #999;padding:8px;vertical-align:top}
@@ -760,8 +760,8 @@ details.sg .sgb .sc{box-shadow:none}
 .svtr{margin-top:6px;font-size:13px}.svtr summary{cursor:pointer;opacity:.7}.svtr input{margin-top:4px;font-size:14px}
 
 /* site das clientes: letra mais elegante (Bodoni Moda nos títulos e números, Jost no texto) */
-.cliapp{--fd:"Bodoni Moda","Didot",Georgia,serif;--fb:Jost,"Century Gothic",system-ui,sans-serif;font-variant-numeric:lining-nums}
-.cliapp h1,.cliapp h2,.cliapp h3{font-weight:600;letter-spacing:.005em}
+.cliapp,.estapp{--fd:"Bodoni Moda","Didot",Georgia,serif;--fb:Jost,"Century Gothic",system-ui,sans-serif;font-variant-numeric:lining-nums}
+.cliapp h1,.cliapp h2,.cliapp h3,.estapp h1,.estapp h2,.estapp h3{font-weight:600;letter-spacing:.005em}
 .cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b{font-weight:600;font-variant-numeric:lining-nums}
 .cliapp .calg button{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 .cliapp details summary span{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums}
