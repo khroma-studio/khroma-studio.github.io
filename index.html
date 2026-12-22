@@ -20,6 +20,8 @@
 <link rel="canonical" href="https://khroma-studio.github.io/">
 <link rel="prefetch" as="image" href="desenhos/mao.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://elyothgtjqknxwzxrxxh.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600;700&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -33,7 +35,7 @@
 </head>
 <body class="cliapp">
 <div class="top ed kh">
-  <div class="brand"><h1 id="ttl" class="khh"><img class="khl" src="logo/khroma-preto.png" alt="KHRÔMA · Nail &amp; Beauty · Andy Zanotty" width="900" height="323"></h1><div class="s2">NAIL &amp; BEAUTY</div><div class="s3">ANDY ZANOTTY</div></div>
+  <div class="brand"><h1 id="ttl" class="khh"><img class="khl" src="logo/khroma-preto.webp" alt="KHRÔMA · Nail &amp; Beauty · Andy Zanotty" width="900" height="323"></h1><div class="s2">NAIL &amp; BEAUTY</div><div class="s3">ANDY ZANOTTY</div></div>
 </div>
 <main class="cliwrap">
   <div class="install" id="install" hidden>
@@ -137,8 +139,8 @@ function footHours(set) {
 }
 const galUrl = p => window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');
 async function loadExtras() {
-  try { const g = await db.from('gallery').select('path,caption').order('ord').order('created_at', { ascending: false }).limit(30); gal = g.error ? [] : g.data || []; } catch (e) { gal = []; }
-  try { const v = await db.rpc('public_reviews'); revs = v.error ? null : v.data; } catch (e) { revs = null; }
+  await Promise.all([(async () => { try { const g = await db.from('gallery').select('path,caption').order('ord').order('created_at', { ascending: false }).limit(30); gal = g.error ? [] : g.data || []; } catch (e) { gal = []; } })(),
+  (async () => { try { const v = await db.rpc('public_reviews'); revs = v.error ? null : v.data; } catch (e) { revs = null; } })()]);
 }
 // ver foto em grande
 document.addEventListener('click', e => {
@@ -514,7 +516,7 @@ async function story(kind) {
   const t = window.tr, W = 1080, H = 1920, cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
   const img = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
   const fd = '"Bodoni Moda", Didot, Georgia, serif', fb = 'Jost, system-ui, sans-serif';
-  const [logo, mao] = await Promise.all([img('logo/khroma-preto.png'), img('desenhos/mao.webp'), document.fonts.load('700 90px "Bodoni Moda"').catch(() => 0), document.fonts.load('500 40px Jost').catch(() => 0)]);
+  const [logo, mao] = await Promise.all([img('logo/khroma-preto.webp'), img('desenhos/mao.webp'), document.fonts.load('700 90px "Bodoni Moda"').catch(() => 0), document.fonts.load('500 40px Jost').catch(() => 0)]);
   const n = me ? Math.min(me.stamps, N - 1) : 0, done = kind === 'marcada', on = done ? N - 1 : n;
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(48, 48, W - 96, H - 96);
   const lw = 560; g.drawImage(logo, (W - lw) / 2, 250, lw, lw * logo.height / logo.width);
@@ -748,8 +750,12 @@ if (db) {
   const boot = async () => {
     const slow = setTimeout(() => { const x = $('skSlow'); if (x) x.hidden = false; }, 6000);
     try {
+      // tudo pedido ao mesmo tempo; mostra o ecrã assim que o essencial chega e completa o resto a seguir
+      const main = Promise.all([loadMe(), loadTaken()]).catch(e => e || new Error('dados')), tr = loadTr(), extras = loadExtras();
       await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
-      await Promise.all([refresh(), loadExtras(), loadTr()]); render();
+      const err = await main; await tr; await Promise.race([extras, new Promise(r => setTimeout(r, 400))]);
+      render(); if (err instanceof Error || (err && err.message)) toast(errMsg(err));
+      Promise.all([extras, loadRef(), loadPush()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
     } catch (e) {
       $('cli').innerHTML = `<div class="box center offl">${vart('entornado')}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
       $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };

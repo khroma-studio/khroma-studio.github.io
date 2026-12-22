@@ -38,7 +38,7 @@ window.U = (() => {
   const card = (studio, name, stamps) => {
     const next = stamps >= N - 1;
     return `<div class="lcard${next ? ' win' : ''}" aria-label="Cartão fidelidade: ${stamps} de ${N} visitas">
-      <img class="khc" src="logo/khroma-preto.png" alt="${esc(studio)}" width="900" height="323"><div class="cn">${esc(name)}</div>
+      <img class="khc" src="logo/khroma-preto.webp" alt="${esc(studio)}" width="900" height="323"><div class="cn">${esc(name)}</div>
       ${hand(stamps)}
       <div class="pbar" aria-hidden="true"><i style="width:${Math.round(Math.min(stamps, N - 1) / (N - 1) * 100)}%"></i></div>
       <div class="ft"><span>${Math.min(stamps, N)}/${N} visitas</span><span class="prize">${next ? 'Próxima: -50%!' : '6.ª visita -50%'}</span></div>
