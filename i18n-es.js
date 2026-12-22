@@ -17,7 +17,7 @@ window.I18N_ES = {
     'CARTÃO FIDELIDADE': 'TARJETA DE FIDELIDAD', 'Começar ›': 'Empezar ›', 'NOVIDADES': 'NOVEDADES', 'Ver no Instagram ›': 'Ver en Instagram ›',
     'Nail art de inverno ❄️ Vê os trabalhos mais recentes': 'Nail art de invierno ❄️ Mira los trabajos más recientes', 'Nail art de primavera 🌸 Vê os trabalhos mais recentes': 'Nail art de primavera 🌸 Mira los trabajos más recientes',
     'Nail art de verão ☀️ Vê os trabalhos mais recentes': 'Nail art de verano ☀️ Mira los trabajos más recientes', 'Nail art de outono 🍂 Vê os trabalhos mais recentes': 'Nail art de otoño 🍂 Mira los trabajos más recientes',
-    'MARCAÇÃO ONLINE': 'RESERVA ONLINE', 'Marca em 1 minuto, a qualquer hora do dia': 'Reserva en 1 minuto, a cualquier hora del día', 'Marcar agora ›': 'Reservar ahora ›', 'Marcar agora': 'Reservar ahora',
+    'MARCAÇÃO ONLINE': 'RESERVA ONLINE', 'Marca em 1 minuto, a qualquer hora do dia': 'Reserva en 1 minuto, a cualquier hora del día', 'Marcar nova visita': 'Reservar otra visita', 'Marcar agora ›': 'Reservar ahora ›', 'Marcar agora': 'Reservar ahora',
     'Serviços': 'Servicios', 'Serviço': 'Servicio', 'Ver todos ›': 'Ver todos ›', 'Marcar ›': 'Reservar ›', 'Aplicação': 'Uñas nuevas', 'Manutenção': 'Mantenimiento', 'Pés': 'Pies', 'Extras': 'Extras',
     'Reservar': 'Reservar', 'Extra': 'Extra', 'Os nossos trabalhos': 'Nuestros trabajos', 'Ver mais no Instagram': 'Ver más en Instagram',
     'Nail art, gel e muito brilho. Vê os trabalhos mais recentes no Instagram.': 'Nail art, gel y mucho brillo. Mira los trabajos más recientes en Instagram.',

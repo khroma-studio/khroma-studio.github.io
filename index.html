@@ -329,7 +329,7 @@ function loyStrip(who, left, prize) {
 }
 function scrInicio(who, up, set, left, prize) {
   const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
-  if (!who) return `<div class="hero"><span class="kick">BEM-VINDA 💅</span><h2>${esc(set.name.split('|')[0].trim())}</h2><p class="muted">Marca a tua visita e junta carimbos. A 6.ª visita tem ${esc(prize)}.</p></div>
+  if (!who) return `<div class="hero"><span class="kick">BEM-VINDA 💅</span><h2>${esc(set.name.split('|')[0].trim())}</h2><p class="muted">Marca a tua visita e junta carimbos. A 6.ª visita tem ${esc(prize)}.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
     ${loyStrip(null, 0, prize)}
     ${entryBox()}
     ${promo(null, left, prize)}
@@ -339,6 +339,7 @@ function scrInicio(who, up, set, left, prize) {
   return `<div class="hello"><div><span class="muted">Olá,</span><h2>${esc(nome(who.first_name))} ✨</h2></div><button class="avatar" data-go="cartao" aria-label="O meu cartão">${esc(nome(who.first_name)[0] || '?')}</button></div>
     ${loyStrip(who, left, prize)}
     ${up.length ? nextCard(up[0]) : `<div class="nextc empty"><div class="nk">SEM MARCAÇÕES</div><div class="nd" style="font-size:26px">Está na hora de te mimares?</div><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
+    ${up.length ? `<button class="pk big" data-go="marcar" style="margin-top:12px">${ic('plus', 18)} Marcar nova visita</button>` : ''}
     ${up.length > 1 ? `<button class="lnk" data-go="marcacoes" style="margin:8px 0 0">+ ${up.length - 1} outra marcação ›</button>` : ''}
     ${due ? `<div class="notif"><div class="ic2">${bottle(false)}</div><div><b>Hora da manutenção!</b>${left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${esc(prize)} 💅` : `A tua próxima visita tem ${esc(prize)} 💅`}</div></div>` : ''}
     ${reviewForm(who)}${googleBox()}
