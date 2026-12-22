@@ -957,3 +957,19 @@ details.sg .sgb .sc{box-shadow:none}
 .hero.ph>*:not(.hbg){position:relative;z-index:2}
 .hero.ph .kick,.hero.ph h2,.hero.ph p{color:#fff}.hero.ph p{opacity:.88}
 .hero.ph .pk.big{background:#fff;color:#111}
+
+/* rodapé da app */
+.sfoot{text-align:left;padding:28px 18px 120px}
+.sfc{background:#111;color:#fff;border-radius:24px;padding:26px 22px 18px;max-width:560px;margin:0 auto}
+.sfc h3{font-size:30px;color:#fff}
+.sfc .sfa{margin:10px 0 0;font-size:17px;line-height:1.45}
+.sfb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.sfb a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1.5px solid #fff;color:#fff;font-weight:600;text-decoration:none}
+.sfb a.w{background:#fff;color:#111}
+.sfc h4{margin:24px 0 4px;font:600 13px var(--fb);color:#ffffffa6}
+.sfc dl{margin:0}.sfc dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff26;font-size:16px}
+.sfc dd{margin:0;font-weight:600;white-space:nowrap}
+.sfc .sfl{display:flex;flex-wrap:wrap;gap:0 24px;margin:0}.sfc .sfl a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-size:16px}
+.sfc .sl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0;font-size:13px;opacity:1;color:#ffffffa6}.sfc .sl a{color:inherit;padding:10px 0}
+.sfc dt{min-width:0}.sfc dd{flex:none}.sfc dl div:last-child{border-bottom:0}
+.cliapp main{padding-bottom:0!important}.cliapp .sfoot{padding-top:24px}

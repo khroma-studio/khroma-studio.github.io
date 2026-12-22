@@ -50,7 +50,16 @@
     <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
     <p class="muted center sk-slow" id="skSlow" hidden>A ligação está lenta… só mais um momento.</p>
   </div></div></div></main>
-<footer class="sfoot"><p>📍 R. da Fonte Velha 3, 9240-225 São Vicente</p><p>🕘 Segunda a sábado, 09:00–19:00 · Domingo encerrado</p><p><a href="https://maps.app.goo.gl/nPdPskGBAXxicyhA6" target="_blank" rel="noopener">Como chegar</a> · <a href="https://wa.me/351939226238" target="_blank" rel="noopener">💬 WhatsApp</a></p><p class="sl"><a href="privacidade.html">Privacidade</a></p></footer>
+<footer class="sfoot"><div class="sfc">
+  <h3>Visita-nos</h3>
+  <p class="sfa">R. da Fonte Velha 3<br>9240-225 São Vicente</p>
+  <div class="sfb"><a class="w" href="https://maps.app.goo.gl/nPdPskGBAXxicyhA6" target="_blank" rel="noopener">Como chegar</a><a href="https://wa.me/351939226238" target="_blank" rel="noopener">WhatsApp</a></div>
+  <h4>Horário</h4>
+  <dl id="footH"></dl>
+  <h4>Contactos</h4>
+  <p class="sfl"><a href="tel:+351939226238">939 226 238</a><a href="https://www.instagram.com/nail.beauty_az/" target="_blank" rel="noopener">@nail.beauty_az</a></p>
+  <p class="sl"><span>KHRÔMA · Nail &amp; Beauty</span><a href="privacidade.html">Privacidade</a></p>
+</div></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -60,7 +69,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, dayOpen, bottle, pad, diff } = U;
+const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
@@ -115,6 +124,16 @@ if (!db) { $('cli').innerHTML = '<p class="center">A app ainda não está ligada
 
 // galeria e avaliações (não bloqueiam a app se ainda não existirem)
 let gal = [], revs = null;
+// rodapé: horário lido das definições do painel, com os dias iguais juntos
+function footHours(set) {
+  const D = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], rows = [];
+  D.forEach((n, i) => {
+    const h = hoursFor(set, iso(new Date(2024, 0, 1 + i))), t = h ? hm(h.o) + '–' + hm(h.c) : 'Encerrado', l = rows[rows.length - 1];
+    if (l && l.t === t) l.b = n; else rows.push({ a: n, b: n, t });
+  });
+  rows.push({ a: 'Domingo', b: 'Domingo', t: 'Encerrado' });
+  $('footH').innerHTML = rows.map(r => `<div><dt><span>${r.a}</span>${r.a !== r.b ? ` – <span>${r.b}</span>` : ''}</dt><dd>${r.t}</dd></div>`).join('');
+}
 const galUrl = p => window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');
 async function loadExtras() {
   try { const g = await db.from('gallery').select('path,caption').order('ord').order('created_at', { ascending: false }).limit(30); gal = g.error ? [] : g.data || []; } catch (e) { gal = []; }
@@ -126,7 +145,7 @@ document.addEventListener('click', e => {
 });
 async function loadInfo() {
   const { data, error } = await db.rpc('public_info'); if (error) throw error;
-  info = data; document.title = info.settings.name + ' · Marcações';
+  info = data; document.title = info.settings.name + ' · Marcações'; footHours(info.settings);
   ui.svcs = ui.svcs.filter(id => svcById(id));
   if (!info.multi && !ui.svcs.length && info.services[0]) ui.svcs = [info.services[0].id];
 }
