@@ -932,7 +932,7 @@ details.sg .sgb .sc{box-shadow:none}
 .st.off50.on,.lcard.win .st.off50:not(.on){background:#111;color:#fff;box-shadow:inset 0 0 0 2px #111,inset 0 0 0 6px #111,inset 0 0 0 7.5px #fff}
 .st.on img{filter:grayscale(1) brightness(.85) contrast(1.1)}
 /* painel: seletor PT / ES (2 botões) à esquerda, para não tapar Instalar/Sair */
-.top.ed .langb{grid-template-columns:repeat(2,34px);right:auto;left:10px}
+.estapp .top.ed .langb{grid-template-columns:repeat(2,34px);right:auto;left:10px}
 
 /* horário: horas inteiras visíveis, sem o ícone do relógio a comer espaço */
 .wkg label{display:flex;flex-direction:column;gap:3px;font-size:13px}.wkg input[type=time]{width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:8px 10px;text-align:center}.wkg input[type=time]::-webkit-calendar-picker-indicator{display:none}
@@ -973,3 +973,30 @@ details.sg .sgb .sc{box-shadow:none}
 .sfc .sl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 0;font-size:13px;opacity:1;color:#ffffffa6}.sfc .sl a{color:inherit;padding:10px 0}
 .sfc dt{min-width:0}.sfc dd{flex:none}.sfc dl div:last-child{border-bottom:0}
 .cliapp main{padding-bottom:0!important}.cliapp .sfoot{padding-top:24px}
+
+/* cartão em forma de mão + unha pintada na confirmação */
+.hand{display:block;width:100%;max-width:340px;margin:2px auto 14px;overflow:hidden}
+.nf{fill:#111;transform-box:fill-box;transform-origin:0 50%}
+.ng{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.85}
+.hp circle{fill:#fff;stroke:#111;stroke-width:5}.hp .hr{fill:none;stroke-width:2.5}
+.hand .hp text{text-anchor:middle;font:700 46px var(--fb);fill:#111}
+.lcard.win .hp circle{fill:#111}.lcard.win .hp .hr{stroke:#fff}.lcard.win .hand .hp text{fill:#fff}
+.hs{fill:#111}
+.paint{display:block;width:200px;height:222px;margin:0 auto 4px;overflow:hidden}
+.ps{fill:none;stroke:#111;stroke-width:66;stroke-dasharray:425}.pb{opacity:0}
+.pg{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:.85}
+@media (prefers-reduced-motion:no-preference){
+  .cliapp .view .hand .nf{animation:nfill .5s calc(var(--t,0ms) + .35s + var(--i)*.22s) cubic-bezier(.4,0,.2,1) both!important}
+  .cliapp .view .hand .ng{animation:fdin .3s calc(var(--t,0ms) + .8s + var(--i)*.22s) both!important}
+  .cliapp .view .hand .hs{animation:hstw 2.4s calc(var(--t,0ms) + 1.7s + var(--d)) ease-in-out infinite backwards!important}
+  .cliapp .view .paint .hs{animation:hs1 .7s calc(var(--t,0ms) + 1.55s + var(--d)) both!important}
+  .cliapp .view .paint .ps{animation:pst .36s calc(var(--t,0ms) + var(--s)) ease-in-out both!important}.s1{--s:.25s}.s2{--s:.67s}.s3{--s:1.09s}
+  .cliapp .view .paint .pg{animation:fdin .35s calc(var(--t,0ms) + 1.5s) both!important}
+  .cliapp .view .paint .pb{animation:brush 1.5s calc(var(--t,0ms) + .1s) linear both!important}
+}
+@keyframes nfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fdin{from{opacity:0}to{opacity:.85}}
+@keyframes hstw{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes hs1{0%{opacity:0}60%{opacity:1}100%{opacity:1}}
+@keyframes pst{from{stroke-dashoffset:425}to{stroke-dashoffset:0}}
+@keyframes brush{0%{opacity:0;transform:translate(0,440px)}10%{opacity:1;transform:translate(0,420px)}34%{transform:translate(0,4px)}38%{transform:translate(-60px,420px)}62%{transform:translate(-50px,70px)}66%{transform:translate(60px,420px)}90%{opacity:1;transform:translate(50px,70px)}100%{opacity:0;transform:translate(170px,30px)}}

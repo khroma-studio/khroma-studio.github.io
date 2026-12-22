@@ -18,6 +18,7 @@
 <meta property="og:image:alt" content="KHRÔMA Nail &amp; Beauty: marca online e cartão fidelidade">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://khroma-studio.github.io/">
+<link rel="prefetch" as="image" href="desenhos/mao.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600;700&family=Great+Vibes&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -434,7 +435,11 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
 function scrDone() {
   const l = ui.done, dep = l.status === 'caucao';
   return `<div class="done okbox" role="status">
-    <svg class="chk" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+    <svg class="paint" viewBox="-100 -20 505 560" aria-hidden="true"><defs><clipPath id="pnc"><path d="M147 8C141 10 132 17 126 23C119 29 115 38 110 45C106 52 103 60 100 67C96 74 93 82 91 89C88 96 86 104 84 111C82 118 80 126 79 133C77 140 76 148 74 155C73 162 72 170 71 177C70 184 69 192 68 199C68 206 67 214 66 221C66 228 66 236 65 243C65 250 64 258 64 265C64 272 64 280 64 287C64 294 65 302 66 309C66 316 67 324 68 331C70 338 71 346 74 353C77 360 81 368 86 375C92 382 100 389 107 394C114 399 122 401 129 403C136 406 144 407 151 407C158 407 166 406 173 404C180 402 188 400 195 395C202 391 211 384 216 377C222 370 226 362 229 355C232 348 234 340 235 333C237 326 238 318 238 311C239 304 239 296 240 289C240 282 240 274 240 267C240 260 239 252 239 245C239 238 238 230 238 223C237 216 236 208 236 201C235 194 234 186 233 179C232 172 231 164 230 157C229 150 227 142 226 135C224 128 222 120 221 113C219 106 216 98 214 91C211 84 209 76 205 69C202 62 199 54 195 47C190 40 186 31 180 25C174 19 165 12 159 9C153 6 153 6 147 8Z"/></clipPath><linearGradient id="pfg" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#fff"/><stop offset=".74" stop-color="#000"/></linearGradient><mask id="pfm"><rect width="305" height="725" fill="url(#pfg)"/></mask></defs>
+      <g clip-path="url(#pnc)"><path class="ps s1" d="M152 420L152 0"/><path class="ps s2" d="M92 420L92 0"/><path class="ps s3" d="M212 420L212 0"/><path class="pg" d="M104 330C94 240 108 150 138 88"/></g>
+      <image href="desenhos/dedo.webp" width="305" height="725" mask="url(#pfm)"/>
+      <g class="pb"><image href="desenhos/pincel.webp" x="67" y="0" width="170" height="734"/></g>
+      <path class="hs" style="--d:0s" transform="translate(320 90) scale(3.6)" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z"/><path class="hs" style="--d:.25s" transform="translate(362 180) scale(2)" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z"/><path class="hs" style="--d:.4s" transform="translate(-20 130) scale(2.2)" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z"/></svg>
     <h2>${dep ? 'Hora reservada' : l.moved ? 'Horário alterado!' : 'Marcação confirmada!'}</h2>
     <p class="muted" style="margin:0 0 14px">${dep ? 'Falta só a caução para confirmar.' : 'Vais receber a confirmação por email.'}</p>
     <div class="rcpt" style="text-align:left">
@@ -512,6 +517,9 @@ function render() {
   // movimento só quando se muda de separador (não a cada toque dentro do mesmo ecrã)
   const chg = ui.tab !== window.__lastTab, prevI = TABS.indexOf(window.__lastTab); if (chg) window.__entT = Date.now(); const ent = chg, again = !chg && Date.now() - (window.__entT || 0) < 900; window.__lastTab = ui.tab;
   $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${tabbar(who, up, ent)}`;
+  // unhas a pintar: se o ecrã for redesenhado a meio, a animação continua de onde ia (não recomeça nem salta)
+  const nk = ui.done || ui.tab; if (ent || window.__nailK !== nk) { window.__nailK = nk; window.__nailT = Date.now(); }
+  document.querySelectorAll('.view .hand, .view .paint').forEach(x => x.style.setProperty('--t', (window.__nailT - Date.now()) + 'ms'));
   { const dot = document.querySelector('.tbar .tdot'), ni = TABS.indexOf(ui.tab);
     if (dot) { dot.style.setProperty('--x', (prevI < 0 || !ent ? ni : prevI)); dot.classList.toggle('hide', ui.tab === 'marcar');
       if (ent && prevI >= 0 && prevI !== ni) requestAnimationFrame(() => requestAnimationFrame(() => dot.style.setProperty('--x', ni))); } }
