@@ -351,7 +351,7 @@ function reviewForm(who) {
 function loyStrip(who, left, prize) {
   const st = who ? Math.min(who.stamps, N) : 0, win = who && !left;
   const msg = !who ? `Regista-te e ganha <b>${esc(prize)}</b> na 6.ª visita` : win ? `<b>A tua próxima visita tem ${esc(prize)}!</b>` : `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para <b>${esc(prize)}</b>`;
-  return `<button class="loy${win ? ' win' : ''}" data-go="cartao" aria-label="Abrir o cartão fidelidade"><span class="lt">${ic('card', 18)} Cartão fidelidade<b>${st}/${N}</b></span><span class="lst">${Array.from({ length: N }, (_, i) => `<i class="${i < st ? 'on' : ''}${i === N - 1 ? ' pz' : ''}">${i === N - 1 ? '%' : ''}</i>`).join('')}</span><span class="lm"><span>${msg}</span><em>›</em></span></button>`;
+  return `<button class="loy${win ? ' win' : ''}" data-go="cartao" aria-label="Abrir o cartão fidelidade"><span class="lt">${ic('card', 18)} Cartão fidelidade<b>${st}/${N}</b></span><span class="lst">${Array.from({ length: N }, (_, i) => i === N - 1 ? `<i class="pz${i < st ? ' on' : ''}">%</i>` : `<i class="un${i < st ? ' on' : ''}"><svg viewBox="0 0 26 50" aria-hidden="true"><path d="M2.5 36C2.5 50 23.5 50 23.5 36L23.5 24C23.5 13 18 4 13 1.5C8 4 2.5 13 2.5 24Z"/>${i < st ? '<path class="gl" d="M7.5 35L7.5 24C7.5 17.5 9.5 12 11.5 9"/>' : ''}</svg></i>`).join('')}</span><span class="lm"><span>${msg}</span><em>›</em></span></button>`;
 }
 function scrInicio(who, up, set, left, prize) {
   const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
