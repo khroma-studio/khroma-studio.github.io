@@ -1024,3 +1024,13 @@ details.sg .sgb .sc{box-shadow:none}
 /* botão da lista de espera (estava branco sobre branco) e "Horário" escondido sem ligação */
 .cliapp .slots button.pk{background:#111;color:#fff;box-shadow:none;padding:0 18px}
 .sfc h4:has(+dl:empty){display:none}
+
+/* painel: desenhos dos serviços na agenda */
+.bkp{display:flex;flex-direction:column;gap:4px;margin-top:6px}.bkp img{width:52px;height:52px;display:block}
+.hg .hbp{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px;pointer-events:none}
+.hg .hbp img{width:46px;height:46px;filter:invert(1) brightness(1.7)}.hg .hb.sm .hbp img{width:30px;height:30px}
+.hg .hb.sm .hbp{display:none}.hg .hb.dep .hbp img{filter:none}
+.hg .hb:not(.sm):has(.hbp img){padding-right:66px}.hg .hb:not(.sm):has(.hbp img+img){padding-right:118px}
+.hg .hb.sm b{flex:0 0 auto;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hg .hb.sm em{flex:none}
+.nso img{width:40px;height:40px;flex:none}
+.nso:has(img){grid-template-columns:22px 40px 1fr auto;padding:6px 12px}

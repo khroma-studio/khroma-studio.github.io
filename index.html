@@ -70,7 +70,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
+const { svcKind, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
@@ -229,8 +229,7 @@ const SVI = (() => {
 const vart = n => `<img class="vart" src="desenhos/v-${n}.webp" alt="">`;
 // desenho de cada tipo de serviço (desenhos/s-*.webp), escolhido pelo nome; sem desenho próprio, usa o ícone de linha
 const svcArt = name => {
-  const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const f = /remoc|retir/.test(n) ? '' : /\bpes?\b|pedicur/.test(n) ? 'pes' : /manut|refor|preench|reparo/.test(n) ? 'manutencao' : /nail ?art|decora|desenh/.test(n) ? 'nailart' : /fibra/.test(n) ? 'fibra' : /verniz|gelinho|semi|esmalt/.test(n) ? 'verniz' : /gel|acril|unha|aplica/.test(n) ? 'gel' : '';
+  const f = svcKind(name);
   return f ? `<img src="desenhos/s-${f}.webp" alt="" width="96" height="96" decoding="async">` : SVI(name);
 };
 const IG = 'https://www.instagram.com/nail.beauty_az/';

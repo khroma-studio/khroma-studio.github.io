@@ -145,5 +145,10 @@ window.U = (() => {
       [iso(addD(pas, 60)), 'Corpo de Deus'], [f2(6, 10), 'Dia de Portugal'], [f2(8, 15), 'Assunção de Nossa Senhora'], [f2(10, 5), 'Implantação da República'],
       [f2(11, 1), 'Todos os Santos'], [f2(12, 1), 'Restauração da Independência'], [f2(12, 8), 'Imaculada Conceição'], [f2(12, 25), 'Natal']];
   };
-  return { feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
+  // tipo de serviço pelo nome (escolhe o desenho desenhos/s-*.webp); '' = sem desenho próprio
+  const svcKind = name => {
+    const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return /remoc|retir/.test(n) ? '' : /\bpes?\b|pedicur/.test(n) ? 'pes' : /manut|refor|preench|reparo/.test(n) ? 'manutencao' : /nail ?art|decora|desenh/.test(n) ? 'nailart' : /fibra/.test(n) ? 'fibra' : /verniz|gelinho|semi|esmalt/.test(n) ? 'verniz' : /gel|acril|unha|aplica/.test(n) ? 'gel' : '';
+  };
+  return { svcKind, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
 })();

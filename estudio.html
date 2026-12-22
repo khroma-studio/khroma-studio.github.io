@@ -251,7 +251,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
+const { svcKind, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
 const hash0 = location.hash, recovering = /type=recovery/.test(hash0), linkErr = /error_description/.test(hash0);
 const db = U.sb();
 let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
@@ -290,6 +290,8 @@ const blockedWho = v => clients.find(c => ckey(c.email) === v || ckey(c.phone) =
 const cli = id => clients.find(c => c.id === id) || { first_name: '?', last_name: '', stamps: 0, phone: '' };
 const svc = id => svcs.find(s => s.id === id) || { name: '?', minutes: 30, price: 0 };
 // todos os serviços de uma marcação (o 1.º em service_id, os outros em extra_ids)
+// desenhos dos serviços de uma marcação (sem repetir)
+const svcPics = l => [...new Set(l.map(x => svcKind(x.name)))].filter(Boolean).map(k => `<img src="desenhos/s-${k}.webp" alt="" width="96" height="96">`).join('');
 const bsv = b => { const l = [b.service_id, ...(b.extra_ids || [])].map(svc); return { list: l, name: l.map(x => x.name).join(' + '), minutes: l.reduce((a, x) => a + x.minutes, 0), price: l.reduce((a, x) => a + Number(x.price), 0) }; };
 const fullName = c => nome(c.first_name) + ' ' + nome(c.last_name);
 const live = b => b.status === 'marcada' || b.status === 'caucao';
@@ -415,7 +417,7 @@ function render() {
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
   $('vDia').setAttribute('aria-pressed', ui.view !== 'sem' && ui.view !== 'hor'); $('vSem').setAttribute('aria-pressed', ui.view === 'sem'); $('vHor').setAttribute('aria-pressed', ui.view === 'hor');
   const bkCard = b => { const c = cli(b.client_id), s = bsv(b), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
-    return `<div class="bk"><div class="t">${hm(b.start_min)}</div><div>
+    return `<div class="bk"><div class="t">${hm(b.start_min)}<span class="bkp">${svcPics(s.list)}</span></div><div>
       <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
       ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
       ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
@@ -449,7 +451,7 @@ function render() {
     // linha da hora de agora
     const nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes(), now = ui.agDay === t && nm >= o && nm <= e ? `<div class="hnow" style="top:${y(nm)}px"><i></i></div>` : '';
     const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(40, (en - b.start_min) * K - 4), tall = h >= 78, st = b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · concluída ✓' : '';
-      return `<button type="button" class="hb ${h < 64 ? 'sm' : ''} ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${y(b.start_min) + 2}px;height:${h}px"><em>${hm(b.start_min)}–${hm(en)}</em><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' <u>⚠</u>' : ''}</b><span>${esc(s.name)}${st}</span>${tall && live(b) && (b.discount || c.stamps >= N - 1) ? '<small>6.ª visita -50%</small>' : ''}</button>`; }).join('');
+      return `<button type="button" class="hb ${h < 64 ? 'sm' : ''} ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${y(b.start_min) + 2}px;height:${h}px"><em>${hm(b.start_min)}–${hm(en)}</em><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' <u>⚠</u>' : ''}</b><span>${esc(s.name)}${st}</span>${tall && live(b) && (b.discount || c.stamps >= N - 1) ? '<small>6.ª visita -50%</small>' : ''}<i class="hbp">${svcPics(s.list)}</i></button>`; }).join('');
     const used = list.filter(live).reduce((a, b) => a + (end(b) - b.start_min), 0), open = Math.max(0, cb - ob - Math.max(0, le - ls));
     const chips = `<div class="hsum"><span><b>${list.length}</b> marcaç${list.length === 1 ? 'ão' : 'ões'}</span><span><b>${dur(used)}</b> ocupadas</span><span><b>${dur(Math.max(0, open - used))}</b> livres</span></div>`;
     const pick = list.find(b => b.id === ui.sel);
@@ -836,7 +838,7 @@ function fillBook() {
     : l.length ? l.map(c => `<option value="${c.id}">${esc(fullName(c))} · ${esc(c.phone)} · ${Math.min(c.stamps, N)}/${N}</option>`).join('') : '<option value="">Nenhuma cliente encontrada</option>';
   if (keepC && l.some(c => c.id === keepC)) $('nC').value = keepC;
   const act_ = svcs.filter(s => s.active); bk.svcs = bk.svcs.filter(id => act_.some(s => s.id === id)); if (!bk.svcs.length && act_[0]) bk.svcs = [act_[0].id];
-  $('nS').innerHTML = act_.map(s => `<label class="nso"><input type="checkbox" data-ns="${s.id}" ${bk.svcs.includes(s.id) ? 'checked' : ''}><span>${esc(s.name)}</span><small>${s.minutes} min · ${eur(s.price)}</small></label>`).join('');
+  $('nS').innerHTML = act_.map(s => `<label class="nso"><input type="checkbox" data-ns="${s.id}" ${bk.svcs.includes(s.id) ? 'checked' : ''}>${svcPics([s])}<span>${esc(s.name)}</span><small>${s.minutes} min · ${eur(s.price)}</small></label>`).join('');
   $('nD').min = today(); $('nD').max = iso(addD(new Date(), 365));
   if (!$('nD').value || $('nD').value < today()) $('nD').value = ui.agDay >= today() ? ui.agDay : today();
   fillHours();
