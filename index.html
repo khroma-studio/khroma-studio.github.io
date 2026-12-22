@@ -225,6 +225,12 @@ const SVI = (() => {
     return wrap(bottle);
   };
 })();
+// desenho de cada tipo de serviço (desenhos/s-*.webp), escolhido pelo nome; sem desenho próprio, usa o ícone de linha
+const svcArt = name => {
+  const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const f = /remoc|retir/.test(n) ? '' : /\bpes?\b|pedicur/.test(n) ? 'pes' : /manut|refor|preench|reparo/.test(n) ? 'manutencao' : /nail ?art|decora|desenh/.test(n) ? 'nailart' : /fibra/.test(n) ? 'fibra' : /verniz|gelinho|semi|esmalt/.test(n) ? 'verniz' : /gel|acril|unha|aplica/.test(n) ? 'gel' : '';
+  return f ? `<img src="desenhos/s-${f}.webp" alt="" width="96" height="96" decoding="async">` : SVI(name);
+};
 const IG = 'https://www.instagram.com/nail.beauty_az/';
 // página do estúdio no Google para deixar avaliação (vazio = não mostra o convite)
 const grev = () => { const s = (info && info.settings) || {}; return 'google_url' in s ? s.google_url : 'https://maps.app.goo.gl/TSfDVgTfkLsQHtvB9'; };
@@ -266,7 +272,7 @@ const isExtra = x => /nail art/i.test(x.name), onlyExtras = ids => ids.length &&
 function svcCard(x, mode) {
   const on = mode === 'pick' && ui.svcs.includes(x.id);
   return `<div class="sc ${on ? 'sel' : ''}" ${mode === 'pick' ? `role="${multi() ? 'checkbox' : 'radio'}" tabindex="0" aria-checked="${on}" data-svc="${x.id}"` : ''}>
-    <span class="sci">${SVI(x.name)}</span>
+    <span class="sci">${svcArt(x.name)}</span>
     <span class="scb"><b>${esc(x.name)}</b>${x.description ? `<small>${esc(x.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${dur(x.minutes)}</span></span>
     <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">${isExtra(x) ? 'Extra' : 'Reservar'}</button>`}</span>
   </div>`;
@@ -282,7 +288,7 @@ function svcInner(mode) {
     const op = ui.dopen && k in ui.dopen ? ui.dopen[k] : mode === 'pick' && (sel || (!anySel && first));
     first = false;
     const n = l.filter(x => mode === 'pick' && ui.svcs.includes(x.id)).length;
-    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><b>${g[0]}</b><span>${l.length} ${l.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}${n ? ` · <em>${n} escolhido${n > 1 ? 's' : ''}</em>` : ''}</span></summary><div class="sgb">${l.map(x => svcCard(x, mode)).join('')}</div></details>`;
+    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><i class="sgi">${svcArt(['Unhas de gel', 'Manutenção', 'Pedicure', 'Nail art'][i])}</i><b>${g[0]}</b><span>${l.length} ${l.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}${n ? ` · <em>${n} escolhido${n > 1 ? 's' : ''}</em>` : ''}</span></summary><div class="sgb">${l.map(x => svcCard(x, mode)).join('')}</div></details>`;
   }).join('');
 }
 const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
