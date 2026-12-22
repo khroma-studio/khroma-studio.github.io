@@ -30,10 +30,9 @@ Fundo da página: branco. Caixas com sombra muito suave.
 ## 4. Tipos de letra
 | Onde | Títulos e números grandes (`--fd`) | Texto (`--fb`) |
 |---|---|---|
-| App das clientes (`.cliapp`) | Bodoni Moda 500–700 | Jost 400–700 |
-| Painel (`estudio.html`) | Cormorant Garamond 500–700 | Montserrat 400–700 |
+| App (`.cliapp`) e painel (`.estapp`) | Bodoni Moda 500–700 | Jost 400–700 |
 
-**Diferença conhecida:** o painel usa outro par de letras que a app. Para ficar tudo igual, o painel deve passar para Bodoni Moda + Jost (mudar o link das fontes e a regra `.cliapp` em `style.css` para valer também no painel).
+A app e o painel usam as mesmas letras (Bodoni Moda + Jost).
 - Números com algarismos alinhados (`font-variant-numeric: lining-nums`).
 - Títulos `h1–h3`: peso 700, `line-height` ≈ 1.05. Rótulos pequenos: maiúsculas com `letter-spacing` ≈ .14em.
 
@@ -54,7 +53,9 @@ Fundo da página: branco. Caixas com sombra muito suave.
 
 ## 7. Movimento
 - Entrada dos títulos e do logótipo; blocos que aparecem ao fazer scroll (`.rvh`, `.rvi`); carimbos que "carimbam"; ecrã de carregamento em esqueleto (skeleton); galeria com zoom.
-- Durações curtas (≈ 150–500 ms), curva suave com ligeira mola.
+- **Quanto mais vezes se vê, mais rápido.** Painel ≈ 200 ms (o Andy usa-o dezenas de vezes por dia); app ≈ 250–400 ms; só o cartão fidelidade e a confirmação da marcação têm animação de festa (até ≈ 1,7 s).
+- Curvas suaves de saída (`cubic-bezier(.22,.8,.3,1)`), nunca lineares. As coisas aparecem a partir do sítio de onde vêm e movem-se pouco (8–12 px).
+- Só se anima `transform` e `opacity`. Nada fica a piscar ou a pulsar sem fim.
 - Com `prefers-reduced-motion`, sem animação.
 - Evitar: animações de scroll em 3D, vídeos de fundo, efeitos pesados.
 
@@ -67,3 +68,15 @@ Fundo da página: branco. Caixas com sombra muito suave.
 - Subir a versão `CACHE` em `sw.js` a cada publicação.
 - Traduções: `i18n.js` + `i18n-es.js` (app), `i18n-painel.js` + `i18n-painel-es.js` (painel).
 - Segredos só nos Secrets do Supabase; no site só a chave publicável.
+
+## 10. Desenhos
+- Estilo de gravura a tinta preta, traço grosso e fino, sem cinzentos nem texto; ficheiros em `desenhos/` (serviços `s-*`, ecrãs vazios `v-*`, emails `email/*.png`).
+- As unhas são amendoadas e pretas quando estão pintadas, brancas quando faltam.
+
+## 11. Rever antes de publicar
+1. Fotografar todos os ecrãs da app e do painel (320 e 390 px; PT, ES e EN) com dados de teste.
+2. Contraste de pelo menos 4,5:1 no texto pequeno; nenhum texto abaixo de 11 px.
+3. Zonas de toque com 40–44 px, mesmo quando o desenho é mais pequeno.
+4. Nada fora da margem e nenhum botão tapado, invisível ou da cor do fundo.
+5. Classes de CSS novas com o nome do bloco à frente (ex.: `.paint .pb`), para não estragarem outras partes.
+6. Testar com «reduzir movimento» ligado.

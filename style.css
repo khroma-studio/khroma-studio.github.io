@@ -1041,3 +1041,38 @@ details.sg .sgb .sc{box-shadow:none}
 .cliapp .ps::after,.cliapp .ps::before{display:none}
 .ps .pd{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:32%;height:86%;object-fit:contain;pointer-events:none}
 .cliapp .hero:not(.ph) .pk.big{margin-bottom:14px}@media(max-width:360px){.cliapp .segm button{font-size:14px;padding:0 8px}}
+
+/* ===== revisão de desenho: leitura, toque e ritmo ===== */
+/* contraste de pelo menos 4,5:1 nos textos pequenos */
+.tbar button{color:#6b6b6b}.tbar button[aria-current=page]{color:#111}.tbar .mid{color:#111}
+.stp{color:#6f6f6f}.stp i{box-shadow:inset 0 0 0 1.5px #a8a8a8}.stp.on{color:#111}
+.slh,.cliapp .dy:not(.sel):not(:disabled) small{color:#666}
+.cliapp .tag.ok,.estapp .tag.ok{color:#245a30}
+.top.kh .s3,.loy .lst i.pz{font-size:11px}.top.kh .s3{letter-spacing:.34em;padding-left:.34em}.estapp .top.ed .k{font-size:11px;letter-spacing:.26em;padding-left:.26em}
+.cliapp .tbar em{font-size:11px}
+/* zonas de toque: o desenho fica igual, a área que responde ao dedo cresce */
+.cliapp .lnk,.cliapp a.cal,.langb button,.estapp .qb,.estapp #logout{position:relative}
+.cliapp .lnk::after,.cliapp a.cal::after{content:"";position:absolute;inset:-12px -8px}
+.langb button::after{content:"";position:absolute;inset:-9px 0}
+.estapp .qb::after{content:"";position:absolute;inset:-6px -3px}.estapp #logout::after{content:"";position:absolute;inset:-6px}
+.cliapp .promo .pb,.cliapp .pk.sm,.cliapp #chSvc{min-height:44px}
+.estapp #vDia,.estapp #vSem,.estapp #vHor,.estapp button#agPrint,.estapp button#pAdd,.estapp .chipf,.estapp #clients .cact .delc{min-height:40px}
+/* ritmo: o que se repete muitas vezes ao dia é rápido; a festa fica para o cartão e para a confirmação */
+@media (prefers-reduced-motion:no-preference){
+  .cliapp .top .khl{animation-duration:.5s}.cliapp .top .s2{animation-duration:.4s;animation-delay:.12s}
+  .view.enter .sth,.view.enter .hero h2,.view.enter .hello h2{animation-duration:.38s}
+  .view.enter .hero .kick,.view.enter .hello .muted{animation-duration:.3s}
+  .tbar.pop button[aria-current=page] span{animation-duration:.26s}
+  .rvh.rvi{transition-duration:.38s}.rvh{transform:translateY(12px)}
+  .estapp .top .khl{animation-duration:.4s}.estapp .top .s2{animation-duration:.3s;animation-delay:.08s}
+  .estapp .tabp:not([hidden]) h3:first-child,.estapp .tabp:not([hidden]) .row>h3:first-child{animation-duration:.22s}
+  .estapp .tabp .rvh{transform:translateY(8px)}.estapp .tabp .rvh.rvi{transition-duration:.22s}
+  .mc i{animation-duration:.45s}
+  .estapp .tabp:not([hidden])>*{animation-duration:.2s}
+  .cliapp .view .hand .nf{animation:nfill .38s calc(var(--t,0ms) + .2s + var(--i)*.14s) cubic-bezier(.22,1,.36,1) both!important}
+  .cliapp .view .hand .ng{animation:fdin .25s calc(var(--t,0ms) + .5s + var(--i)*.14s) both!important}
+  .cliapp .view .hand .hs{animation:hs1 .7s calc(var(--t,0ms) + 1.15s + var(--d)*.5) both!important}
+  .loy.win .lst i.pz{animation-iteration-count:2}
+}
+.estapp #agPrint,.estapp #pAdd{min-height:40px!important}
+.cliapp .hist .tag.ok{color:#1c4a26;background:#e6f2e8}
