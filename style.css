@@ -759,18 +759,18 @@ details.sg .sgb .sc{box-shadow:none}
 .langb{top:10px;right:10px}
 .svtr{margin-top:6px;font-size:13px}.svtr summary{cursor:pointer;opacity:.7}.svtr input{margin-top:4px;font-size:14px}
 
-/* site das clientes: letra mais elegante (Bodoni Moda nos títulos e números, Jost no texto) */
+/* app e painel: letra mais elegante (Bodoni Moda nos títulos e números, Jost no texto) */
 .cliapp,.estapp{--fd:"Bodoni Moda","Didot",Georgia,serif;--fb:Jost,"Century Gothic",system-ui,sans-serif;font-variant-numeric:lining-nums}
 .cliapp h1,.cliapp h2,.cliapp h3,.estapp h1,.estapp h2,.estapp h3{font-weight:600;letter-spacing:.005em}
-.cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b{font-weight:600;font-variant-numeric:lining-nums}
-.cliapp .calg button{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
-.cliapp details summary span{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums}
-.cliapp details:not(.sg) summary{font-family:var(--fb);font-weight:600;font-size:17px;line-height:1.3}
-/* letras mais espaçadas no site das clientes */
-.cliapp{letter-spacing:.03em}
-.cliapp h1,.cliapp h2,.cliapp h3{letter-spacing:.05em}
-.cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b{letter-spacing:.06em}
-.cliapp button,.cliapp input,.cliapp select{letter-spacing:.03em}
+.cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b,.estapp .price,.estapp .svcs .pr b,.estapp .kpi b,.estapp .rr.tot b,.estapp .nextc .nd,.estapp .bk .t,.estapp .calh b{font-weight:600;font-variant-numeric:lining-nums}
+.cliapp .calg button,.estapp .calg button{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.cliapp details summary span,.estapp details summary span{font-family:var(--fb);font-weight:500;font-variant-numeric:lining-nums}
+.cliapp details:not(.sg) summary,.estapp details:not(.sg) summary{font-family:var(--fb);font-weight:600;font-size:17px;line-height:1.3}
+/* letras mais espaçadas na app e no painel */
+.cliapp,.estapp{letter-spacing:.03em}
+.cliapp h1,.cliapp h2,.cliapp h3,.estapp h1,.estapp h2,.estapp h3{letter-spacing:.05em}
+.cliapp .price,.cliapp .svcs .pr b,.cliapp .kpi b,.cliapp .rr.tot b,.cliapp .nextc .nd,.cliapp .bk .t,.cliapp .calh b,.estapp .price,.estapp .svcs .pr b,.estapp .kpi b,.estapp .rr.tot b,.estapp .nextc .nd,.estapp .bk .t,.estapp .calh b{letter-spacing:.06em}
+.cliapp button,.cliapp input,.cliapp select,.estapp button,.estapp input,.estapp select{letter-spacing:.03em}
 /* preços dos serviços mais pequenos: o nome ocupa menos linhas */
 .cliapp .sc .price{font-size:17px;letter-spacing:.02em}
 .cliapp .sc{gap:10px}
