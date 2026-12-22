@@ -293,7 +293,7 @@ const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
 $('cli').addEventListener('click', e => { const m = e.target.closest('details.sg>summary'); if (m && !m.parentNode.open) m.nextElementSibling.classList.add('casc'); });
 $('cli').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) (ui.dopen = ui.dopen || {})[k] = e.target.open; }, true);
 const sizeHelp = () => `<details class="inf" data-k="d1"${dop('d1')}><summary>Que tamanho escolher? (S, M, L, XL)</summary><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> é o mais curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
-const aboutBox = () => `<div class="sh"><h3>Quem sou</h3></div><div class="inf2"><p>Olá, sou o <b>Andy Zanotty</b>. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.</p></div>`;
+const aboutBox = () => `<div class="sh"><h3>Quem sou</h3></div><div class="inf2 who"><img src="logo/andy.webp" alt="Andy Zanotty" width="640" height="640" loading="lazy" decoding="async"><p>Olá, sou o <b>Andy Zanotty</b>. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.</p></div>`;
 const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d2"${dop('d2')}><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
   <details class="inf" data-k="d3"${dop('d3')}><summary>E se me atrasar?</summary><p>Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.</p></details>
@@ -693,7 +693,7 @@ async function book() {
   setLast(); ui.start = null; await refresh(); finishDone();
 }
 // depois de marcar: ecrã de sucesso com o visto animado
-function finishDone() { drop();
+function finishDone() { drop(); ui.svcs = []; ui.home = false; // a próxima marcação começa do zero
   const l = ui.last, b = me && (me.bookings || []).find(x => x.day === l.day && x.start_min === l.start);
   ui.done = { ...l, status: b ? b.status : 'marcada', price: b ? b.price : 0 }; ui.step = 1; go('marcar');
 }
