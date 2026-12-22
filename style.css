@@ -949,3 +949,11 @@ details.sg .sgb .sc{box-shadow:none}
 .mc span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6d6d6d}
 @keyframes mcg{from{transform:scaleY(.05)}}
 @media(prefers-reduced-motion:reduce){.mc i{animation:none}}
+
+/* topo com foto de um trabalho (só se a galeria tiver fotos) */
+.hero.ph{position:relative;overflow:hidden;border-radius:24px;min-height:360px;padding:22px;margin:6px 0 14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#111}
+.hero.ph .hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero.ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#0000 15%,#000000b8 62%,#000000e6 100%)}
+.hero.ph>*:not(.hbg){position:relative;z-index:2}
+.hero.ph .kick,.hero.ph h2,.hero.ph p{color:#fff}.hero.ph p{opacity:.88}
+.hero.ph .pk.big{background:#fff;color:#111}

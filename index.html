@@ -329,7 +329,8 @@ function loyStrip(who, left, prize) {
 }
 function scrInicio(who, up, set, left, prize) {
   const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
-  if (!who) return `<div class="hero"><span class="kick">BEM-VINDA 💅</span><h2>${esc(set.name.split('|')[0].trim())}</h2><p class="muted">Marca a tua visita e junta carimbos. A 6.ª visita tem ${esc(prize)}.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
+  const ph = gal.length;
+  if (!who) return `<div class="hero${ph ? ' ph' : ''}">${ph ? `<img class="hbg" src="${esc(galUrl(gal[0].path))}" alt="${esc(gal[0].caption || '')}" fetchpriority="high">` : ''}<span class="kick">BEM-VINDA 💅</span><h2>${esc(set.name.split('|')[0].trim())}</h2><p class="muted">Marca a tua visita e junta carimbos. A 6.ª visita tem ${esc(prize)}.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
     ${loyStrip(null, 0, prize)}
     ${entryBox()}
     ${promo(null, left, prize)}
