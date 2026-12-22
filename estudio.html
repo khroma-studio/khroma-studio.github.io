@@ -589,11 +589,11 @@ function fichaForm(c) {
 let repYm = ymOf(today());
 async function report() {
   const [y, m] = repYm.split('-').map(Number), d1 = repYm + '-01', d2 = iso(new Date(y, m, 0));
-  const p1 = iso(new Date(y, m - 2, 1)), p2 = iso(new Date(y, m - 1, 0));
+  const p1 = iso(new Date(y, m - 2, 1)), p2 = iso(new Date(y, m - 1, 0)), p0 = iso(new Date(y, m - 6, 1));
   $('rMes').textContent = MOL[m - 1][0].toUpperCase() + MOL[m - 1].slice(1) + ' ' + y;
-  const r = await db.from('bookings').select('*').gte('day', p1).lte('day', d2);
+  const r = await db.from('bookings').select('*').gte('day', p0).lte('day', d2);
   if (r.error) { $('rep').innerHTML = `<p class="muted">${esc(errMsg(r.error))}</p>`; return; }
-  const all = r.data || [], cur = all.filter(b => b.day >= d1 && b.day <= d2), prev = all.filter(b => b.day <= p2);
+  const all = r.data || [], cur = all.filter(b => b.day >= d1 && b.day <= d2), prev = all.filter(b => b.day >= p1 && b.day <= p2);
   const sum = l => l.reduce((a, b) => a + Number(b.price), 0);
   const done = cur.filter(b => b.status === 'concluida'), fut = cur.filter(b => (b.status === 'marcada' || b.status === 'caucao') && b.day >= today());
   const miss = cur.filter(b => b.status === 'faltou'), canc = cur.filter(b => b.status === 'cancelada');
@@ -605,18 +605,26 @@ async function report() {
   const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n), max = top.length ? top[0][1].n : 1;
   const newC = clients.filter(c => String(c.created_at).slice(0, 7) === repYm).length;
   const people = new Set(done.map(b => b.client_id)).size;
+  const dl = (a, b) => b ? (a >= b ? '▲ ' : '▼ ') + Math.abs(Math.round((a - b) / b * 100)) + '% vs. mês anterior' : '';
+  const doneP = prev.filter(b => b.status === 'concluida'), doneNP = doneP.length;
+  let openP = 0; for (let d = parse(p1); iso(d) <= p2; d = addD(d, 1)) { const h = hoursFor(set, iso(d)); if (h) openP += (h.c - h.o) - (h.le > h.ls ? h.le - h.ls : 0); }
+  const occPrev = openP ? Math.round(doneP.reduce((a, b) => a + b.end_min - b.start_min, 0) / openP * 100) : null;
+  const series = []; for (let i = 5; i >= 0; i--) { const dt = new Date(y, m - 1 - i, 1), key = iso(dt).slice(0, 7); series.push({ mo: dt.getMonth(), cur: i === 0, v: sum(all.filter(b => b.status === 'concluida' && b.day.slice(0, 7) === key)) }); }
+  const smax = Math.max(1, ...series.map(x => x.v));
+  const chart = `<h3 style="margin-top:18px">Faturação dos últimos 6 meses</h3><div class="mch" role="img" aria-label="Faturação dos últimos 6 meses">${series.map(x => `<div class="mc${x.cur ? ' on' : ''}"><em>${x.v ? eur(x.v) : ''}</em><div class="mcb"><i style="height:${x.v ? Math.max(4, x.v / smax * 100) : 2}%"></i></div><span>${MO[x.mo]}</span></div>`).join('')}</div>`;
   const delta = fatPrev ? Math.round((fat - fatPrev) / fatPrev * 100) : null;
   const k = (v, l, x) => `<div class="kpi"><b>${v}</b><span>${l}</span>${x ? `<small>${x}</small>` : ''}</div>`;
   $('rep').innerHTML = `
     <div class="kpis rk">
-      ${k(eur(fat), 'faturado (visitas feitas)', delta == null ? '' : (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + '% vs. mês anterior')}
+      ${k(eur(fat), 'faturado (visitas feitas)', (delta == null ? '' : (delta >= 0 ? '▲ ' : '▼ ') + Math.abs(delta) + '% vs. mês anterior') + (fatPrev ? ' · mês anterior: ' + eur(fatPrev) : '')).replace('class="kpi"', 'class="kpi big"')}
       ${k(eur(prevNo), 'ainda por fazer', fut.length + ' marcação(ões)')}
-      ${k(done.length, 'visitas feitas', people + ' cliente(s) diferentes')}
+      ${k(done.length, 'visitas feitas', people + ' cliente(s) diferentes' + (doneNP ? ' · ' + dl(done.length, doneNP) : ''))}
       ${k(done.length ? eur(fat / done.length) : '–', 'valor médio por visita')}
-      ${k(occP + '%', 'ocupação da agenda', Math.round(usedMin / 60) + ' h de ' + Math.round(openMin / 60) + ' h')}
+      ${k(occP + '%', 'ocupação da agenda', Math.round(usedMin / 60) + ' h de ' + Math.round(openMin / 60) + ' h' + (occPrev && occP !== occPrev ? ' · ' + (occP >= occPrev ? '▲ ' : '▼ ') + Math.abs(occP - occPrev) + ' pontos' : ''))}
       ${k(miss.length, 'faltas', canc.length + ' cancelada(s)')}
       ${k(newC, 'clientes novas')}
     </div>
+    ${chart}
     <h3 style="margin-top:18px">Serviços mais procurados</h3>
     ${top.length ? top.map(([n, v]) => `<div class="rbar"><div class="row" style="justify-content:space-between"><b>${esc(n)}</b><span class="muted">${v.n} marcação(ões)${v.v ? ' · ' + eur(v.v) : ''}</span></div><i style="width:${Math.max(4, v.n / max * 100)}%"></i></div>`).join('') : '<p class="muted">Sem marcações neste mês.</p>'}
     <p class="muted" style="font-size:13px;margin-top:14px">O faturado conta só as visitas concluídas, com o preço registado (já com os -50% da 6.ª visita). Não substitui a faturação certificada.</p>`;

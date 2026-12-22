@@ -183,12 +183,16 @@ window.I18N_PAINEL = {
     // impressão
     'KHRÔMA · Nail & Beauty': 'KHRÔMA · Nail & Beauty', 'Agenda de': 'Agenda de', 'marcações · total previsto': 'reservas · total previsto', ' · total previsto': ' · total previsto',
     'Aguarda caução': 'Espera depósito', '6.ª visita: -50%': '6.ª visita: -50%',
+    'Faturação dos últimos 6 meses': 'Facturación de los últimos 6 meses', 'mês anterior': 'mes anterior', 'vs. mês anterior': 'vs. mes anterior',
     // meses e dias
     'janeiro': 'enero', 'fevereiro': 'febrero', 'março': 'marzo', 'abril': 'abril', 'maio': 'mayo', 'junho': 'junio', 'julho': 'julio', 'agosto': 'agosto', 'setembro': 'septiembre', 'outubro': 'octubre', 'novembro': 'noviembre', 'dezembro': 'diciembre',
     'Janeiro': 'Enero', 'Fevereiro': 'Febrero', 'Março': 'Marzo', 'Abril': 'Abril', 'Maio': 'Mayo', 'Junho': 'Junio', 'Julho': 'Julio', 'Agosto': 'Agosto', 'Setembro': 'Septiembre', 'Outubro': 'Octubre', 'Novembro': 'Noviembre', 'Dezembro': 'Diciembre',
     'Segunda': 'Lunes', 'Quarta': 'Miércoles', 'Quinta': 'Jueves', 'Sexta': 'Viernes', 'Domingo': 'Domingo'
   },
   P: [
+    ['{x}% vs. mês anterior', '{x}% vs. mes anterior'],
+    ['{x} · mês anterior: {y}', '{x} · mes anterior: {y}'],
+    ['{n} pontos', '{n} puntos'],
     ['+ Feriados nacionais de {n}', '+ Feriados nacionales de {n}'],
     ['Tens {n} visitas por concluir', 'Tienes {n} visitas por completar'],
     ['(a mais antiga é de {x}). Sem concluir não há carimbo, nem desconto no stock, nem valor no resumo.', '(la más antigua es del {x}). Sin completar no hay sello, ni descuento en el stock, ni valor en el resumen.'],

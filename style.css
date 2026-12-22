@@ -936,3 +936,16 @@ details.sg .sgb .sc{box-shadow:none}
 
 /* horário: horas inteiras visíveis, sem o ícone do relógio a comer espaço */
 .wkg label{display:flex;flex-direction:column;gap:3px;font-size:13px}.wkg input[type=time]{width:100%;min-width:0;box-sizing:border-box;font-size:16px;padding:8px 10px;text-align:center}.wkg input[type=time]::-webkit-calendar-picker-indicator{display:none}
+
+/* resumo: cartão grande de faturação e gráfico dos últimos 6 meses */
+.rk .kpi.big{grid-column:1/-1;background:#111;color:#fff;border-color:#111;padding:18px 20px}
+.rk .kpi.big b{font-size:52px;color:#fff}.rk .kpi.big span{color:#ffffffb3;font-size:13px}.rk .kpi.big small{color:#fff;font-size:13px;font-weight:600}
+.mch{display:flex;gap:8px;align-items:stretch;height:160px;margin-top:10px}
+.mc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mc em{font-style:normal;font-size:10px;font-weight:600;color:#6d6d6d;white-space:nowrap;height:12px}
+.mcb{flex:1;width:100%;display:flex;align-items:flex-end;min-height:0}
+.mc i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#d8d8d8;transform-origin:bottom;animation:mcg .7s cubic-bezier(.3,1.2,.5,1) both}
+.mc.on i{background:#111}.mc.on em{color:#111}
+.mc span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#6d6d6d}
+@keyframes mcg{from{transform:scaleY(.05)}}
+@media(prefers-reduced-motion:reduce){.mc i{animation:none}}
