@@ -1093,7 +1093,7 @@ function openMove(id) {
     const r = await db.from('bookings').update({ day, start_min: pick, end_min: pick + dur, reminder_sent_at: null, email_sent_at: null }).eq('id', b.id);
     if (r.error) { toast(errMsg(r.error)); $('mvOk').disabled = false; return; }
     const nb = { ...b, day, start_min: pick, end_min: pick + dur };
-    const msg = `Olá ${nome(c.first_name)}! Mudámos a sua marcação no ${set.name} 📅\n\nNova data: ${longDay(day)}, às ${hm(pick)}\n💅 ${sv.name}\n\nSe esta hora não lhe der jeito, diga-nos e combinamos outra. Pode também ver ou alterar na app: ${cliUrl}\n\nObrigada! 💛`;
+    const msg = `Olá ${nome(c.first_name)}! Mudámos a sua marcação no ${set.name} 📅\n\nNova data: ${longDay(day)}, às ${hm(pick)}\n💅 ${sv.name}\n\nSe esta hora não lhe der jeito, diga-nos e combinamos outra. Pode também ver ou alterar na app: ${cliUrl}\n\nObrigado! 💛`;
     $('mvH').innerHTML = ''; $('mvD').closest('.mvb').querySelectorAll('label,input').forEach(x => x.remove());
     // se a cliente tem email, a app avisa-a sozinha; senão fica o botão do WhatsApp
     let mailed = '';

@@ -1,7 +1,7 @@
 # Marcações + cartão fidelidade
 
 Duas páginas:
-- **index.html** – app da cliente (o QR da mesa aponta para aqui): registo, cartão de 10 visitas (10.ª com 50%), marcações.
+- **index.html** – app da cliente (o QR da mesa aponta para aqui): registo, cartão de 6 visitas (6.ª com 50%), marcações.
 - **estudio.html** – painel do estúdio (só com o teu email e palavra-passe): agenda, concluir visitas, faltas, avisos por WhatsApp, todas as clientes, serviços, preços e horário.
 
 Os dados ficam numa base de dados Supabase **tua**. Uma hora marcada desaparece logo para todas as outras pessoas, e o tempo que o serviço dura fica bloqueado.
@@ -86,7 +86,7 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 
 ## Vários serviços na mesma marcação
 - A cliente pode escolher até 4 serviços na mesma marcação (por exemplo, gelinho + nail art).
-- A marcação dura a soma dos tempos e custa a soma dos preços. Na 10.ª visita, os 50% de desconto são sobre o total.
+- A marcação dura a soma dos tempos e custa a soma dos preços. Na 6.ª visita, os 50% de desconto são sobre o total.
 - O painel, o email de confirmação, o lembrete e o stock mostram e contam todos os serviços.
 - Para funcionar, corre uma vez `supabase/varios-servicos.sql` no SQL Editor. Até lá, a app continua a deixar escolher só um serviço.
 - Para os emails mostrarem todos os serviços, atualiza também a função `confirmar-marcacao` (Edge Functions → confirmar-marcacao → Code → cola o novo `index.ts` → Deploy updates).
@@ -98,7 +98,7 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 
 ## Atendimento ao domicílio
 - No painel, em **Clientes → Atendimento ao domicílio**: escolhe as clientes que podem marcar ao domicílio, escreve a morada de cada uma, e define a **taxa de deslocação** (5 € por defeito) e o **tempo de viagem** em cada sentido (30 min por defeito).
-- Só essas clientes veem na app «No estúdio / Ao domicílio» ao marcar. O preço é o dos serviços mais a taxa (na 10.ª visita, o desconto é só nos serviços).
+- Só essas clientes veem na app «No estúdio / Ao domicílio» ao marcar. O preço é o dos serviços mais a taxa (na 6.ª visita, o desconto é só nos serviços).
 - A visita ocupa a agenda desde a saída (viagem de ida) até ao regresso (viagem de volta), por isso ninguém marca no estúdio nesse tempo.
 - Na agenda aparece «🏠 DOMICÍLIO», a morada e a hora a que tens de sair. Também podes marcar ao domicílio pelo painel (opção que aparece para as clientes autorizadas).
 - Para funcionar: corre uma vez `supabase/domicilio.sql` no SQL Editor e atualiza a função `confirmar-marcacao` (para o email mostrar a morada).

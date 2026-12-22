@@ -336,7 +336,7 @@ function promo(who, left, prize) {
 // depois de 4 ou 5 estrelas: convite para avaliar também no Google
 function googleBox() {
   if (!(grev() && ui.gRev)) return '';
-  return `<div class="box center"><h3>Obrigada! 💛</h3><p class="muted" style="margin:0 0 10px">Ajudas muito o estúdio se deixares também a tua avaliação no Google.${ui.gRev.cm ? ' O teu comentário fica copiado, é só colar.' : ''}</p>
+  return `<div class="box center"><h3>Obrigado! 💛</h3><p class="muted" style="margin:0 0 10px">Ajudas muito o estúdio se deixares também a tua avaliação no Google.${ui.gRev.cm ? ' O teu comentário fica copiado, é só colar.' : ''}</p>
     <a class="wa big" id="gRevB" href="${esc(grev())}" target="_blank" rel="noopener">Avaliar no Google</a>
     <button type="button" class="lnk" id="gRevX" style="margin-top:10px">Agora não</button></div>`;
 }
@@ -607,7 +607,7 @@ function bind(who) {
       const { error } = await db.rpc('leave_review', { p_token: token, p_booking: $('revF').dataset.bid, p_stars: ui.stars, p_comment: $('revC').value });
       if (error) { $('revB').disabled = false; return toast(errMsg(error)); }
       const st = ui.stars, cm = $('revC').value.trim();
-      ui.stars = 0; if (grev()) ui.gRev = { cm }; toast('Obrigada pela avaliação 💛'); await refresh();
+      ui.stars = 0; if (grev()) ui.gRev = { cm }; toast('Obrigado pela avaliação 💛'); await refresh();
     };
   }
   // entrar / registar
