@@ -1110,9 +1110,8 @@ details.sg .sgb .sc{box-shadow:none}
 @media (prefers-reduced-motion:no-preference){.cliapp:has(.drop) #cli .view{animation:hid .38s steps(1,end)}}
 @keyframes hid{from,to{visibility:hidden}}
 
-/* quem sou, com retrato */
-.who{padding:0;overflow:hidden;border-radius:24px}.who img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}.who p{margin:0;padding:18px 20px 20px;font-size:16px;line-height:1.5}
-@media(min-width:620px){.who{display:grid;grid-template-columns:240px 1fr;align-items:center}}
+/* quem sou: retrato redondo ao lado do texto */
+.who{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px}.who img{flex:none;width:58px;height:58px;border-radius:50%;object-fit:cover}.who p{margin:0;font-size:15px;line-height:1.5}
 
 /* galeria: fotos ao alto */
 .cliapp .gimg{aspect-ratio:4/5}.cliapp .gal{grid-auto-columns:46%}
