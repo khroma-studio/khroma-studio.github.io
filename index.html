@@ -67,7 +67,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
+const { TRAB, svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
@@ -132,9 +132,9 @@ function footHours(set) {
   rows.push({ a: 'Domingo', b: 'Domingo', t: 'Encerrado' });
   $('footH').innerHTML = rows.map(r => `<div><dt><span>${r.a}</span>${r.a !== r.b ? ` – <span>${r.b}</span>` : ''}</dt><dd>${r.t}</dd></div>`).join('');
 }
-const galUrl = p => window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');
+const galUrl = p => p.startsWith('trabalhos/') ? p : window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');
 async function loadExtras() {
-  await Promise.all([(async () => { try { const g = await db.from('gallery').select('path,caption').order('ord').order('created_at', { ascending: false }).limit(30); gal = g.error ? [] : g.data || []; } catch (e) { gal = []; } })(),
+  await Promise.all([(async () => { try { const g = await db.from('gallery').select('path,caption').order('ord').order('created_at', { ascending: false }).limit(30); gal = g.error ? [] : g.data || []; } catch (e) { gal = []; } if (!gal.length) gal = TRAB; })(),
   (async () => { try { const v = await db.rpc('public_reviews'); revs = v.error ? null : v.data; } catch (e) { revs = null; } })()]);
 }
 // ver foto em grande

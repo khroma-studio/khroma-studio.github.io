@@ -254,7 +254,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { svcKind, hand, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
+const { TRAB, svcKind, hand, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
 const hash0 = location.hash, recovering = /type=recovery/.test(hash0), linkErr = /error_description/.test(hash0);
 const db = U.sb();
 let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
@@ -665,7 +665,8 @@ async function loadGallery() {
   const r = await db.from('gallery').select('*').order('ord').order('created_at', { ascending: false });
   if (r.error) { $('gList').innerHTML = '<p class="muted">Para usar a galeria, corre primeiro <b>supabase/bloco2.sql</b> no SQL Editor.</p>'; return; }
   galRows = r.data || [];
-  $('gList').innerHTML = galRows.length ? `<div class="galp">${galRows.map(g => `<figure><img src="${esc(galUrl(g.path))}" alt="" loading="lazy"><input value="${esc(g.caption)}" maxlength="80" placeholder="Legenda" data-gcap="${g.id}" aria-label="Legenda"><button class="alt" data-gdel="${g.id}">Apagar</button></figure>`).join('')}</div>` : '<p class="muted" style="margin-top:10px">Ainda sem fotos.</p>';
+  $('gList').innerHTML = galRows.length ? `<div class="galp">${galRows.map(g => `<figure><img src="${esc(galUrl(g.path))}" alt="" loading="lazy"><input value="${esc(g.caption)}" maxlength="80" placeholder="Legenda" data-gcap="${g.id}" aria-label="Legenda"><button class="alt" data-gdel="${g.id}">Apagar</button></figure>`).join('')}</div>` : `<p class="muted" style="margin-top:10px">Enquanto a galeria estiver vazia, a app mostra os ${TRAB.length} trabalhos que vieram com o site. Passa-os para aqui para os poderes apagar ou mudar a legenda.</p><button type="button" class="pk" id="gImp" style="width:100%;margin-top:10px">Passar os trabalhos para a galeria</button>`;
+  if ($('gImp')) $('gImp').onclick = importTrab;
 }
 // reduz a foto para no máximo 1600 px (JPEG), para carregar depressa no telemóvel
 function shrink(file) {
@@ -673,6 +674,18 @@ function shrink(file) {
     img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(new Error('foto')), 'image/jpeg', 0.84); };
     img.onerror = () => no(new Error('Não foi possível ler a foto')); img.src = u; });
+}
+// copia os trabalhos que vêm com o site para a galeria (a partir daí gerem-se aqui)
+async function importTrab() {
+  const b = $('gImp'); b.disabled = true; let n = 0;
+  for (const [i, t] of TRAB.entries()) {
+    b.textContent = `A passar ${i + 1} de ${TRAB.length}…`;
+    try { const r = await fetch(t.path); if (!r.ok) throw new Error('foto'); const blob = await shrink(await r.blob()), path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const up = await db.storage.from('galeria').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+      const ins = await db.from('gallery').insert({ path, caption: t.caption, ord: i + 1 }); if (ins.error) throw ins.error; n++;
+    } catch (x) { toast('Uma foto falhou: ' + (x.message || x)); }
+  }
+  if (n) toast(n + ' foto(s) adicionada(s)'); loadGallery();
 }
 $('gF').onchange = async e => {
   const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
