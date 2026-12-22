@@ -983,7 +983,7 @@ details.sg .sgb .sc{box-shadow:none}
 .lcard.win .hp circle{fill:#111}.lcard.win .hp .hr{stroke:#fff}.lcard.win .hand .hp text{fill:#fff}
 .hs{fill:#111}
 .paint{display:block;width:200px;height:222px;margin:0 auto 4px;overflow:hidden}
-.ps{fill:none;stroke:#111;stroke-width:66;stroke-dasharray:425}.pb{opacity:0}
+.paint .ps{fill:none;stroke:#111;stroke-width:66;stroke-dasharray:425}.paint .pb{opacity:0}
 .pg{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;opacity:.85}
 @media (prefers-reduced-motion:no-preference){
   .cliapp .view .hand .nf{animation:nfill .5s calc(var(--t,0ms) + .35s + var(--i)*.22s) cubic-bezier(.4,0,.2,1) both!important}
@@ -1020,6 +1020,7 @@ details.sg .sgb .sc{box-shadow:none}
 .loy .un.on path{fill:#fff;stroke:#fff}.loy .un.on .gl{fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round}
 
 /* desenhos dos ecrãs vazios */
+.cliapp .sh .lnk{flex:none;white-space:nowrap}
 .vart{display:block;height:130px;width:auto;margin:6px auto 14px}.slots .vart{grid-column:1/-1;height:104px;margin:4px auto 6px}
 /* botão da lista de espera (estava branco sobre branco) e "Horário" escondido sem ligação */
 .cliapp .slots button.pk{background:#111;color:#fff;box-shadow:none;padding:0 18px}
