@@ -43,14 +43,9 @@
     <div><b>Instala a app</b><span id="instTxt">Fica no teu telemóvel, com o cartão e as marcações sempre à mão.</span></div>
     <button class="pk" id="instB">Instalar</button>
     <button class="x" id="instX" aria-label="Fechar">×</button>
-  </div><div class="scr"><div id="cli"><div class="skel" aria-busy="true" aria-label="A carregar">
-    <div class="sk sk-t"></div><div class="sk sk-h"></div>
-    <div class="sk sk-loy"></div>
-    <div class="sk sk-next"></div>
-    <div class="sk sk-t" style="margin-top:22px"></div>
-    <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
-    <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
-    <div class="sk-sc"><div class="sk sk-i"></div><div style="flex:1"><div class="sk sk-l"></div><div class="sk sk-s"></div></div></div>
+  </div><div class="scr"><div id="cli"><div class="skel ldr" role="status" aria-busy="true" aria-label="A carregar">
+    <svg viewBox="0 0 26 50" aria-hidden="true"><defs><clipPath id="ldc"><path d="M2.5 36C2.5 50 23.5 50 23.5 36L23.5 24C23.5 13 18 4 13 1.5C8 4 2.5 13 2.5 24Z"/></clipPath></defs><g clip-path="url(#ldc)"><rect class="ldf" x="0" y="0" width="26" height="50"/></g><path class="ldn" d="M2.5 36C2.5 50 23.5 50 23.5 36L23.5 24C23.5 13 18 4 13 1.5C8 4 2.5 13 2.5 24Z"/><path class="ldg" d="M7.5 35L7.5 24C7.5 17.5 9.5 12 11.5 9"/></svg>
+    <p class="ldt"><span>A preparar</span> <span>as tuas unhas</span></p>
     <p class="muted center sk-slow" id="skSlow" hidden>A ligação está lenta… só mais um momento.</p>
   </div></div></div></main>
 <footer class="sfoot"><div class="sfc">
@@ -295,6 +290,7 @@ function svcInner(mode) {
   }).join('');
 }
 const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
+$('cli').addEventListener('click', e => { const m = e.target.closest('details.sg>summary'); if (m && !m.parentNode.open) m.nextElementSibling.classList.add('casc'); });
 $('cli').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) (ui.dopen = ui.dopen || {})[k] = e.target.open; }, true);
 const sizeHelp = () => `<details class="inf" data-k="d1"${dop('d1')}><summary>Que tamanho escolher? (S, M, L, XL)</summary><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> é o mais curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
 const aboutBox = () => `<div class="sh"><h3>Quem sou</h3></div><div class="inf2"><p>Olá, sou o <b>Andy Zanotty</b>. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.</p></div>`;
@@ -557,7 +553,7 @@ function render() {
   const chg = ui.tab !== window.__lastTab, prevI = TABS.indexOf(window.__lastTab); if (chg) window.__entT = Date.now(); const ent = chg, again = !chg && Date.now() - (window.__entT || 0) < 900; window.__lastTab = ui.tab;
   $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${tabbar(who, up, ent)}`;
   // unhas a pintar: se o ecrã for redesenhado a meio, a animação continua de onde ia (não recomeça nem salta)
-  const nk = ui.done || ui.tab; if (ent || window.__nailK !== nk) { window.__nailK = nk; window.__nailT = Date.now(); }
+  const nk = ui.done || ui.tab; if (ent || window.__nailK !== nk) { window.__nailK = nk; window.__nailT = Date.now() + (ui.done && calm() ? 380 : 0); }
   document.querySelectorAll('.view .hand, .view .paint').forEach(x => x.style.setProperty('--t', (window.__nailT - Date.now()) + 'ms'));
   { const dot = document.querySelector('.tbar .tdot'), ni = TABS.indexOf(ui.tab);
     if (dot) { dot.style.setProperty('--x', (prevI < 0 || !ent ? ni : prevI)); dot.classList.toggle('hide', ui.tab === 'marcar');
@@ -584,7 +580,7 @@ function bind(who) {
   c.querySelectorAll('[data-story]').forEach(b => b.onclick = async () => { b.disabled = true; try { await story(b.dataset.story); } catch (e) { toast('Não foi possível criar a imagem. Tenta outra vez.'); } b.disabled = false; });
   // promo: roda sozinha
   clearInterval(window.__promoT);
-  const pr = $('promo'); if (pr) { const dots = c.querySelectorAll('[data-dot]'), n = dots.length, upd = () => { const i = Math.round(pr.scrollLeft / pr.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }; pr.onscroll = upd; upd();
+  const pr = $('promo'); if (pr) { const dots = c.querySelectorAll('[data-dot]'), n = dots.length, par = calm() ? [...pr.querySelectorAll('.pd')] : [], upd = () => { par.forEach((x, j) => { x.style.setProperty('--px', ((j * (pr.clientWidth + 12) - pr.scrollLeft) * .35).toFixed(1) + 'px'); }); const i = Math.round(pr.scrollLeft / pr.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }; pr.onscroll = upd; upd();
     let hold = 0; pr.ontouchstart = pr.onmouseenter = () => { hold = Date.now(); };
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) window.__promoT = setInterval(() => { if (Date.now() - hold < 8000 || document.hidden) return; const i = (Math.round(pr.scrollLeft / pr.clientWidth) + 1) % n; pr.scrollTo({ left: i * pr.clientWidth, behavior: 'smooth' }); }, 5000); }
   // marcar
@@ -697,11 +693,17 @@ async function book() {
   setLast(); ui.start = null; await refresh(); finishDone();
 }
 // depois de marcar: ecrã de sucesso com o visto animado
-function finishDone() {
+function finishDone() { drop();
   const l = ui.last, b = me && (me.bookings || []).find(x => x.day === l.day && x.start_min === l.start);
   ui.done = { ...l, status: b ? b.status : 'marcada', price: b ? b.price : 0 }; ui.step = 1; go('marcar');
 }
 
+const calm = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// marcação feita: uma gota de verniz enche o ecrã a partir do botão e abre para a confirmação
+function drop() {
+  if (!calm()) return; const d = document.createElement('div'); d.className = 'drop'; d.setAttribute('aria-hidden', 'true');
+  document.body.append(d); d.addEventListener('animationend', () => d.remove()); setTimeout(() => d.remove(), 1200);
+}
 function goOk() { const o = document.querySelector('.okbox'); if (o) o.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 // ---------- lista de espera (só depois de o estúdio correr supabase/manutencao-lista-espera.sql) ----------
 const wlOn = () => !!(info && info.waitlist);

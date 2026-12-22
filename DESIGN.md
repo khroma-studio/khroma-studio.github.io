@@ -59,6 +59,8 @@ A app e o painel usam as mesmas letras (Bodoni Moda + Jost).
 - Com `prefers-reduced-motion`, sem animação.
 - Evitar: animações de scroll em 3D, vídeos de fundo, efeitos pesados.
 
+- **Movimento de marca (app):** a unha que se enche enquanto carrega (`.ldr`, nunca atrasa); a gota de verniz ao confirmar (`.drop`); os serviços que caem em cascata ao abrir um grupo (`.casc`); os desenhos dos cartazes que se movem a outra velocidade ao deslizar (`--px`).
+
 ## 8. Texto
 - Português de Portugal, simples, tratamento por "tu" (app e painel). Espanhol latino-americano ("reserva", "clienta").
 - Botões com verbo claro ("Marcar agora", "Guardar", "Concluir").

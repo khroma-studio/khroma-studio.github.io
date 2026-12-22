@@ -1039,7 +1039,7 @@ details.sg .sgb .sc{box-shadow:none}
 /* cartaz da página inicial com desenhos */
 .cliapp .ps{padding-right:37%}.cliapp .ps b{font-size:20px;line-height:1.22;max-width:none;margin-bottom:10px}
 .cliapp .ps::after,.cliapp .ps::before{display:none}
-.ps .pd{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:32%;height:86%;object-fit:contain;pointer-events:none}
+.ps .pd{position:absolute;right:14px;top:50%;transform:translate(var(--px,0),-50%);width:32%;height:86%;object-fit:contain;pointer-events:none}
 .cliapp .hero:not(.ph) .pk.big{margin-bottom:14px}@media(max-width:360px){.cliapp .segm button{font-size:14px;padding:0 8px}}
 
 /* ===== revisão de desenho: leitura, toque e ritmo ===== */
@@ -1087,3 +1087,25 @@ details.sg .sgb .sc{box-shadow:none}
 #printSheet .poster h1{font:700 25px/1.1 "Bodoni Moda",Didot,serif;margin:2mm 0 1mm}#printSheet .poster p{font:400 15px/1.35 Jost,Arial,sans-serif;margin:0}
 .poster .pq{width:50mm;height:50mm;margin:4mm 0 2mm;image-rendering:pixelated}#printSheet .poster .pc{font-weight:600}#printSheet .poster .pi{margin-top:auto;font-size:12px;color:#444}
 .cliapp .nextc.empty .nd{text-transform:none}
+
+/* ===== movimento de marca ===== */
+/* a carregar: a unha enche-se de verniz (só enquanto se espera, nunca atrasa) */
+.ldr{min-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.ldr svg{width:62px;height:119px;overflow:visible}.ldn{fill:none;stroke:#111;stroke-width:1.3}
+.ldf{fill:#111;transform-origin:50% 100%;transform-box:fill-box;transform:scaleY(.6)}.ldg{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;opacity:.85}
+.ldt{margin:0;font:600 21px/1.2 var(--fd)}
+/* gota de verniz ao confirmar */
+.drop{position:fixed;inset:0;z-index:60;background:#111;pointer-events:none;clip-path:circle(0 at 50% 82%)}
+@media (prefers-reduced-motion:no-preference){
+  .ldf{animation:ldf 1.5s cubic-bezier(.45,0,.2,1) infinite}
+  .ldt span{display:inline-block;animation:vin .45s .15s cubic-bezier(.22,.8,.3,1) both}.ldt span+span{animation-delay:.28s}
+  .drop{animation:drop .82s cubic-bezier(.5,0,.2,1) both}
+  .cliapp .casc .sc{animation:casc .36s cubic-bezier(.22,.8,.3,1) backwards}
+  .casc .sc:nth-child(2){animation-delay:.05s}.casc .sc:nth-child(3){animation-delay:.1s}.casc .sc:nth-child(4){animation-delay:.15s}.casc .sc:nth-child(n+5){animation-delay:.2s}
+}
+@keyframes ldf{0%{transform:scaleY(0)}70%,100%{transform:scaleY(1)}}
+@keyframes drop{0%{clip-path:circle(0 at 50% 82%);opacity:1}48%{clip-path:circle(130% at 50% 82%);opacity:1}100%{clip-path:circle(130% at 50% 82%);opacity:0}}
+@keyframes casc{from{opacity:0;transform:translateY(-14px) rotate(-1.2deg)}to{opacity:1;transform:none}}
+.cliapp:has(.ldr) .sfoot{display:none}
+@media (prefers-reduced-motion:no-preference){.cliapp:has(.drop) #cli .view{animation:hid .38s steps(1,end)}}
+@keyframes hid{from,to{visibility:hidden}}
