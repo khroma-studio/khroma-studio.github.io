@@ -1076,3 +1076,14 @@ details.sg .sgb .sc{box-shadow:none}
 }
 .estapp #agPrint,.estapp #pAdd{min-height:40px!important}
 .cliapp .hist .tag.ok{color:#1c4a26;background:#e6f2e8}
+
+/* repetir a última visita */
+.cliapp .rep{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;margin-top:12px;padding:6px 16px 6px 8px;border-radius:20px;background:#fff;color:#111;border:1px solid #e3e3e3;text-align:left;font-weight:600}
+.rep .rpt{flex:1;min-width:0}.rep small{display:block;color:#666;font-size:13px;font-weight:500}.rep b{display:block;font-size:17px;line-height:1.25}.rep em{font-style:normal;font-size:22px}
+/* cartaz A5 da mesa (só na impressão) */
+#printSheet .poster{box-sizing:border-box;width:148mm;height:209mm;margin:0;padding:9mm 10mm 7mm;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;box-shadow:none;border-radius:0;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printSheet .poster::after{display:none}
+.poster .pl{width:62mm;height:auto}.poster .ph{height:66mm;margin:1mm 0 0}.poster .hand{height:66mm;width:auto;max-width:none;margin:0 auto}
+#printSheet .poster h1{font:700 25px/1.1 "Bodoni Moda",Didot,serif;margin:2mm 0 1mm}#printSheet .poster p{font:400 15px/1.35 Jost,Arial,sans-serif;margin:0}
+.poster .pq{width:50mm;height:50mm;margin:4mm 0 2mm;image-rendering:pixelated}#printSheet .poster .pc{font-weight:600}#printSheet .poster .pi{margin-top:auto;font-size:12px;color:#444}
+.cliapp .nextc.empty .nd{text-transform:none}

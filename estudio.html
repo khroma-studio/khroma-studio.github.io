@@ -235,6 +235,7 @@
       <h3>QR na mesa</h3>
       <p class="muted" style="margin:0">Imprime e põe na mesa. A cliente lê uma vez e fica com o cartão e as marcações.</p>
       <div class="qr" id="qr" aria-label="QR code da app da cliente"></div>
+      <button type="button" class="pk" id="qrP" style="width:100%;margin-top:12px">Imprimir cartaz A5</button>
       <p class="muted center" id="cliUrl" style="overflow-wrap:anywhere"></p>
     </div>
   </div>
@@ -251,7 +252,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { svcKind, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
+const { svcKind, hand, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
 const hash0 = location.hash, recovering = /type=recovery/.test(hash0), linkErr = /error_description/.test(hash0);
 const db = U.sb();
 let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
@@ -961,6 +962,16 @@ $('save').onclick = () => act(async () => {
   }
   await loadAll(); fillSettings();
 }, 'Guardado ✓');
+
+// cartaz A5 para a mesa: mão, desconto e QR (imprime ou guarda em PDF)
+$('qrP').onclick = () => {
+  const box = document.createElement('div');
+  try { new QRCode(box, { text: cliUrl, width: 900, height: 900, colorDark: '#111111', colorLight: '#ffffff' }); } catch (e) { return toast('QR indisponível'); }
+  const src = box.querySelector('canvas').toDataURL('image/png'), st = document.createElement('style'); st.textContent = '@page{size:148mm 210mm;margin:0}';
+  $('printSheet').innerHTML = `<div class="poster lcard win"><img class="pl" src="logo/khroma-completo-preto.png" alt=""><div class="ph">${hand(N - 1)}</div><h1>Marca online em 1 minuto</h1><p>A 6.ª visita tem <b>${esc(set.prize.toLowerCase())}</b></p><img class="pq" src="${src}" alt=""><p class="pc">Aponta a câmara do telemóvel</p><p class="pi">Book online · Reserva online<br>@nail.beauty_az</p></div>`;
+  document.head.append(st); const end = () => { st.remove(); $('printSheet').innerHTML = ''; window.removeEventListener('afterprint', end); }; window.addEventListener('afterprint', end);
+  Promise.all([...$('printSheet').querySelectorAll('img')].map(i => i.decode().catch(() => 0))).then(() => window.print());
+};
 
 async function showPanel() {
   $('loginBox').hidden = true; $('panel').hidden = false; $('logout').hidden = false;

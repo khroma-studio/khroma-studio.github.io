@@ -143,7 +143,7 @@ window.I18N_PAINEL = {
     'Galeria de trabalhos': 'Galería de trabajos',
     'As fotos aparecem na app das clientes em "Os nossos trabalhos". Podes escolher várias de uma vez; são reduzidas automaticamente.': 'Las fotos aparecen en la app de las clientas en "Nuestros trabajos". Puedes elegir varias a la vez; se reducen automáticamente.',
     '+ Adicionar fotos': '+ Agregar fotos', 'Ainda sem fotos.': 'Aún sin fotos.', 'Legenda': 'Leyenda', 'Legenda guardada': 'Leyenda guardada',
-    'QR na mesa': 'QR en la mesa', 'Imprime e põe na mesa. A cliente lê uma vez e fica com o cartão e as marcações.': 'Imprime y ponlo en la mesa. La clienta lo lee una vez y queda con la tarjeta y las reservas.',
+    'Imprimir cartaz A5': 'Imprimir cartel A5', 'QR na mesa': 'QR en la mesa', 'Imprime e põe na mesa. A cliente lê uma vez e fica com o cartão e as marcações.': 'Imprime y ponlo en la mesa. La clienta lo lee una vez y queda con la tarjeta y las reservas.',
     'QR code da app da cliente': 'Código QR de la app de la clienta', 'QR indisponível': 'QR no disponible', 'Nome em ingles': 'Nombre en inglés',
     'Apagar esta foto da galeria?': '¿Borrar esta foto de la galería?', 'Apagar esta foto?': '¿Borrar esta foto?', '. As outras marcações ficam confirmadas sozinhas.': '. Las demás reservas se confirman solas.', 'Nail Art · caução': 'Nail Art · depósito', 'Foto apagada': 'Foto borrada',
     'https://maps.app.goo.gl/...': 'https://maps.app.goo.gl/...', 'Ex.: 939 226 238': 'Ej.: 939 226 238',

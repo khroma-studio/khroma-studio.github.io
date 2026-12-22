@@ -70,7 +70,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { svcKind, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
+const { svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
@@ -354,6 +354,13 @@ function loyStrip(who, left, prize) {
   const msg = !who ? `Regista-te e ganha <b>${esc(prize)}</b> na 6.ª visita` : win ? `<b>A tua próxima visita tem ${esc(prize)}!</b>` : `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para <b>${esc(prize)}</b>`;
   return `<button class="loy${win ? ' win' : ''}" data-go="cartao" aria-label="Abrir o cartão fidelidade"><span class="lt">${ic('card', 18)} Cartão fidelidade<b>${st}/${N}</b></span><span class="lst">${Array.from({ length: N }, (_, i) => i === N - 1 ? `<i class="pz${i < st ? ' on' : ''}">%</i>` : `<i class="un${i < st ? ' on' : ''}"><svg viewBox="0 0 26 50" aria-hidden="true"><path d="M2.5 36C2.5 50 23.5 50 23.5 36L23.5 24C23.5 13 18 4 13 1.5C8 4 2.5 13 2.5 24Z"/>${i < st ? '<path class="gl" d="M7.5 35L7.5 24C7.5 17.5 9.5 12 11.5 9"/>' : ''}</svg></i>`).join('')}</span><span class="lm"><span>${msg}</span><em>›</em></span></button>`;
 }
+// repetir a última visita: só se os serviços ainda existirem com o mesmo nome
+function again(who) {
+  const v = (who.history || []).filter(x => x.status === 'concluida').sort((a, b) => a.day < b.day ? 1 : -1)[0]; if (!v) return '';
+  const ids = String(v.service).split(' + ').map(n => (info.services.find(s => s.name === n.trim()) || {}).id);
+  if (ids.some(i => !i) || onlyExtras(ids)) return '';
+  return `<button type="button" class="rep" data-rep="${ids.join(',')}"><span class="sci">${svcArt(v.service.split(' + ')[0])}</span><span class="rpt"><small>Repetir a última visita</small><b>${esc(v.service)}</b></span><em>›</em></button>`;
+}
 function scrInicio(who, up, set, left, prize) {
   const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
   const ph = gal.length;
@@ -368,6 +375,7 @@ function scrInicio(who, up, set, left, prize) {
     ${loyStrip(who, left, prize)}
     ${up.length ? nextCard(up[0]) : `<div class="nextc empty"><div class="nk">SEM MARCAÇÕES</div><div class="nd" style="font-size:26px">Está na hora de te mimares?</div><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length ? `<button class="pk big" data-go="marcar" style="margin-top:12px">${ic('plus', 18)} Marcar nova visita</button>` : ''}
+    ${again(who)}
     ${up.length > 1 ? `<button class="lnk" data-go="marcacoes" style="margin:8px 0 0">+ ${up.length - 1} outra marcação ›</button>` : ''}
     ${due ? `<div class="notif"><div class="ic2">${bottle(false)}</div><div><b>Hora da manutenção!</b>${left ? `Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${esc(prize)} 💅` : `A tua próxima visita tem ${esc(prize)} 💅`}</div></div>` : ''}
     ${reviewForm(who)}${googleBox()}
@@ -457,6 +465,7 @@ function scrDone() {
     </div>
     ${dep ? `<p class="dep">Paga a caução de <b>${eur(l.price)}</b> por <b>MB Way</b> para o <b>${mbway()}</b>. Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<a class="wa big" ${calA(l)}>${ic('cal', 18)} Adicionar ao calendário</a>`}
+    <button type="button" class="alt big" data-story="marcada">${ic('ig', 18)} Partilhar na story</button>
     <button class="alt big" data-go="marcacoes">Ver as minhas marcações</button>
     <button class="lnk" data-go="inicio" style="margin-top:10px">Voltar ao início</button>
   </div>`;
@@ -495,9 +504,30 @@ function scrCartao(who, set, left, prize) {
     <div class="box"><div class="cl"><span>Nome</span><b>${esc(nome(who.first_name) + ' ' + nome(who.last_name))}</b></div>
       <div class="cl"><span>Visitas feitas</span><b>${visits}</b></div>
       <div class="cl"><span>Carimbos</span><b>${Math.min(who.stamps, N)}/${N}</b></div></div>
+    <button type="button" class="alt big" data-story="cartao">${ic('ig', 18)} Partilhar na story</button>
 ${refBox()}${pushBox()}
     <a class="ig" href="${IG}" target="_blank" rel="noopener">${ic('ig', 20)}Segue-nos no Instagram</a>
     <button class="alt big" id="out">${ic('out', 18)} Sair</button>`;
+}
+// imagem 1080×1920 para a story do Instagram. Não leva nome, dia nem hora: a story é pública.
+async function story(kind) {
+  const t = window.tr, W = 1080, H = 1920, cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const img = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
+  const fd = '"Bodoni Moda", Didot, Georgia, serif', fb = 'Jost, system-ui, sans-serif';
+  const [logo, mao] = await Promise.all([img('logo/khroma-preto.png'), img('desenhos/mao.webp'), document.fonts.load('700 90px "Bodoni Moda"').catch(() => 0), document.fonts.load('500 40px Jost').catch(() => 0)]);
+  const n = me ? Math.min(me.stamps, N - 1) : 0, done = kind === 'marcada', on = done ? N - 1 : n;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(48, 48, W - 96, H - 96);
+  const lw = 560; g.drawImage(logo, (W - lw) / 2, 250, lw, lw * logo.height / logo.width);
+  const text = (s, y, font, max) => { g.font = font; g.fillStyle = '#111'; g.textAlign = 'center'; const L = ['']; s.split(' ').forEach(w => { const x = (L[L.length - 1] + ' ' + w).trim(); if (g.measureText(x).width > max && L[L.length - 1]) L.push(w); else L[L.length - 1] = x; }); const lh = parseInt(font.match(/(\d+)px/)[1], 10) * 1.16; L.forEach((l, i) => g.fillText(l, W / 2, y + i * lh)); return y + L.length * lh; };
+  let y = text(done ? t('Unhas marcadas!') : n >= N - 1 ? t('A próxima visita tem -50%!') : n + '/' + N + ' ' + t('visitas'), 620, '700 92px ' + fd, 860);
+  const y0 = 700 + Math.max(0, y - 730), s = Math.min(1.02, (1610 - y0) / 890), x0 = (W - 835 * s) / 2 + 10;
+  NAILS.forEach((a, i) => { if (i >= on) return; g.save(); g.translate(x0, y0); g.scale(s, s); g.fillStyle = '#111'; g.fill(new Path2D(a.d)); g.translate(a.x, a.y); g.rotate(a.r * Math.PI / 180); g.strokeStyle = '#ffffffd9'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.w * .22, a.h * .3); g.quadraticCurveTo(a.w * .5, a.h * .42, a.w * .74, a.h * .2); g.stroke(); g.restore(); });
+  g.drawImage(mao, x0, y0, 835 * s, 890 * s);
+  if (on >= N - 1) [[800, 150, 40], [40, 325, 28], [740, 460, 26]].forEach(([a, b, r]) => { g.save(); g.translate(x0 + a * s, y0 + b * s); g.scale(r / 10, r / 10); g.fillStyle = '#111'; g.fill(new Path2D(STAR)); g.restore(); });
+  text('@nail.beauty_az', 1700, '600 46px ' + fb, 900); text('khroma-studio.github.io', 1762, '400 36px ' + fb, 900);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')), f = new File([blob], 'khroma-story.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e && e.name !== 'AbortError') throw e; } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Imagem guardada: publica-a na tua story');
 }
 const TABS = ['inicio', 'marcar', 'marcacoes', 'cartao'];
 function tabbar(who, up, ent) {
@@ -548,6 +578,8 @@ function bind(who) {
   const c = $('cli');
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = b.dataset.go; if (t === 'marcar') { ui.done = null; if (!ui.move) ui.step = ui.step || 1; } if (t !== 'marcar') ui.done = null; go(t); });
   c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; const ex = onlyExtras(ui.svcs); if (ex) toast('O nail art é um extra: junta-o a outro serviço.'); go('marcar', { step: ex ? 1 : 2 }); });
+  c.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.home = false; ui.svcs = b.dataset.rep.split(',').map(Number); ui.start = null; go('marcar', { step: 2 }); });
+  c.querySelectorAll('[data-story]').forEach(b => b.onclick = async () => { b.disabled = true; try { await story(b.dataset.story); } catch (e) { toast('Não foi possível criar a imagem. Tenta outra vez.'); } b.disabled = false; });
   // promo: roda sozinha
   clearInterval(window.__promoT);
   const pr = $('promo'); if (pr) { const dots = c.querySelectorAll('[data-dot]'), n = dots.length, upd = () => { const i = Math.round(pr.scrollLeft / pr.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }; pr.onscroll = upd; upd();
