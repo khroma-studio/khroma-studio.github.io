@@ -326,11 +326,11 @@ function reviewsBox() {
 }
 function promo(who, left, prize) {
   const s = [
-    { k: 'CARTÃO FIDELIDADE', t: who ? (left ? `Faltam ${left} visita${left > 1 ? 's' : ''} para teres ${prize}` : `A tua próxima visita tem ${prize}!`) : `A 6.ª visita tem ${prize}`, b: who ? 'Ver o meu cartão' : 'Começar', a: who ? 'data-go="cartao"' : 'data-go="marcar"' },
-    { k: 'NOVIDADES', t: (info.settings && info.settings.news_text) || 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
-    { k: 'MARCAÇÃO ONLINE', t: 'Marca em 1 minuto, a qualquer hora do dia', b: 'Marcar agora', a: 'data-go="marcar"' }
-  ];
-  return `<div class="promo" id="promo">${s.map(x => `<div class="ps"><span class="pk2">${x.k}</span><b>${esc(x.t)}</b>${x.link ? `<a class="pb" ${x.a}>${x.b} ›</a>` : `<button type="button" class="pb" ${x.a}>${x.b} ›</button>`}</div>`).join('')}</div>
+    { d: 'mao', k: 'CARTÃO FIDELIDADE', t: who ? (left ? `Faltam ${left} visita${left > 1 ? 's' : ''} para teres ${prize}` : `A tua próxima visita tem ${prize}!`) : `A 6.ª visita tem ${prize}`, b: who ? 'Ver o meu cartão' : 'Começar', a: who ? 'data-go="cartao"' : 'data-go="marcar"' },
+    { d: 's-nailart', k: 'NOVIDADES', t: (info.settings && info.settings.news_text) || 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
+    { d: 'v-agenda', k: 'MARCAÇÃO ONLINE', t: 'Marca em 1 minuto, a qualquer hora do dia', b: 'Marcar agora', a: 'data-go="marcar"' }
+  ].slice(who ? 0 : 1); // sem conta, o cartão já aparece logo acima
+  return `<div class="promo" id="promo">${s.map(x => `<div class="ps"><img class="pd" src="desenhos/${x.d}.webp" alt=""><span class="pk2">${x.k}</span><b>${esc(x.t)}</b>${x.link ? `<a class="pb" ${x.a}>${x.b} ›</a>` : `<button type="button" class="pb" ${x.a}>${x.b} ›</button>`}</div>`).join('')}</div>
     <div class="dots" aria-hidden="true">${s.map((_, i) => `<i data-dot="${i}"></i>`).join('')}</div>`;
 }
 // depois de 4 ou 5 estrelas: convite para avaliar também no Google
@@ -357,7 +357,7 @@ function loyStrip(who, left, prize) {
 function scrInicio(who, up, set, left, prize) {
   const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
   const ph = gal.length;
-  if (!who) return `<div class="hero${ph ? ' ph' : ''}">${ph ? `<img class="hbg" src="${esc(galUrl(gal[0].path))}" alt="${esc(gal[0].caption || '')}" fetchpriority="high">` : ''}<span class="kick">BEM-VINDA 💅</span><h2>${esc(set.name.split('|')[0].trim())}</h2><p class="muted">Marca a tua visita e junta carimbos. A 6.ª visita tem ${esc(prize)}.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
+  if (!who) return `<div class="hero${ph ? ' ph' : ''}">${ph ? `<img class="hbg" src="${esc(galUrl(gal[0].path))}" alt="${esc(gal[0].caption || '')}" fetchpriority="high">` : ''}<span class="kick">BEM-VINDA 💅</span><h2>As tuas unhas, com calma e detalhe</h2><p class="muted">Escolhe o serviço, o dia e a hora. Nós tratamos do resto.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
     ${loyStrip(null, 0, prize)}
     ${entryBox()}
     ${promo(null, left, prize)}

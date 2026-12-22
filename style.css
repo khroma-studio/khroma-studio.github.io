@@ -1035,3 +1035,9 @@ details.sg .sgb .sc{box-shadow:none}
 .hg .hb.sm b{flex:0 0 auto;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hg .hb.sm em{flex:none}
 .nso img{width:40px;height:40px;flex:none}
 .nso:has(img){grid-template-columns:22px 40px 1fr auto;padding:6px 12px}
+
+/* cartaz da página inicial com desenhos */
+.cliapp .ps{padding-right:37%}.cliapp .ps b{font-size:20px;line-height:1.22;max-width:none;margin-bottom:10px}
+.cliapp .ps::after,.cliapp .ps::before{display:none}
+.ps .pd{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:32%;height:86%;object-fit:contain;pointer-events:none}
+.cliapp .hero:not(.ph) .pk.big{margin-bottom:14px}@media(max-width:360px){.cliapp .segm button{font-size:14px;padding:0 8px}}
