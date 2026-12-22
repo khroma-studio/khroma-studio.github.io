@@ -593,7 +593,7 @@ function bind(who) {
       toast('Código aplicado 🎉'); await loadRef(); render(); };
     if (po) po.onclick = () => { po.disabled = true; pushOn(); };
     if (pf) pf.onclick = () => { pf.disabled = true; pushOff(); }; }
-  if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
+  if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); localStorage.removeItem(TK + '-lang'); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
   // avaliação
   c.querySelectorAll('[data-wjoin]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wjoin, true); });
   c.querySelectorAll('[data-wleave]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wleave, false); });

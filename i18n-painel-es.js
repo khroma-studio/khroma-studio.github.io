@@ -190,6 +190,8 @@ window.I18N_PAINEL = {
     'Segunda': 'Lunes', 'Quarta': 'Miércoles', 'Quinta': 'Jueves', 'Sexta': 'Viernes', 'Domingo': 'Domingo'
   },
   P: [
+    ['{x}: a hora de fecho tem de ser depois da de abertura', '{x}: la hora de cierre debe ser después de la de apertura'],
+    ['{x}: o almoço tem de ficar dentro do horário', '{x}: el almuerzo debe quedar dentro del horario'],
     ['{x}% vs. mês anterior', '{x}% vs. mes anterior'],
     ['{x} · mês anterior: {y}', '{x} · mes anterior: {y}'],
     ['{n} pontos', '{n} puntos'],

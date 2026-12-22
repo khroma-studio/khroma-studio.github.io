@@ -80,3 +80,4 @@ A app e o painel usam as mesmas letras (Bodoni Moda + Jost).
 4. Nada fora da margem e nenhum botão tapado, invisível ou da cor do fundo.
 5. Classes de CSS novas com o nome do bloco à frente (ex.: `.paint .pb`), para não estragarem outras partes.
 6. Testar com «reduzir movimento» ligado.
+7. Carregar em todos os botões e preencher todos os formulários, na app e no painel, também com erros de propósito e com os valores reais do estúdio (ex.: almoço 00:00–01:00). O aviso tem de dizer o que está errado.
