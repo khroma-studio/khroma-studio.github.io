@@ -113,6 +113,7 @@ window.I18N_ES = {
     'Esta marcação já foi tratada.': 'Esta reserva ya fue atendida.', 'Sem permissão. Entra com o email do estúdio.': 'Sin permiso.', 'Não foi possível ligar ao servidor. Tenta outra vez.': 'No fue posible conectar con el servidor. Inténtalo de nuevo.',
     'Esse telemóvel está em mais do que um cartão. Pede ao estúdio para te enviar o acesso.': 'Ese celular está en más de una tarjeta. Pide al estudio que te envíe el acceso.',
     'Não encontrámos esse email ou telemóvel. Se é a primeira vez, toca em «Sou nova cliente».': 'No encontramos ese email o celular. Si es tu primera vez, toca «Soy clienta nueva».',
+    'Fibra de vidro S': 'Uñas de fibra de vidrio S', 'Fibra de vidro M': 'Uñas de fibra de vidrio M', 'Fibra de vidro L': 'Uñas de fibra de vidrio L', 'Fibra de vidro XL': 'Uñas de fibra de vidrio XL', 'Aplicação completa em fibra de vidro, com forma à tua escolha.': 'Aplicación completa en fibra de vidrio, con la forma que elijas.', 'Cuidado completo dos pés: unhas, cutículas e hidratação, com verniz gel à escolha.': 'Cuidado completo de los pies: uñas, cutículas e hidratación, con el esmalte en gel que elijas.',
     'Verniz gel': 'Esmalte en gel', 'Gel com Fibra de Vidro': 'Gel con fibra de vidrio',
     'Cor resistente e brilhante sobre a unha natural, sem extensão.': 'Color resistente y brillante sobre la uña natural, sin extensión.',
     'Aplicação completa em gel, com forma à tua escolha.': 'Aplicación completa en gel, con la forma que elijas.',

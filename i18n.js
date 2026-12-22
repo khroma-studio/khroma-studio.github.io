@@ -128,6 +128,7 @@
     'Esse telemóvel está em mais do que um cartão. Pede ao estúdio para te enviar o acesso.': 'That mobile number is on more than one card. Ask the studio to send you access.',
     'Não encontrámos esse email ou telemóvel. Se é a primeira vez, toca em «Sou nova cliente».': 'We could not find that email or mobile number. If this is your first time, tap "I\'m a new client".',
     // serviços e outros
+    'Fibra de vidro S': 'Fibreglass nails S', 'Fibra de vidro M': 'Fibreglass nails M', 'Fibra de vidro L': 'Fibreglass nails L', 'Fibra de vidro XL': 'Fibreglass nails XL', 'Aplicação completa em fibra de vidro, com forma à tua escolha.': 'Full fibreglass application, in the shape of your choice.', 'Cuidado completo dos pés: unhas, cutículas e hidratação, com verniz gel à escolha.': 'Complete foot care: nails, cuticles and moisturising, with gel polish of your choice.',
     'Verniz gel': 'Gel polish', 'Gel com Fibra de Vidro': 'Fibreglass gel', 'Nail Art': 'Nail Art', 'Pedicure': 'Pedicure',
     'Cor resistente e brilhante sobre a unha natural, sem extensão.': 'Long-lasting, shiny colour on your natural nail, no extension.',
     'Aplicação completa em gel, com forma à tua escolha.': 'Full gel application, in the shape of your choice.',

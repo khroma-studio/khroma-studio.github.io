@@ -860,7 +860,7 @@ details.sg .sgb .sc{box-shadow:none}
 }
 
 /* ===== movimento extra no site das clientes ===== */
-.cliapp .tbar{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.75);box-shadow:0 16px 40px -18px #0007,inset 0 1px 0 rgba(255,255,255,.9)}
+.cliapp .tbar{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.75);box-shadow:0 16px 40px -18px #0007,inset 0 1px 0 rgba(255,255,255,.9)}
 .cliapp .gimg{overflow:hidden}
 .cliapp button.pk{position:relative;overflow:hidden;isolation:isolate}
 .cliapp button.pk::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:140%;aspect-ratio:1;border-radius:50%;background:#fff;transform:translate(-50%,-50%) scale(0);transition:transform .45s cubic-bezier(.22,.8,.3,1)}
@@ -1018,3 +1018,9 @@ details.sg .sgb .sc{box-shadow:none}
 .loy .un svg{display:block;width:30px;height:58px;overflow:visible}
 .loy .un path{fill:#ffffff14;stroke:#ffffff99;stroke-width:1.5}
 .loy .un.on path{fill:#fff;stroke:#fff}.loy .un.on .gl{fill:none;stroke:#111;stroke-width:1.6;stroke-linecap:round}
+
+/* desenhos dos ecrãs vazios */
+.vart{display:block;height:130px;width:auto;margin:6px auto 14px}.slots .vart{grid-column:1/-1;height:104px;margin:4px auto 6px}
+/* botão da lista de espera (estava branco sobre branco) e "Horário" escondido sem ligação */
+.cliapp .slots button.pk{background:#111;color:#fff;box-shadow:none;padding:0 18px}
+.sfc h4:has(+dl:empty){display:none}

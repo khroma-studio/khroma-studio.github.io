@@ -225,6 +225,8 @@ const SVI = (() => {
     return wrap(bottle);
   };
 })();
+// desenho para ecrãs vazios (desenhos/v-*.webp)
+const vart = n => `<img class="vart" src="desenhos/v-${n}.webp" alt="">`;
 // desenho de cada tipo de serviço (desenhos/s-*.webp), escolhido pelo nome; sem desenho próprio, usa o ícone de linha
 const svcArt = name => {
   const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -410,7 +412,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
       ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
         : `<div class="strip" id="strip">${strip.map(x => `<button type="button" class="dy ${x.cls} ${x.d === ui.day ? 'sel' : ''}" data-day="${x.d}" ${x.o ? '' : 'disabled'} aria-pressed="${x.d === ui.day}"><small>${WD[parse(x.d).getDay()]}</small><b>${parse(x.d).getDate()}</b><small>${MO[parse(x.d).getMonth()]}</small><i></i></button>`).join('')}</div>`}
-      <div class="slots" id="slots">${free.length ? (am.length ? `<p class="slh">Manhã</p>${pills(am)}` : '') + (pm.length ? `<p class="slh">Tarde</p>${pills(pm)}` : '') : (wlOn() && ok(ui.day) ? waitBox(who) : '<p class="muted" style="margin:0;grid-column:1/-1">Sem horas livres neste dia. Escolhe outro.</p>')}</div>
+      <div class="slots" id="slots">${free.length ? (am.length ? `<p class="slh">Manhã</p>${pills(am)}` : '') + (pm.length ? `<p class="slh">Tarde</p>${pills(pm)}` : '') : vart('ampulheta') + (wlOn() && ok(ui.day) ? waitBox(who) : '<p class="muted" style="margin:0;grid-column:1/-1">Sem horas livres neste dia. Escolhe outro.</p>')}</div>
       <div class="cta"><button class="alt" id="back" aria-label="Voltar">${ic('back', 18)}</button><button class="pk big" id="next2" ${ui.start != null ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   }
   // passo 3: resumo tipo recibo
@@ -461,10 +463,10 @@ function scrDone() {
   </div>`;
 }
 function scrMarcacoes(who, up) {
-  if (!who) return `<h2 class="sth">As minhas marcações</h2>${entryBox('Entra para veres, alterares ou cancelares as tuas marcações.')}`;
+  if (!who) return `<h2 class="sth">As minhas marcações</h2>${vart('caderno')}${entryBox('Entra para veres, alterares ou cancelares as tuas marcações.')}`;
   const h = who.history || [];
   return `<h2 class="sth">As minhas marcações</h2>
-    ${up.length ? up.map(b => nextCard(b)).join('') : `<div class="box center"><p class="muted" style="margin:0 0 10px">Não tens marcações futuras.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
+    ${up.length ? up.map(b => nextCard(b)).join('') : `<div class="box center">${vart('agenda')}<p class="muted" style="margin:0 0 10px">Não tens marcações futuras.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length ? `<p class="muted pol">${ic('info', 16)} Podes alterar ou cancelar até ${notice()} horas antes.</p>` : ''}
     ${(who.waitlist || []).length ? `<div class="box"><div class="sh"><h3>Lista de espera</h3></div><p class="muted" style="margin:0 0 6px">Se vagar uma hora num destes dias, recebes um email.</p>${who.waitlist.map(d => `<div class="cl"><b>${esc(nice(d))}</b><button type="button" class="alt" data-wleave="${d}">Sair</button></div>`).join('')}</div>` : ''}
     ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · -50%' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
@@ -718,7 +720,7 @@ if (db) {
       await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
       await Promise.all([refresh(), loadExtras(), loadTr()]); render();
     } catch (e) {
-      $('cli').innerHTML = `<div class="box center offl">${ic('info', 30)}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
+      $('cli').innerHTML = `<div class="box center offl">${vart('entornado')}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
       $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };
     } finally { clearTimeout(slow); }
   };
