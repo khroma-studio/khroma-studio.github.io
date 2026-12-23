@@ -143,7 +143,7 @@ window.I18N_PAINEL = {
     'Galeria de trabalhos': 'Galería de trabajos',
     'As fotos aparecem na app das clientes em "Os nossos trabalhos". Podes escolher várias de uma vez; são reduzidas automaticamente.': 'Las fotos aparecen en la app de las clientas en "Nuestros trabajos". Puedes elegir varias a la vez; se reducen automáticamente.',
     '+ Adicionar fotos': '+ Agregar fotos', 'Ainda sem fotos.': 'Aún sin fotos.', 'Legenda': 'Leyenda', 'Legenda guardada': 'Leyenda guardada',
-    'Passar os trabalhos para a galeria': 'Pasar los trabajos a la galería', 'Imprimir cartaz A5': 'Imprimir cartel A5', 'QR na mesa': 'QR en la mesa', 'Imprime e põe na mesa. A cliente lê uma vez e fica com o cartão e as marcações.': 'Imprime y ponlo en la mesa. La clienta lo lee una vez y queda con la tarjeta y las reservas.',
+    'Passar os trabalhos para a galeria': 'Pasar los trabajos a la galería', 'Trouxe uma amiga: -15%': 'Trajo a una amiga: -15%', 'Imprimir cartaz A5': 'Imprimir cartel A5', 'QR na mesa': 'QR en la mesa', 'Imprime e põe na mesa. A cliente lê uma vez e fica com o cartão e as marcações.': 'Imprime y ponlo en la mesa. La clienta lo lee una vez y queda con la tarjeta y las reservas.',
     'QR code da app da cliente': 'Código QR de la app de la clienta', 'QR indisponível': 'QR no disponible', 'Nome em ingles': 'Nombre en inglés',
     'Apagar esta foto da galeria?': '¿Borrar esta foto de la galería?', 'Apagar esta foto?': '¿Borrar esta foto?', '. As outras marcações ficam confirmadas sozinhas.': '. Las demás reservas se confirman solas.', 'Nail Art · caução': 'Nail Art · depósito', 'Foto apagada': 'Foto borrada',
     'https://maps.app.goo.gl/...': 'https://maps.app.goo.gl/...', 'Ex.: 939 226 238': 'Ej.: 939 226 238',
@@ -179,7 +179,7 @@ window.I18N_PAINEL = {
     'faturado (visitas feitas)': 'facturado (visitas hechas)', 'ainda por fazer': 'aún por hacer', 'visitas feitas': 'visitas hechas', 'valor médio por visita': 'valor medio por visita',
     'ocupação da agenda': 'ocupación de la agenda', 'faltas': 'faltas', 'clientes novas': 'clientas nuevas', 'Serviços mais procurados': 'Servicios más pedidos', '–': '–',
     'Sem marcações neste mês.': 'Sin reservas este mes.',
-    'O faturado conta só as visitas concluídas, com o preço registado (já com os -50% da 6.ª visita). Não substitui a faturação certificada.': 'Lo facturado cuenta solo las visitas completadas, con el precio registrado (ya con el -50% de la 6.ª visita). No sustituye la facturación certificada.',
+    'O faturado conta só as visitas concluídas, com o preço registado (já com os descontos). Não substitui a faturação certificada.': 'Lo facturado cuenta solo las visitas completadas, con el precio registrado (ya con los descuentos). No sustituye la facturación certificada.',
     // impressão
     'KHRÔMA · Nail & Beauty': 'KHRÔMA · Nail & Beauty', 'Agenda de': 'Agenda de', 'marcações · total previsto': 'reservas · total previsto', ' · total previsto': ' · total previsto',
     'Aguarda caução': 'Espera depósito', '6.ª visita: -50%': '6.ª visita: -50%',
@@ -190,6 +190,7 @@ window.I18N_PAINEL = {
     'Segunda': 'Lunes', 'Quarta': 'Miércoles', 'Quinta': 'Jueves', 'Sexta': 'Viernes', 'Domingo': 'Domingo'
   },
   P: [
+    ['Trouxe uma amiga: {x} (-15%)', 'Trajo a una amiga: {x} (-15%)'],
     ['Enquanto a galeria estiver vazia, a app mostra os {n} trabalhos que vieram com o site. Passa-os para aqui para os poderes apagar ou mudar a legenda.', 'Mientras la galería esté vacía, la app muestra los {n} trabajos que vinieron con el sitio. Pásalos aquí para poder borrarlos o cambiar la leyenda.'],
     ['A passar {n} de {n}…', 'Pasando {n} de {n}…'],
     ['{x}: a hora de fecho tem de ser depois da de abertura', '{x}: la hora de cierre debe ser después de la de apertura'],

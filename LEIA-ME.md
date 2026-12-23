@@ -102,3 +102,9 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 - A visita ocupa a agenda desde a saída (viagem de ida) até ao regresso (viagem de volta), por isso ninguém marca no estúdio nesse tempo.
 - Na agenda aparece «🏠 DOMICÍLIO», a morada e a hora a que tens de sair. Também podes marcar ao domicílio pelo painel (opção que aparece para as clientes autorizadas).
 - Para funcionar: corre uma vez `supabase/domicilio.sql` no SQL Editor e atualiza a função `confirmar-marcacao` (para o email mostrar a morada).
+
+## Traz uma amiga: 15% de desconto
+Quando a amiga nova vem à primeira visita (carregas em **Concluir**), quem a trouxe ganha 15% na marcação seguinte. O desconto entra sozinho, na app e no painel.
+- Um desconto por marcação. Não se junta aos 50% da 6.ª visita: valem os 50% e os 15% ficam guardados.
+- Se a marcação for cancelada ou a cliente faltar, o desconto volta para ela.
+- Para funcionar, corre uma vez `supabase/amiga-15.sql` no SQL Editor. Até lá, a app continua com o carimbo.

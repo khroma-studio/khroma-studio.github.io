@@ -382,7 +382,7 @@ const isConf = b => 'confirmed' in b ? !!b.confirmed : localConf().includes(b.id
 const toConfirm = () => bookings.filter(b => b.status === 'marcada' && b.day >= today() && !isConf(b)).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
 function confMsg(b) {
   const c = cli(b.client_id), s = bsv(b);
-  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}${b.home ? '\n🏠 Ao domicílio' + (c.address ? ': ' + c.address : '') : ''}\n💶 ${eur(b.price)}${b.discount ? ' (6.ª visita, -50%)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
+  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}${b.home ? '\n🏠 Ao domicílio' + (c.address ? ': ' + c.address : '') : ''}\n💶 ${eur(b.price)}${b.discount ? ' (6.ª visita, -50%)' : b.ref_pct ? ' (-15% por trazer uma amiga)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
 }
 const confLink = b => 'https://wa.me/' + encodeURIComponent(cli(b.client_id).phone) + '?text=' + encodeURIComponent(confMsg(b));
 async function markConf(id) {
@@ -425,7 +425,7 @@ function render() {
       ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
       ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
       <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc ? eur(b.price) : eur(s.price / 2 + Number(b.home_fee || 0))}</span>
-      ${!done && disc ? ' <span class="tag y">6.ª VISITA -50%</span>' : ''}
+      ${!done && disc ? ' <span class="tag y">6.ª VISITA -50%</span>' : b.ref_pct ? ` <span class="tag y">AMIGA -${b.ref_pct}%</span>` : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${b.reminder_sent_at ? ' <span class="tag pk">LEMBRETE ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
       ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -50%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
@@ -570,7 +570,7 @@ function renderClients() {
   $('archT').innerHTML = nArch || ui.arch ? `<button type="button" class="alt qb" id="archB">${ui.arch ? '← Voltar às clientes' : 'Arquivadas (' + nArch + ')'}</button>` : '';
   $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
     : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${c.email ? '' : ' <span class="tag">SEM EMAIL</span>'}${c.lang && c.lang !== 'pt' ? ` <span class="tag">${c.lang.toUpperCase()}</span>` : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
-      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? '<span class="tag y">PRÓXIMA -50%</span>' : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
+      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? '<span class="tag y">PRÓXIMA -50%</span>' : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -15%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
     : `<p class="muted">${ui.arch ? 'Sem clientes arquivadas.' : 'Nenhuma cliente encontrada.'}</p>`;
 }
 // Ficha de cliente: só tu vês (alergias aparecem também na agenda)
@@ -632,7 +632,7 @@ async function report() {
     ${chart}
     <h3 style="margin-top:18px">Serviços mais procurados</h3>
     ${top.length ? top.map(([n, v]) => `<div class="rbar"><div class="row" style="justify-content:space-between"><b>${esc(n)}</b><span class="muted">${v.n} marcação(ões)${v.v ? ' · ' + eur(v.v) : ''}</span></div><i style="width:${Math.max(4, v.n / max * 100)}%"></i></div>`).join('') : '<p class="muted">Sem marcações neste mês.</p>'}
-    <p class="muted" style="font-size:13px;margin-top:14px">O faturado conta só as visitas concluídas, com o preço registado (já com os -50% da 6.ª visita). Não substitui a faturação certificada.</p>`;
+    <p class="muted" style="font-size:13px;margin-top:14px">O faturado conta só as visitas concluídas, com o preço registado (já com os descontos). Não substitui a faturação certificada.</p>`;
 }
 document.addEventListener('submit', async e => {
   const f = e.target.closest('form.ficha[data-fid]'); if (!f) return; e.preventDefault();
@@ -776,7 +776,8 @@ $('panel').addEventListener('click', e => {
   else if (d.done) {
     const bk0 = bookings.find(x => x.id === d.done), cl0 = bk0 && clients.find(x => x.id === bk0.client_id);
     const fee0 = Number(bk0 && bk0.home_fee || 0), disc0 = !!(bk0 && cl0 && !bk0.discount && cl0.stamps >= N - 1);
-    const exp = bk0 ? Math.round((disc0 ? (Number(bk0.price) - fee0) / 2 + fee0 : Number(bk0.price)) * 100) / 100 : 0;
+    const full0 = bk0 ? Math.round((Number(bk0.price) - fee0) / (1 - (bk0.ref_pct || 0) / 100) * 100) / 100 : 0; // sem os 15% da amiga
+    const exp = bk0 ? Math.round((disc0 ? full0 / 2 + fee0 : Number(bk0.price)) * 100) / 100 : 0;
     const ans = prompt('Concluir esta visita?\n\nDá o carimbo (ou o desconto da 6.ª visita), desconta o stock e conta no resumo.\n\nValor a cobrar (€). Muda só se fizeste extras ou outro preço:', String(exp).replace('.', ','));
     if (ans === null) return;
     const val = Math.round(parseFloat(String(ans).replace(',', '.').replace(/[^\d.]/g, '')) * 100) / 100;
@@ -891,7 +892,7 @@ function info() {
   const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, fee = homeSel() ? Number(set.home_fee) || 0 : 0;
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nInfo').innerHTML = (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
-    + (disc ? `<b style="color:#111111">6.ª visita: ${eur(Math.round(s.price * 50) / 100 + fee)} (-50%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
+    + (disc ? `<b style="color:#111111">6.ª visita: ${eur(Math.round(s.price * 50) / 100 + fee)} (-50%)</b>` : c && c.ref_credits ? `<b style="color:#111111">Trouxe uma amiga: ${eur(Math.round(s.price * 85) / 100 + fee)} (-15%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
 }
 function setMode(m) {
   bk.mode = m; $('mOld').setAttribute('aria-pressed', m === 'old'); $('mNew').setAttribute('aria-pressed', m === 'new');
@@ -1010,7 +1011,7 @@ $('agPrint').onclick = () => {
   const total = list.filter(b => b.status !== 'faltou').reduce((t, b) => t + Number(b.price || 0), 0);
   const st = b => b.status === 'concluida' ? 'Concluída' : b.status === 'faltou' ? 'Faltou' : b.status === 'caucao' ? 'Aguarda caução' : '';
   $('printSheet').innerHTML = `<h1>${esc(set.name)}</h1><h2>Agenda de ${esc(longDay(d))}</h2>` + (list.length ? `<table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviços</th><th>Notas</th><th>€</th></tr></thead><tbody>${list.map(b => { const c = cli(b.client_id), s = bsv(b);
-    const notas = [b.home ? '🏠 Domicílio: ' + (c.address || 'sem morada') + ' (sai às ' + hm(b.start_min - (b.pre_min || 0)) + ')' : '', c.allergies ? '⚠ Alergias: ' + c.allergies : '', c.prefs || '', c.notes || '', b.discount || c.stamps >= N - 1 ? '6.ª visita: -50%' : '', st(b)].filter(Boolean);
+    const notas = [b.home ? '🏠 Domicílio: ' + (c.address || 'sem morada') + ' (sai às ' + hm(b.start_min - (b.pre_min || 0)) + ')' : '', c.allergies ? '⚠ Alergias: ' + c.allergies : '', c.prefs || '', c.notes || '', b.discount || c.stamps >= N - 1 ? '6.ª visita: -50%' : b.ref_pct ? 'Trouxe uma amiga: -15%' : '', st(b)].filter(Boolean);
     return `<tr><td class="h">${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</td><td><b>${esc(fullName(c))}</b><br>+${esc(c.phone)}</td><td>${esc(s.name)}</td><td>${notas.map(esc).join('<br>')}</td><td class="r">${eur(b.price)}</td></tr>`; }).join('')}</tbody></table><p class="tot"><b>${list.length}</b> marcaç${list.length > 1 ? 'ões' : 'ão'} · total previsto <b>${eur(total)}</b></p>` : '<p>Sem marcações neste dia.</p>');
   window.print();
 };

@@ -1117,3 +1117,7 @@ details.sg .sgb .sc{box-shadow:none}
 .cliapp .gimg{aspect-ratio:4/5}.cliapp .gal{grid-auto-columns:46%}
 @media(min-width:700px){.cliapp .gal{grid-auto-columns:30%}}
 .hero.ph{min-height:470px}.hero.ph .hbg{object-position:50% 0}
+
+/* desconto ganho por trazer uma amiga */
+.refw{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:12px 16px;border-radius:14px;background:#111;color:#fff}.refw b{font-size:17px}.refw span{font-size:14px;color:#ffffffcc}
+.nextc .tag.y{background:#fff;color:#111}
