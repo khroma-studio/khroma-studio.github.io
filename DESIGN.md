@@ -44,7 +44,7 @@ A app e o painel usam as mesmas letras (Bodoni Moda + Jost).
 ## 6. Componentes
 - **Botão principal (`button`):** em forma de pílula (999 px), fundo preto, texto branco, 44 px de altura mínima. **Botão secundário (`button.alt`):** fundo transparente com contorno de 1,5 px. Efeito de mola ao carregar.
 - **Caixas (`.box`):** fundo `--card`, cantos 20 px, sombra suave, 16 px de margem interior.
-- **Cartão fidelidade (`.lcard`):** 6 visitas; 5 carimbos e a 6.ª com −50% (`.st.off50`). Carimbos 3 por linha, barra de progresso (`.pbar`). Quando a próxima visita tem desconto, o cartão fica preto (`.win`).
+- **Cartão fidelidade (`.lcard`):** 6 visitas; 5 carimbos e a 6.ª com desconto (percentagem do painel) (`.st.off50`). Carimbos 3 por linha, barra de progresso (`.pbar`). Quando a próxima visita tem desconto, o cartão fica preto (`.win`).
 - **Calendário:** verde (livre), amarelo (poucas vagas), vermelho (cheio), cinzento (fechado).
 - **Números-resumo (`.kpi`):** número grande na letra de títulos, rótulo pequeno por baixo. O mais importante fica preto.
 - **Navegação em baixo (`.tbar`):** barra de vidro flutuante com botão central de "Marcar".

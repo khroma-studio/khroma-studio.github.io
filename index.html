@@ -5,12 +5,12 @@
 <script>if(/type=recovery/.test(location.hash))location.replace("estudio.html"+location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KHRÔMA · Nail &amp; Beauty · Andy Zanotty</title>
-<meta name="description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 6.ª visita tem 50% de desconto.">
+<meta name="description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 6.ª visita tem desconto.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:site_name" content="KHRÔMA · Nail &amp; Beauty">
 <meta property="og:title" content="KHRÔMA · Nail &amp; Beauty · Andy Zanotty">
-<meta property="og:description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 6.ª visita tem 50% de desconto.">
+<meta property="og:description" content="Marca a tua visita online, vê as horas livres e junta carimbos no cartão fidelidade. A 6.ª visita tem desconto.">
 <meta property="og:url" content="https://khroma-studio.github.io/">
 <meta property="og:image" content="https://khroma-studio.github.io/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -67,11 +67,12 @@
 <script src="common.js"></script>
 <script>
 {
-const { TRAB, svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
+const { loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
 try { const r0 = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); if (r0.length >= 4) localStorage.setItem('ref-code', r0); } catch (e) {}
+const PCT = () => loyalPct(info && info.settings); // desconto da 6.ª visita
 let refI = null, pushSt = null;
 // «traz uma amiga» com 15% (só depois de correr supabase/amiga-15.sql; até lá fica o texto do carimbo)
 const ref15 = () => !!(refI && 'credits' in refI);
@@ -301,7 +302,7 @@ const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d2"${dop('d2')}><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
   <details class="inf" data-k="d3"${dop('d3')}><summary>E se me atrasar?</summary><p>Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.</p></details>
   <details class="inf" data-k="d4"${dop('d4')}><summary>Quanto tempo demora?</summary><p>Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.</p></details>
-  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem 50% de desconto.</p></details>
+  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem ${PCT()}% de desconto.</p></details>
   <details class="inf" data-k="d6"${dop('d6')}><summary>Que cuidados devo ter depois?</summary><p>Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.</p></details>
   <details class="inf" data-k="d7"${dop('d7')}><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
 function nextCard(b) {
@@ -402,15 +403,15 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const steps = ['Serviço', 'Dia e hora', 'Confirmar'];
   const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
     ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(mv.service)}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
-  // 15% por ter trazido uma amiga: não se junta aos 50% da 6.ª visita (a base de dados faz a mesma conta)
+  // 15% por ter trazido uma amiga: não se junta ao desconto da 6.ª visita (a base de dados faz a mesma conta)
   const r15 = !disc && !mv && s && ref15() && refI.credits > 0, p15 = r15 ? Math.round(s.price * 85) / 100 : 0;
-  const price = s ? (disc ? s.price / 2 : r15 ? p15 : s.price) + s.fee : 0;
+  const price = s ? (disc ? lessPct(s.price, PCT()) : r15 ? p15 : s.price) + s.fee : 0;
   if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
     ${homeOn() ? `<div class="segm" role="group" aria-label="Onde" style="margin:0 0 12px"><button type="button" id="hmS" aria-pressed="${!ui.home}">No estúdio</button><button type="button" id="hmH" aria-pressed="${!!ui.home}">🏠 Ao domicílio${Number(set.home_fee) ? ' · +' + eur(set.home_fee) : ''}</button></div>` : ''}
     ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
     <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${sizeHelp()}${svcInner('pick')}</div>
     ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price + s.fee)}</b>${s.home ? ' (com deslocação)' : ''}</p>` : ''}
-    ${disc && s ? `<p class="disc"><span class="tag y">6.ª VISITA -50%</span> Pagas <b>${eur(s.price / 2 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : r15 ? `<p class="disc"><span class="tag y">AMIGA -15%</span> Pagas <b>${eur(p15 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
+    ${disc && s ? `<p class="disc"><span class="tag y">6.ª VISITA -${PCT()}%</span> Pagas <b>${eur(lessPct(s.price, PCT()) + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : r15 ? `<p class="disc"><span class="tag y">AMIGA -15%</span> Pagas <b>${eur(p15 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
     const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (!dayOpen(set, d)) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
@@ -480,7 +481,7 @@ function scrMarcacoes(who, up) {
     ${up.length ? up.map(b => nextCard(b)).join('') : `<div class="box center">${vart('agenda')}<p class="muted" style="margin:0 0 10px">Não tens marcações futuras.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length ? `<p class="muted pol">${ic('info', 16)} Podes alterar ou cancelar até ${notice()} horas antes.</p>` : ''}
     ${(who.waitlist || []).length ? `<div class="box"><div class="sh"><h3>Lista de espera</h3></div><p class="muted" style="margin:0 0 6px">Se vagar uma hora num destes dias, recebes um email.</p>${who.waitlist.map(d => `<div class="cl"><b>${esc(nice(d))}</b><button type="button" class="alt" data-wleave="${d}">Sair</button></div>`).join('')}</div>` : ''}
-    ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · -50%' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
+    ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · <span>com desconto</span>' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
 }
 function refBox() {
   if (!refI || !refI.code) return '';
@@ -500,10 +501,10 @@ function pushBox() {
   return `<div class="box"><h3>Avisos no telemóvel</h3><p class="muted" style="margin:0 0 10px">Recebe um aviso quando a tua marcação for confirmada e na véspera.</p>${body}</div>`;
 }
 function scrCartao(who, set, left, prize) {
-  if (!who) return `<h2 class="sth">Cartão fidelidade</h2>${card(set.name, 'O teu nome', 0)}<p class="muted center">A cada visita, um carimbo. A 6.ª visita tem ${esc(prize)}.</p>${entryBox()}`;
+  if (!who) return `<h2 class="sth">Cartão fidelidade</h2>${card(set.name, 'O teu nome', 0, PCT())}<p class="muted center">A cada visita, um carimbo. A 6.ª visita tem ${esc(prize)}.</p>${entryBox()}`;
   const visits = (who.history || []).filter(x => x.status === 'concluida').length;
   return `<h2 class="sth">O meu cartão</h2>
-    ${card(set.name, nome(who.first_name) + ' ' + nome(who.last_name), who.stamps)}
+    ${card(set.name, nome(who.first_name) + ' ' + nome(who.last_name), who.stamps, PCT())}
     <p class="center" style="margin:12px 0 0">${left ? `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para teres ${esc(prize)}` : `<b>A tua próxima visita tem ${esc(prize)}!</b>`}</p>
     <div class="box"><div class="cl"><span>Nome</span><b>${esc(nome(who.first_name) + ' ' + nome(who.last_name))}</b></div>
       <div class="cl"><span>Visitas feitas</span><b>${visits}</b></div>
@@ -523,7 +524,7 @@ async function story(kind) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(48, 48, W - 96, H - 96);
   const lw = 560; g.drawImage(logo, (W - lw) / 2, 250, lw, lw * logo.height / logo.width);
   const text = (s, y, font, max) => { g.font = font; g.fillStyle = '#111'; g.textAlign = 'center'; const L = ['']; s.split(' ').forEach(w => { const x = (L[L.length - 1] + ' ' + w).trim(); if (g.measureText(x).width > max && L[L.length - 1]) L.push(w); else L[L.length - 1] = x; }); const lh = parseInt(font.match(/(\d+)px/)[1], 10) * 1.16; L.forEach((l, i) => g.fillText(l, W / 2, y + i * lh)); return y + L.length * lh; };
-  let y = text(done ? t('Unhas marcadas!') : n >= N - 1 ? t('A próxima visita tem -50%!') : n + '/' + N + ' ' + t('visitas'), 620, '700 92px ' + fd, 860);
+  let y = text(done ? t('Unhas marcadas!') : n >= N - 1 ? t(`A próxima visita tem -${PCT()}%!`) : n + '/' + N + ' ' + t('visitas'), 620, '700 92px ' + fd, 860);
   const y0 = 700 + Math.max(0, y - 730), s = Math.min(1.02, (1610 - y0) / 890), x0 = (W - 835 * s) / 2 + 10;
   NAILS.forEach((a, i) => { if (i >= on) return; g.save(); g.translate(x0, y0); g.scale(s, s); g.fillStyle = '#111'; g.fill(new Path2D(a.d)); g.translate(a.x, a.y); g.rotate(a.r * Math.PI / 180); g.strokeStyle = '#ffffffd9'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.w * .22, a.h * .3); g.quadraticCurveTo(a.w * .5, a.h * .42, a.w * .74, a.h * .2); g.stroke(); g.restore(); });
   g.drawImage(mao, x0, y0, 835 * s, 890 * s);

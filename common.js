@@ -18,7 +18,7 @@ window.U = (() => {
   const eur = v => { const t = (Math.round(Number(v) * 100) / 100).toLocaleString(ES ? 'es-MX' : EN ? 'en-GB' : 'pt-PT', { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }); return EN || ES ? '€' + t : t + '\u00a0€'; };
   const N = 6;
   const bottle = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="7" rx="1.5" fill="${on ? '#111' : '#111'}"/><path d="M6 11a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="${on ? '#111' : '#11111155'}"/><rect x="8" y="12" width="3" height="6" rx="1.5" fill="#ffffff88"/></svg>`;
-  // cartão fidelidade em forma de mão: cada visita pinta uma unha, a 6.ª é o -50%
+  // cartão fidelidade em forma de mão: cada visita pinta uma unha, a 6.ª é o desconto
   // desenho em desenhos/mao.webp; aqui estão os contornos das unhas (polegar ao mindinho), a cutícula e a direção da ponta
   const NAILS = [
     { x: 143, y: 485, r: -144, x0: -2, w: 119, h: 30, d: 'M55 413C53 414 52 415 51 416C49 418 48 419 48 421C48 423 48 425 48 427C48 429 49 431 50 433C51 435 52 437 53 439C54 441 55 443 57 445C58 447 60 449 61 451C63 453 65 455 66 457C68 459 70 461 72 463C74 465 76 467 78 469C80 471 82 472 84 474C86 476 88 477 90 479C92 480 94 482 96 483C98 485 100 486 102 487C104 489 106 490 108 491C110 492 112 493 114 494C116 495 118 496 120 497C122 497 124 498 126 497C128 497 130 496 132 495C134 494 135 493 137 491C138 489 139 487 140 485C141 483 142 481 142 479C143 477 143 475 143 473C144 471 143 469 143 467C143 465 142 463 141 461C140 459 139 457 138 455C136 453 134 451 133 449C131 448 129 446 127 444C125 443 123 441 121 440C119 438 117 437 115 435C113 434 111 433 109 432C107 430 105 429 103 428C101 427 99 426 97 424C95 423 93 422 91 421C89 420 87 419 85 419C83 418 81 417 79 416C77 415 75 415 73 414C71 414 69 413 67 413C65 413 63 412 61 412C59 412 57 413 55 413Z' },
@@ -27,21 +27,24 @@ window.U = (() => {
     { x: 248, y: 80, r: -144, x0: -2, w: 103, h: 25, d: 'M172 18C172 19 170 20 169 21C168 22 167 23 167 24C166 26 166 27 167 29C167 31 168 32 168 34C169 36 170 37 171 39C172 41 173 42 174 44C175 46 176 47 178 49C179 51 180 52 182 54C183 56 185 57 186 59C188 60 190 62 191 63C193 65 194 66 196 68C198 69 199 71 201 72C203 73 204 75 206 76C208 77 209 78 211 79C213 80 214 81 216 82C218 83 219 83 221 84C223 85 224 85 226 85C228 86 229 86 231 86C233 86 234 86 236 86C238 85 239 85 241 84C242 83 244 82 245 81C246 80 247 79 248 78C249 76 249 75 249 73C249 71 249 70 248 68C247 66 247 65 246 63C245 61 243 60 242 58C241 56 239 55 238 53C236 52 235 50 233 49C231 47 230 46 228 44C226 43 225 42 223 40C221 39 220 38 218 37C216 36 215 35 213 33C211 32 210 31 208 30C206 29 205 28 203 27C201 27 200 26 198 25C196 24 195 23 193 23C191 22 190 21 188 21C186 20 185 19 183 19C181 19 180 18 178 18C176 18 174 18 173 18C172 18 173 18 172 18Z' },
     { x: 412, y: 104, r: -140, x0: -1, w: 90, h: 20, d: 'M349 47C348 47 347 47 346 48C345 49 345 49 345 50C345 51 345 53 345 54C345 55 346 57 346 58C347 59 347 61 348 62C349 63 350 65 350 66C351 67 352 69 353 70C354 71 355 73 356 74C357 75 358 77 359 78C360 79 361 81 362 82C364 83 365 85 366 86C367 87 369 89 370 90C371 91 373 93 374 94C375 95 377 96 378 97C379 98 381 99 382 100C383 101 385 102 386 103C387 104 389 104 390 105C391 105 393 106 394 106C395 107 397 107 398 107C399 107 401 107 402 107C403 107 405 107 406 106C407 106 408 105 409 104C410 104 410 103 410 101C411 100 411 99 411 98C411 97 410 95 410 94C409 93 408 91 408 90C407 89 406 87 405 86C404 85 403 83 401 82C400 81 399 79 398 78C397 77 395 75 394 74C393 73 391 71 390 70C389 69 387 68 386 67C385 66 383 65 382 63C381 62 379 61 378 60C377 60 375 59 374 58C373 57 371 56 370 55C369 54 367 53 366 53C365 52 363 51 362 50C361 50 359 49 358 48C357 48 355 47 354 47C353 46 351 46 350 46C349 46 349 46 349 47Z' }];
   const STAR = 'M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z';
-  const hand = stamps => {
+  const hand = (stamps, pct = 50) => {
     const star = (x, y, s, d) => `<path class="hs" style="--d:${d}s" transform="translate(${x} ${y}) scale(${s})" d="${STAR}"/>`;
     return `<svg class="hand" viewBox="0 0 835 890" aria-hidden="true"><defs>${NAILS.map((n, i) => `<clipPath id="nc${i}"><path d="${n.d}"/></clipPath>`).join('')}</defs>
       ${NAILS.map((n, i) => i < stamps ? `<g clip-path="url(#nc${i})" style="--i:${i}"><g transform="translate(${n.x} ${n.y}) rotate(${n.r})"><rect class="nf" x="${n.x0}" y="${-n.h}" width="${n.w}" height="${n.h * 2}"/><path class="ng" d="M${Math.round(n.w * .22)} ${Math.round(n.h * .3)}Q${Math.round(n.w * .5)} ${Math.round(n.h * .42)} ${Math.round(n.w * .74)} ${Math.round(n.h * .2)}"/></g></g>` : '').join('')}
       <image href="desenhos/mao.webp" width="835" height="890"/>
-      <g class="hp"><circle cx="505" cy="575" r="82"/><circle class="hr" cx="505" cy="575" r="72"/><text x="505" y="591">-50%</text></g>
+      <g class="hp"><circle cx="505" cy="575" r="82"/><circle class="hr" cx="505" cy="575" r="72"/><text x="505" y="591">-${pct}%</text></g>
       ${stamps >= N - 1 ? star(40, 330, 3, 0) + star(480, 60, 2.6, .5) + star(700, 300, 3.4, .9) + star(200, 760, 2.4, 1.3) : ''}</svg>`;
   };
-  const card = (studio, name, stamps) => {
+  // desconto da 6.ª visita, das definições (50 até correr supabase/sexta-visita-25.sql)
+  const loyalPct = set => Number(set && set.loyal_pct) || 50;
+  const lessPct = (price, pct) => Math.round(Number(price) * (100 - pct)) / 100;
+  const card = (studio, name, stamps, pct = 50) => {
     const next = stamps >= N - 1;
     return `<div class="lcard${next ? ' win' : ''}" aria-label="Cartão fidelidade: ${stamps} de ${N} visitas">
       <img class="khc" src="logo/khroma-preto.webp" alt="${esc(studio)}" width="900" height="323"><div class="cn">${esc(name)}</div>
-      ${hand(stamps)}
+      ${hand(stamps, pct)}
       <div class="pbar" aria-hidden="true"><i style="width:${Math.round(Math.min(stamps, N - 1) / (N - 1) * 100)}%"></i></div>
-      <div class="ft"><span>${Math.min(stamps, N)}/${N} visitas</span><span class="prize">${next ? 'Próxima: -50%!' : '6.ª visita -50%'}</span></div>
+      <div class="ft"><span>${Math.min(stamps, N)}/${N} visitas</span><span class="prize">${next ? `Próxima: -${pct}%!` : `6.ª visita -${pct}%`}</span></div>
     </div>`;
   };
   let tt;
@@ -152,5 +155,5 @@ window.U = (() => {
   };
   // trabalhos do estúdio que vêm com o site: aparecem enquanto a galeria do painel estiver vazia
   const TRAB = ['Preto com relevo', 'Traços a preto e branco', 'Bordô clássico', 'Viagem a Itália', 'País das Maravilhas', 'Azul com relevo', 'Estrelas e brilhantes', 'Bordô e dourado', 'Ondas em preto e dourado', 'Francesa com flor', 'Natal', 'Azul e prata', 'Traços a preto e branco', 'Estrelas e brilhantes', 'Viagem a Itália', 'Natal'].map((caption, i) => ({ path: 'trabalhos/' + pad(i + 1) + '.webp', caption }));
-  return { TRAB, svcKind, NAILS, STAR, hand, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
+  return { loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, hand, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
 })();

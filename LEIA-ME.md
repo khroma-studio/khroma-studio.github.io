@@ -1,7 +1,7 @@
 # Marcações + cartão fidelidade
 
 Duas páginas:
-- **index.html** – app da cliente (o QR da mesa aponta para aqui): registo, cartão de 6 visitas (6.ª com 50%), marcações.
+- **index.html** – app da cliente (o QR da mesa aponta para aqui): registo, cartão de 6 visitas (6.ª com desconto), marcações.
 - **estudio.html** – painel do estúdio (só com o teu email e palavra-passe): agenda, concluir visitas, faltas, avisos por WhatsApp, todas as clientes, serviços, preços e horário.
 
 Os dados ficam numa base de dados Supabase **tua**. Uma hora marcada desaparece logo para todas as outras pessoas, e o tempo que o serviço dura fica bloqueado.
@@ -28,7 +28,7 @@ Qualquer alojamento de páginas estáticas serve (GitHub Pages, Netlify, Cloudfl
 - Duas marcações nunca se sobrepõem (mesmo que duas clientes carreguem ao mesmo tempo).
 - Cada serviço ocupa o seu tempo; não se marca no almoço, ao domingo, fora do horário nem no passado.
 - Cada cliente só vê o seu próprio cartão; no máximo 2 marcações futuras por cliente.
-- 9 carimbos → a marcação seguinte sai a 50% e, ao concluir, o cartão recomeça.
+- 5 carimbos → a marcação seguinte leva o desconto da 6.ª visita e, ao concluir, o cartão recomeça.
 
 ## App no telemóvel da cliente
 A página da cliente instala-se como app (ícone AZ, ecrã inteiro, sem barra do browser):
@@ -86,7 +86,7 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 
 ## Vários serviços na mesma marcação
 - A cliente pode escolher até 4 serviços na mesma marcação (por exemplo, gelinho + nail art).
-- A marcação dura a soma dos tempos e custa a soma dos preços. Na 6.ª visita, os 50% de desconto são sobre o total.
+- A marcação dura a soma dos tempos e custa a soma dos preços. Na 6.ª visita, o desconto é sobre o total.
 - O painel, o email de confirmação, o lembrete e o stock mostram e contam todos os serviços.
 - Para funcionar, corre uma vez `supabase/varios-servicos.sql` no SQL Editor. Até lá, a app continua a deixar escolher só um serviço.
 - Para os emails mostrarem todos os serviços, atualiza também a função `confirmar-marcacao` (Edge Functions → confirmar-marcacao → Code → cola o novo `index.ts` → Deploy updates).
@@ -105,6 +105,10 @@ Para funcionar, corre uma vez `supabase/alterar-horario.sql` no SQL Editor.
 
 ## Traz uma amiga: 15% de desconto
 Quando a amiga nova vem à primeira visita (carregas em **Concluir**), quem a trouxe ganha 15% na marcação seguinte. O desconto entra sozinho, na app e no painel.
-- Um desconto por marcação. Não se junta aos 50% da 6.ª visita: valem os 50% e os 15% ficam guardados.
+- Um desconto por marcação. Não se junta ao desconto da 6.ª visita: vale o da 6.ª e os 15% ficam guardados.
 - Se a marcação for cancelada ou a cliente faltar, o desconto volta para ela.
 - Para funcionar, corre uma vez `supabase/amiga-15.sql` no SQL Editor. Até lá, a app continua com o carimbo.
+
+## Desconto da 6.ª visita
+A percentagem muda-se no painel, em **Estúdio → Serviços → Estúdio e cartão**. As 6.ªs visitas já marcadas ficam com o preço que a cliente viu.
+- Para funcionar: atualiza a função `confirmar-marcacao` e corre uma vez `supabase/sexta-visita-25.sql` (depois de `supabase/amiga-15.sql`).
