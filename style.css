@@ -1121,3 +1121,16 @@ details.sg .sgb .sc{box-shadow:none}
 /* desconto ganho por trazer uma amiga */
 .refw{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:12px 16px;border-radius:14px;background:#111;color:#fff}.refw b{font-size:17px}.refw span{font-size:14px;color:#ffffffcc}
 .nextc .tag.y{background:#fff;color:#111}
+
+/* cartão do brinde */
+.gift{margin:18px 0;padding:20px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px #111,0 18px 34px -18px #0005}
+.gift .gh{display:flex;align-items:center;justify-content:space-between;gap:12px}.gift h3{font-size:32px;margin:0}.gift .gh span{font:600 20px/1 var(--fd)}
+.gift .gh img{width:104px;height:auto;margin:-6px -4px 0 0}
+.gift .gg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;margin:14px 0 16px}
+.gift i{display:block;text-align:center;font-style:normal}.gift i img{display:block;width:min(56px,82%);height:auto;margin:0 auto}
+.gift i:not(.on) img{opacity:.42}.gift i small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#666}.gift i.on small{color:#111}
+.gift p{margin:0;font-size:16px;line-height:1.4}.gift p+p{margin-top:6px;font-size:14px}
+.gift.win{background:#111;color:#fff;box-shadow:0 18px 34px -18px #000a}.gift.win h3,.gift.win .gh span,.gift.win i.on small{color:#fff}.gift.win .muted,.gift.win i small{color:#ffffffb3}
+.gift.win .gh img{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}.gift.win i:not(.on) img{opacity:.28}
+@media (prefers-reduced-motion:no-preference){.view.enter .gift i.on img{animation:gpop .34s calc(.2s + var(--i)*.05s) cubic-bezier(.22,1,.36,1) both}}
+@keyframes gpop{from{opacity:0;transform:translateY(-10px) scale(.9)}to{opacity:1;transform:none}}

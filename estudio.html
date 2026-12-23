@@ -213,6 +213,7 @@
       <h3>Estúdio e cartão</h3>
         <label for="sName">Nome do estúdio</label><input id="sName">
         <label for="sPrize">Desconto na 6.ª visita (%)</label><input id="sPrize" type="number" inputmode="numeric" min="5" max="90" step="1">
+        <label for="sGift">Brinde ao fim de (visitas seguidas, sem faltas)</label><input id="sGift" type="number" inputmode="numeric" min="3" max="24" step="1">
         <label for="sDays">Aviso de manutenção ao fim de (dias)</label><input id="sDays" type="number" min="7" max="60">
         <p class="muted" style="margin:4px 0 0;font-size:13px">Passados estes dias sem marcação, a cliente aparece em <b>Avisar na hora certa</b>.</p>
         <button class="pk" data-save style="width:100%;margin-top:16px">Guardar</button>
@@ -261,6 +262,14 @@ let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings
 const toMin = v => { const [h, m] = (v || '0:0').split(':').map(Number); return h * 60 + m; };
 const cliUrl = new URL('./', location.href).href;
 
+// brinde à 12.ª visita seguida sem faltas (supabase/brinde.sql)
+let gifts = {};
+const giftNext = c => !!set.gift_goal && (gifts[c.id] || 0) % set.gift_goal === set.gift_goal - 1;
+// esta marcação é a do brinde? por fazer: a primeira de quem só tem mais uma pela frente; feita: a última visita de quem completou
+const isGift = b => { const G = set.gift_goal, c = cli(b.client_id); if (!G || !c) return false;
+  const key = x => x.day + String(x.start_min).padStart(4, '0'), mine = bookings.filter(x => x.client_id === b.client_id);
+  if (b.status === 'marcada' || b.status === 'caucao') return giftNext(c) && !mine.some(x => (x.status === 'marcada' || x.status === 'caucao') && x.day >= today() && key(x) < key(b));
+  return b.status === 'concluida' && gifts[c.id] > 0 && gifts[c.id] % G === 0 && !mine.some(x => x.status === 'concluida' && key(x) > key(b)); };
 async function loadAll() {
   const ms = ui.agYm + '-01', me = iso(new Date(+ui.agYm.slice(0, 4), +ui.agYm.slice(5, 7), 0));
   const a7 = iso(addD(new Date(), -7)), a60 = iso(addD(new Date(), 365));
@@ -284,6 +293,7 @@ async function loadAll() {
   try { const w = await db.from('waitlist').select('*').gte('day', today()).is('notified_at', null).order('created_at'); waitl = w.error ? [] : w.data || []; } catch (e) { waitl = []; }
   const fl = await db.from('bookings').select('client_id,day').eq('status', 'faltou');
   faltasAll = fl.error ? [] : fl.data || [];
+  gifts = {}; if (set.gift_goal) try { const g = await db.rpc('gift_counts'); (g.data || []).forEach(x => gifts[x.client_id] = x.n); } catch (e) {}
   const pd = await db.from('bookings').select('id,day').eq('status', 'marcada').lt('day', today()).order('day'); pend = pd.error ? [] : pd.data || [];
 }
 // email em minúsculas; telemóvel só algarismos, com 351 à frente (como no registo)
@@ -426,7 +436,7 @@ function render() {
       ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
       ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
       <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc || b.discount ? eur(b.price) : eur(lessPct(s.price, PCT()) + Number(b.home_fee || 0))}</span>
-      ${!done && disc ? ` <span class="tag y">6.ª VISITA -${bPct(b)}%</span>` : b.ref_pct ? ` <span class="tag y">AMIGA -${b.ref_pct}%</span>` : ''}
+      ${!done && disc ? ` <span class="tag y">6.ª VISITA -${bPct(b)}%</span>` : b.ref_pct ? ` <span class="tag y">AMIGA -${b.ref_pct}%</span>` : ''}${isGift(b) ? ' <span class="tag y">🎁 BRINDE</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${b.reminder_sent_at ? ' <span class="tag pk">LEMBRETE ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
       ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -${bPct(b)}%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
@@ -571,7 +581,7 @@ function renderClients() {
   $('archT').innerHTML = nArch || ui.arch ? `<button type="button" class="alt qb" id="archB">${ui.arch ? '← Voltar às clientes' : 'Arquivadas (' + nArch + ')'}</button>` : '';
   $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
     : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${c.email ? '' : ' <span class="tag">SEM EMAIL</span>'}${c.lang && c.lang !== 'pt' ? ` <span class="tag">${c.lang.toUpperCase()}</span>` : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
-      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -15%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
+      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${set.gift_goal ? ` <span class="tag${giftNext(c) ? ' y' : ''}">🎁 ${(gifts[c.id] || 0) % set.gift_goal}/${set.gift_goal}</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -15%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
     : `<p class="muted">${ui.arch ? 'Sem clientes arquivadas.' : 'Nenhuma cliente encontrada.'}</p>`;
 }
 // Ficha de cliente: só tu vês (alergias aparecem também na agenda)
@@ -706,7 +716,7 @@ $('rPrev').onclick = () => { repYm = ymAdd(repYm, -1); report(); };
 $('rNext').onclick = () => { repYm = ymAdd(repYm, 1); report(); };
 
 function fillSettings() {
-  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set);
+  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sGift').value = set.gift_goal || 12; $('sGift').disabled = !('gift_goal' in set);
   $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
   fillWeek();
   $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);
@@ -779,7 +789,8 @@ $('panel').addEventListener('click', e => {
     const fee0 = Number(bk0 && bk0.home_fee || 0), disc0 = !!(bk0 && cl0 && !bk0.discount && cl0.stamps >= N - 1);
     const full0 = bk0 ? Math.round((Number(bk0.price) - fee0) / (1 - (bk0.ref_pct || 0) / 100) * 100) / 100 : 0; // sem os 15% da amiga
     const exp = bk0 ? Math.round((disc0 ? lessPct(full0, PCT()) + fee0 : Number(bk0.price)) * 100) / 100 : 0;
-    const ans = prompt('Concluir esta visita?\n\nDá o carimbo (ou o desconto da 6.ª visita), desconta o stock e conta no resumo.\n\nValor a cobrar (€). Muda só se fizeste extras ou outro preço:', String(exp).replace('.', ','));
+    const gift0 = bk0 && isGift(bk0);
+    const ans = prompt('Concluir esta visita?\n\n' + (gift0 ? '🎁 É a visita do brinde: entrega o presente à cliente!\n\n' : '') + 'Dá o carimbo (ou o desconto da 6.ª visita), desconta o stock e conta no resumo.\n\nValor a cobrar (€). Muda só se fizeste extras ou outro preço:', String(exp).replace('.', ','));
     if (ans === null) return;
     const val = Math.round(parseFloat(String(ans).replace(',', '.').replace(/[^\d.]/g, '')) * 100) / 100;
     if (!(val >= 0)) return toast('Valor inválido');
@@ -969,6 +980,7 @@ $('save').onclick = () => act(async () => {
   let hrs = { open_min: toMin($('sOpen').value), close_min: toMin($('sClose').value), lunch_start: toMin($('sL1').value), lunch_end: toMin($('sL2').value) };
   if ('week' in set) { const w = readWeek(); if (w.error) return { error: { claro: w.error } }; hrs = w.hrs; }
   const r = await db.from('settings').update({ name: $('sName').value.trim() || set.name, reminder_days: Math.max(7, +$('sDays').value || 21), ...('loyal_pct' in set ? { loyal_pct: Math.min(90, Math.max(5, Math.round(+$('sPrize').value) || set.loyal_pct)), prize: Math.min(90, Math.max(5, Math.round(+$('sPrize').value) || set.loyal_pct)) + '% de desconto' } : {}),
+    ...('gift_goal' in set ? { gift_goal: Math.min(24, Math.max(3, Math.round(+$('sGift').value) || set.gift_goal)) } : {}),
     ...hrs, ...('buffer_min' in set ? { buffer_min: Math.min(60, Math.max(0, Math.round(+$('sBuf').value || 0))) } : {}) }).eq('id', 1);
   if (r.error) return r;
   const rows = [...$('svcs').querySelectorAll('.svc')].map((el, i) => { const v = f => el.querySelector(`[data-f=${f}]`).value; const t = {}; ['name_en', 'description_en', 'name_es', 'description_es'].forEach(k => { const e = el.querySelector(`[data-f=${k}]`); if (e) t[k] = e.value.trim(); }); return { id: el.dataset.id ? +el.dataset.id : null, name: v('name').trim(), description: v('description').trim(), minutes: +v('minutes'), price: +v('price'), ord: i + 1, ...t }; }).filter(x => x.name);

@@ -92,6 +92,22 @@ async function loadRef() {
     } else if (saved && refI && !refI.can_apply) { try { localStorage.removeItem('ref-code'); } catch (e) {} }
   } catch (e) { refI = null; }
 }
+// cartão «Brinde» (só depois de correr supabase/brinde.sql): visitas seguidas sem faltas
+let giftN = null;
+const giftG = () => Number(info && info.settings && info.settings.gift_goal) || 0;
+async function loadGift() {
+  giftN = null; if (!giftG() || !token || !me) return;
+  try { const r = await db.rpc('my_gift', { p_token: token }); giftN = r.error ? null : Number(r.data) || 0; } catch (e) {}
+}
+function giftCard(who) {
+  const G = giftG(); if (!G || (who && giftN === null)) return '';
+  const n = who ? giftN : 0, won = n > 0 && n % G === 0, k = won ? G : n % G, left = G - k, dark = won || left === 1; // no cartão preto, os presentes ganhos ficam a branco
+  const msg = won ? '<b>Ganhaste o teu brinde!</b> Na próxima visita começa um cartão novo.' : who && left === 1 ? '<b>A tua próxima visita tem brinde!</b>' : who && k ? `Faltam <b>${left}</b> visitas seguidas para o teu brinde` : `Faz <b>${G}</b> visitas seguidas, sem faltas, e ganha um brinde`;
+  return `<section class="gift${dark ? ' win' : ''}" aria-label="Brinde: ${k} de ${G} visitas seguidas">
+    <div class="gh"><div><h3>Brinde</h3><span>${k}/${G}</span></div><img src="desenhos/p-aberto.webp" alt="" width="380" height="391"></div>
+    <div class="gg" aria-hidden="true">${Array.from({ length: G }, (_, i) => `<i class="${i < k ? 'on' : ''}" style="--i:${i}"><img src="desenhos/p-${i < k && !dark ? 'preto' : 'branco'}.webp" alt="" width="150" height="170"><small>${i + 1}</small></i>`).join('')}</div>
+    <p>${msg}</p><p class="muted">Se faltares a uma marcação, a contagem recomeça. Cancelar a tempo não conta como falta.</p></section>`;
+}
 async function loadPush() {
   pushSt = null; if (!me) return;
   if (!pushOK()) { pushSt = /iphone|ipad/i.test(navigator.userAgent) ? 'ios' : 'no'; return; }
@@ -501,11 +517,12 @@ function pushBox() {
   return `<div class="box"><h3>Avisos no telemóvel</h3><p class="muted" style="margin:0 0 10px">Recebe um aviso quando a tua marcação for confirmada e na véspera.</p>${body}</div>`;
 }
 function scrCartao(who, set, left, prize) {
-  if (!who) return `<h2 class="sth">Cartão fidelidade</h2>${card(set.name, 'O teu nome', 0, PCT())}<p class="muted center">A cada visita, um carimbo. A 6.ª visita tem ${esc(prize)}.</p>${entryBox()}`;
+  if (!who) return `<h2 class="sth">Cartão fidelidade</h2>${card(set.name, 'O teu nome', 0, PCT())}<p class="muted center">A cada visita, um carimbo. A 6.ª visita tem ${esc(prize)}.</p>${giftCard(null)}${entryBox()}`;
   const visits = (who.history || []).filter(x => x.status === 'concluida').length;
   return `<h2 class="sth">O meu cartão</h2>
     ${card(set.name, nome(who.first_name) + ' ' + nome(who.last_name), who.stamps, PCT())}
     <p class="center" style="margin:12px 0 0">${left ? `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para teres ${esc(prize)}` : `<b>A tua próxima visita tem ${esc(prize)}!</b>`}</p>
+    ${giftCard(who)}
     <div class="box"><div class="cl"><span>Nome</span><b>${esc(nome(who.first_name) + ' ' + nome(who.last_name))}</b></div>
       <div class="cl"><span>Visitas feitas</span><b>${visits}</b></div>
       <div class="cl"><span>Carimbos</span><b>${Math.min(who.stamps, N)}/${N}</b></div></div>
@@ -751,7 +768,7 @@ function cal(x) {
   return calLink(info.settings.name, x.service, x.day, x.start, x.start + min, new URL('./', location.href).href);
 }
 async function refresh() {
-  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush()]); render(); }
+  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush(), loadGift()]); render(); }
   catch (e) { toast(errMsg(e)); }
 }
 if (db) {
@@ -764,7 +781,7 @@ if (db) {
       await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
       const err = await main; await tr; await Promise.race([extras, new Promise(r => setTimeout(r, 400))]);
       render(); if (err instanceof Error || (err && err.message)) toast(errMsg(err));
-      Promise.all([extras, loadRef(), loadPush()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
+      Promise.all([extras, loadRef(), loadPush(), loadGift()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
     } catch (e) {
       $('cli').innerHTML = `<div class="box center offl">${vart('entornado')}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
       $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };
