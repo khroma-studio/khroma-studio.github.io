@@ -74,7 +74,8 @@ const TK = 'cartao-token';
 try { const r0 = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); if (r0.length >= 4) localStorage.setItem('ref-code', r0); } catch (e) {}
 const PCT = () => loyalPct(info && info.settings); // desconto da 6.ª visita
 let refI = null, pushSt = null;
-// «traz uma amiga» com 15% (só depois de correr supabase/amiga-15.sql; até lá fica o texto do carimbo)
+// «traz uma amiga» com desconto, 15% ou o que estiver no painel (só depois de correr supabase/amiga-15.sql; até lá fica o texto do carimbo)
+const RP = () => Number(refI && refI.pct) || 15;
 const ref15 = () => !!(refI && 'credits' in refI);
 const refPct = b => ref15() && (refI.booked || []).includes(b.id);
 const PUSHFN = window.CONFIG.SUPABASE_URL + '/functions/v1/confirmar-marcacao', PUSHKEY = window.CONFIG.SUPABASE_ANON_KEY;
@@ -328,7 +329,7 @@ function nextCard(b) {
     <div class="nd">${esc(nice(b.day))}</div>
     <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(b.service)}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
     ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${mbway()}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
-      : `<span class="tag ok">CONFIRMADA ✓</span>${refPct(b) ? ' <span class="tag y">AMIGA -15%</span>' : ''}`}
+      : `<span class="tag ok">CONFIRMADA ✓</span>${refPct(b) ? ` <span class="tag y">AMIGA -${RP()}%</span>` : ''}`}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
       : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
       ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service, minutes: b.minutes })}>${ic('cal', 16)} Calendário</a>`}</div>
@@ -419,15 +420,15 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const steps = ['Serviço', 'Dia e hora', 'Confirmar'];
   const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
     ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(mv.service)}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
-  // 15% por ter trazido uma amiga: não se junta ao desconto da 6.ª visita (a base de dados faz a mesma conta)
-  const r15 = !disc && !mv && s && ref15() && refI.credits > 0, p15 = r15 ? Math.round(s.price * 85) / 100 : 0;
+  // desconto por ter trazido uma amiga: não se junta ao desconto da 6.ª visita (a base de dados faz a mesma conta)
+  const r15 = !disc && !mv && s && ref15() && refI.credits > 0, p15 = r15 ? lessPct(s.price, RP()) : 0;
   const price = s ? (disc ? lessPct(s.price, PCT()) : r15 ? p15 : s.price) + s.fee : 0;
   if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
     ${homeOn() ? `<div class="segm" role="group" aria-label="Onde" style="margin:0 0 12px"><button type="button" id="hmS" aria-pressed="${!ui.home}">No estúdio</button><button type="button" id="hmH" aria-pressed="${!!ui.home}">🏠 Ao domicílio${Number(set.home_fee) ? ' · +' + eur(set.home_fee) : ''}</button></div>` : ''}
     ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
     <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${sizeHelp()}${svcInner('pick')}</div>
     ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price + s.fee)}</b>${s.home ? ' (com deslocação)' : ''}</p>` : ''}
-    ${disc && s ? `<p class="disc"><span class="tag y">6.ª VISITA -${PCT()}%</span> Pagas <b>${eur(lessPct(s.price, PCT()) + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : r15 ? `<p class="disc"><span class="tag y">AMIGA -15%</span> Pagas <b>${eur(p15 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
+    ${disc && s ? `<p class="disc"><span class="tag y">6.ª VISITA -${PCT()}%</span> Pagas <b>${eur(lessPct(s.price, PCT()) + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : r15 ? `<p class="disc"><span class="tag y">AMIGA -${RP()}%</span> Pagas <b>${eur(p15 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
     const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (!dayOpen(set, d)) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
@@ -501,8 +502,8 @@ function scrMarcacoes(who, up) {
 }
 function refBox() {
   if (!refI || !refI.code) return '';
-  return `<div class="box"><h3>Traz uma amiga</h3><p class="muted" style="margin:0 0 10px">${ref15() ? 'Quando a tua amiga vier à primeira visita, ganhas 15% de desconto na tua próxima marcação.' : 'Quando a tua amiga fizer a primeira visita, ganham as duas +1 carimbo.'}</p>
-    ${ref15() && refI.credits > 0 ? `<p class="refw" role="status"><b>${refI.credits > 1 ? `Tens ${refI.credits} descontos de 15%` : 'Tens 15% de desconto'}</b><span>${refI.credits > 1 ? 'É usado um em cada marcação nova, sozinho.' : 'Entra sozinho na tua próxima marcação.'}</span></p>` : ''}
+  return `<div class="box"><h3>Traz uma amiga</h3><p class="muted" style="margin:0 0 10px">${ref15() ? `Quando a tua amiga vier à primeira visita, ganhas ${RP()}% de desconto na tua próxima marcação.` : 'Quando a tua amiga fizer a primeira visita, ganham as duas +1 carimbo.'}</p>
+    ${ref15() && refI.credits > 0 ? `<p class="refw" role="status"><b>${refI.credits > 1 ? `Tens ${refI.credits} descontos de ${RP()}%` : `Tens ${RP()}% de desconto`}</b><span>${refI.credits > 1 ? 'É usado um em cada marcação nova, sozinho.' : 'Entra sozinho na tua próxima marcação.'}</span></p>` : ''}
     <div class="rcode" aria-label="O teu código">${esc(refI.code)}</div>
     <div class="row2"><button type="button" class="pk" data-refshare>Partilhar</button><button type="button" class="alt" data-refcopy>Copiar</button></div>
     ${Number(refI.rewarded) ? `<p class="center" style="margin:12px 0 0">${ref15() ? 'Amigas que já vieram:' : 'Amigas que já te deram carimbo:'} <b>${Number(refI.rewarded)}</b></p>` : ''}

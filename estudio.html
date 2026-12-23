@@ -213,6 +213,7 @@
       <h3>Estúdio e cartão</h3>
         <label for="sName">Nome do estúdio</label><input id="sName">
         <label for="sPrize">Desconto na 6.ª visita (%)</label><input id="sPrize" type="number" inputmode="numeric" min="5" max="90" step="1">
+        <label for="sRef">Desconto por trazer uma amiga (%)</label><input id="sRef" type="number" inputmode="numeric" min="5" max="90" step="1">
         <label for="sGift">Brinde ao fim de (visitas seguidas, sem faltas)</label><input id="sGift" type="number" inputmode="numeric" min="3" max="24" step="1">
         <label for="sDays">Aviso de manutenção ao fim de (dias)</label><input id="sDays" type="number" min="7" max="60">
         <p class="muted" style="margin:4px 0 0;font-size:13px">Passados estes dias sem marcação, a cliente aparece em <b>Avisar na hora certa</b>.</p>
@@ -378,6 +379,7 @@ const maxF = () => set.max_faltas ?? 3;
 const needsDep = c => faltas(c) > maxF();
 const deposits = () => bookings.filter(b => b.status === 'caucao' && b.day >= today()).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
 const PCT = () => loyalPct(set), bPct = b => b.discount ? b.loyal_pct || 50 : PCT(); // desconto da 6.ª visita: o de agora e o que a marcação levou
+const RP = () => Number(set.ref_pct) || 15; // desconto por trazer uma amiga
 const isDue = c => c.last_visit && diff(c.last_visit, today()) >= set.reminder_days - 2 && !upcoming(c.id).length;
 
 function waLink(c) {
@@ -393,7 +395,7 @@ const isConf = b => 'confirmed' in b ? !!b.confirmed : localConf().includes(b.id
 const toConfirm = () => bookings.filter(b => b.status === 'marcada' && b.day >= today() && !isConf(b)).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
 function confMsg(b) {
   const c = cli(b.client_id), s = bsv(b);
-  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}${b.home ? '\n🏠 Ao domicílio' + (c.address ? ': ' + c.address : '') : ''}\n💶 ${eur(b.price)}${b.discount ? ` (6.ª visita, -${bPct(b)}%)` : b.ref_pct ? ' (-15% por trazer uma amiga)' : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
+  return `Olá ${nome(c.first_name)}! A sua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}${b.home ? '\n🏠 Ao domicílio' + (c.address ? ': ' + c.address : '') : ''}\n💶 ${eur(b.price)}${b.discount ? ` (6.ª visita, -${bPct(b)}%)` : b.ref_pct ? ` (-${b.ref_pct}% por trazer uma amiga)` : ''}\n\nPrecisa de remarcar ou cancelar? Use a app: ${cliUrl}\n\nAté já! 💛`;
 }
 const confLink = b => 'https://wa.me/' + encodeURIComponent(cli(b.client_id).phone) + '?text=' + encodeURIComponent(confMsg(b));
 async function markConf(id) {
@@ -581,8 +583,18 @@ function renderClients() {
   $('archT').innerHTML = nArch || ui.arch ? `<button type="button" class="alt qb" id="archB">${ui.arch ? '← Voltar às clientes' : 'Arquivadas (' + nArch + ')'}</button>` : '';
   $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
     : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${c.email ? '' : ' <span class="tag">SEM EMAIL</span>'}${c.lang && c.lang !== 'pt' ? ` <span class="tag">${c.lang.toUpperCase()}</span>` : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
-      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${set.gift_goal ? ` <span class="tag${giftNext(c) ? ' y' : ''}">🎁 ${(gifts[c.id] || 0) % set.gift_goal}/${set.gift_goal}</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -15%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
+      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${set.gift_goal ? ` <span class="tag${giftNext(c) ? ' y' : ''}">🎁 ${(gifts[c.id] || 0) % set.gift_goal}/${set.gift_goal}</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -${RP()}%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
     : `<p class="muted">${ui.arch ? 'Sem clientes arquivadas.' : 'Nenhuma cliente encontrada.'}</p>`;
+}
+// contagem do brinde: 10/10 quando acabou de ganhar, depois recomeça
+const giftTxt = c => { const n = gifts[c.id] || 0, G = set.gift_goal || 10; return (n && n % G === 0 ? G : n % G) + '/' + G; };
+// acertos à mão na ficha: grava logo e muda só o número, para não perder o que estiver escrito na ficha
+async function fidAdj(b, id, gift, d) {
+  const c = cli(id), n = Math.max(0, (gift ? gifts[id] || 0 : c.ref_credits || 0) + d); b.disabled = true;
+  const r = gift ? await db.rpc('set_gift', { p_client: id, p_n: n }) : await db.from('clients').update({ ref_credits: n }).eq('id', id); b.disabled = false;
+  if (r.error) return toast(errMsg(r.error));
+  if (gift) { gifts[id] = typeof r.data === 'number' ? r.data : n; $('gfN').textContent = giftTxt(c); } else { c.ref_credits = n; $('rfN').textContent = n; }
+  toast('Guardado ✓');
 }
 // Ficha de cliente: só tu vês (alergias aparecem também na agenda)
 function fichaForm(c) {
@@ -592,9 +604,12 @@ function fichaForm(c) {
     <label for="fE">✉ Email${c.email ? '' : ' <span class="tag red">SEM EMAIL</span>'}</label><input id="fE" type="email" maxlength="120" autocomplete="off" value="${esc(c.email)}" placeholder="Para a cliente poder entrar na app e receber emails">
     <label for="fT">📱 Contacto (WhatsApp)</label><input id="fT" type="tel" inputmode="tel" autocomplete="off" value="${esc(c.phone)}" placeholder="Ex.: 912 345 678">
     <label for="fA">⚠ Alergias e cuidados</label><textarea id="fA" rows="2" maxlength="500" placeholder="Ex.: alergia ao acrílico, unhas frágeis">${esc(c.allergies)}</textarea>
-    <label for="fP">💅 Preferências</label><textarea id="fP" rows="2" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
+    <label for="fP">💅 Preferências</label><textarea id="fP" rows="3" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
     <label for="fN">🔒 Notas privadas</label><textarea id="fN" rows="3" maxlength="1500" placeholder="Só tu vês isto">${esc(c.notes)}</textarea>
     ${c.phone && c.token ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Cliente sem email? Envia-lhe o acesso pessoal à app: ela abre o link e vê o cartão e as marcações. É só dela, não o partilhes.</p><a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent('Olá ' + nome(c.first_name) + '! Este é o seu acesso pessoal à app do ' + set.name + ' 💅 Abra no seu telemóvel para ver o seu cartão e as suas marcações (guarde esta mensagem): ' + cliUrl + '#entrar=' + c.token))}">Enviar acesso por WhatsApp</a>` : ''}
+    ${'gift_extra' in c ? `<div class="fid"><label>🎁 Fidelidade</label>
+      <div class="fidr"><span>Visitas seguidas para o brinde</span><span class="stmp"><button type="button" class="alt qb" data-gfm="${c.id}" aria-label="Tirar uma visita ao brinde">−</button><b id="gfN">${giftTxt(c)}</b><button type="button" class="alt qb" data-gfp="${c.id}" aria-label="Dar uma visita ao brinde">+</button></span></div>
+      <div class="fidr"><span>Descontos de amiga por usar (-${RP()}%)</span><span class="stmp"><button type="button" class="alt qb" data-rfm="${c.id}" aria-label="Tirar um desconto de amiga">−</button><b id="rfN">${c.ref_credits || 0}</b><button type="button" class="alt qb" data-rfp="${c.id}" aria-label="Dar um desconto de amiga">+</button></span></div></div>` : ''}
     <div class="phs"><label>📷 Fotos das unhas <span class="muted" style="font-weight:400">(só tu vês)</span></label><div id="fPh" data-ph="${c.id}">${phCache[c.id] || '<span class="muted">A carregar…</span>'}</div>
       <label class="alt" style="display:inline-block;margin-top:6px;padding:9px 14px;border:1px solid var(--line,#ccc);border-radius:10px;cursor:pointer">+ Adicionar fotos<input id="fPhF" type="file" accept="image/*" multiple hidden></label></div>
     <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted" style="font-size:13px">Cliente desde ${nice(String(c.created_at).slice(0, 10))}${vis ? ' · ' + vis + ' visita(s) feitas recentemente' : ''}</span><button class="pk">Guardar ficha</button></div>
@@ -676,7 +691,7 @@ async function loadGallery() {
   const r = await db.from('gallery').select('*').order('ord').order('created_at', { ascending: false });
   if (r.error) { $('gList').innerHTML = '<p class="muted">Para usar a galeria, corre primeiro <b>supabase/bloco2.sql</b> no SQL Editor.</p>'; return; }
   galRows = r.data || [];
-  $('gList').innerHTML = galRows.length ? `<div class="galp">${galRows.map(g => `<figure><img src="${esc(galUrl(g.path))}" alt="" loading="lazy"><input value="${esc(g.caption)}" maxlength="80" placeholder="Legenda" data-gcap="${g.id}" aria-label="Legenda"><button class="alt" data-gdel="${g.id}">Apagar</button></figure>`).join('')}</div>` : `<p class="muted" style="margin-top:10px">Enquanto a galeria estiver vazia, a app mostra os ${TRAB.length} trabalhos que vieram com o site. Passa-os para aqui para os poderes apagar ou mudar a legenda.</p><button type="button" class="pk" id="gImp" style="width:100%;margin-top:10px">Passar os trabalhos para a galeria</button>`;
+  $('gList').innerHTML = galRows.length ? `<div class="galp">${galRows.map((g, i) => `<figure><img src="${esc(galUrl(g.path))}" alt="" loading="lazy"><input value="${esc(g.caption)}" maxlength="80" placeholder="Legenda" data-gcap="${g.id}" aria-label="Legenda"><div class="gmv"><button type="button" class="alt" data-gup="${g.id}" aria-label="Mover para antes" ${i ? '' : 'disabled'}>◀</button><button type="button" class="alt" data-gdn="${g.id}" aria-label="Mover para depois" ${i < galRows.length - 1 ? '' : 'disabled'}>▶</button></div>${i ? `<button type="button" class="alt" data-gtop="${g.id}">Pôr no topo</button>` : '<span class="gtop">No topo da app</span>'}<button class="alt" data-gdel="${g.id}">Apagar</button></figure>`).join('')}</div>` : `<p class="muted" style="margin-top:10px">Enquanto a galeria estiver vazia, a app mostra os ${TRAB.length} trabalhos que vieram com o site. Passa-os para aqui para os poderes apagar ou mudar a legenda.</p><button type="button" class="pk" id="gImp" style="width:100%;margin-top:10px">Passar os trabalhos para a galeria</button>`;
   if ($('gImp')) $('gImp').onclick = importTrab;
 }
 // reduz a foto para no máximo 1600 px (JPEG), para carregar depressa no telemóvel
@@ -685,6 +700,15 @@ function shrink(file) {
     img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(new Error('foto')), 'image/jpeg', 0.84); };
     img.onerror = () => no(new Error('Não foi possível ler a foto')); img.src = u; });
+}
+// ordem das fotos: a 1.ª é a que aparece no topo da app
+async function moveFoto(b, id, d) {
+  const i = galRows.findIndex(x => x.id === id), j = Math.max(0, Math.min(galRows.length - 1, i + d)); if (i < 0 || i === j) return;
+  document.querySelectorAll('.gmv button, [data-gtop]').forEach(x => { x.disabled = true; });
+  const l = [...galRows]; l.splice(j, 0, l.splice(i, 1)[0]);
+  const ch = l.map((g, k) => ({ g, ord: k + 1 })).filter(x => x.g.ord !== x.ord);
+  const rs = await Promise.all(ch.map(x => db.from('gallery').update({ ord: x.ord }).eq('id', x.g.id))), er = rs.find(r => r.error);
+  toast(er ? errMsg(er.error) : 'Ordem guardada ✓'); loadGallery();
 }
 // copia os trabalhos que vêm com o site para a galeria (a partir daí gerem-se aqui)
 async function importTrab() {
@@ -716,7 +740,7 @@ $('rPrev').onclick = () => { repYm = ymAdd(repYm, -1); report(); };
 $('rNext').onclick = () => { repYm = ymAdd(repYm, 1); report(); };
 
 function fillSettings() {
-  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sGift').value = set.gift_goal || 10; $('sGift').disabled = !('gift_goal' in set);
+  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sRef').value = RP(); $('sRef').disabled = !('ref_pct' in set); $('sGift').value = set.gift_goal || 10; $('sGift').disabled = !('gift_goal' in set);
   $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
   fillWeek();
   $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);
@@ -753,6 +777,11 @@ $('panel').addEventListener('click', e => {
   if (d.pdn) { moveProd(d.pdn, 1); return; }
   if (d.pedit) { ui.pEdit = d.pedit; renderStock(); return; }
   if (d.pdel) { const p = products.find(x => x.id === d.pdel); if (!confirm(`Apagar ${p.name} do stock?`)) return; ui.pEdit = null; act(() => db.from('products').delete().eq('id', p.id), 'Produto apagado'); return; }
+  if (d.gfm || d.gfp) { fidAdj(t, d.gfm || d.gfp, true, d.gfp ? 1 : -1); return; }
+  if (d.rfm || d.rfp) { fidAdj(t, d.rfm || d.rfp, false, d.rfp ? 1 : -1); return; }
+  if (d.gtop) { moveFoto(t, d.gtop, -999); return; }
+  if (d.gup) { moveFoto(t, d.gup, -1); return; }
+  if (d.gdn) { moveFoto(t, d.gdn, 1); return; }
   if (d.gdel) { const g = galRows.find(x => x.id === d.gdel); if (!g || !confirm('Apagar esta foto da galeria?')) return;
     (async () => { await db.storage.from('galeria').remove([g.path]); const r = await db.from('gallery').delete().eq('id', g.id); toast(r.error ? errMsg(r.error) : 'Foto apagada'); loadGallery(); })(); return; }
   if (d.rvis) { const v = reviews.find(x => x.booking_id === d.rvis);
@@ -787,7 +816,7 @@ $('panel').addEventListener('click', e => {
   else if (d.done) {
     const bk0 = bookings.find(x => x.id === d.done), cl0 = bk0 && clients.find(x => x.id === bk0.client_id);
     const fee0 = Number(bk0 && bk0.home_fee || 0), disc0 = !!(bk0 && cl0 && !bk0.discount && cl0.stamps >= N - 1);
-    const full0 = bk0 ? Math.round((Number(bk0.price) - fee0) / (1 - (bk0.ref_pct || 0) / 100) * 100) / 100 : 0; // sem os 15% da amiga
+    const full0 = bk0 ? Math.round((Number(bk0.price) - fee0) / (1 - (bk0.ref_pct || 0) / 100) * 100) / 100 : 0; // sem o desconto da amiga
     const exp = bk0 ? Math.round((disc0 ? lessPct(full0, PCT()) + fee0 : Number(bk0.price)) * 100) / 100 : 0;
     const gift0 = bk0 && isGift(bk0);
     const ans = prompt('Concluir esta visita?\n\n' + (gift0 ? '🎁 É a visita do brinde: entrega o presente à cliente!\n\n' : '') + 'Dá o carimbo (ou o desconto da 6.ª visita), desconta o stock e conta no resumo.\n\nValor a cobrar (€). Muda só se fizeste extras ou outro preço:', String(exp).replace('.', ','));
@@ -904,7 +933,7 @@ function info() {
   const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, fee = homeSel() ? Number(set.home_fee) || 0 : 0;
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nInfo').innerHTML = (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
-    + (disc ? `<b style="color:#111111">6.ª visita: ${eur(lessPct(s.price, PCT()) + fee)} (-${PCT()}%)</b>` : c && c.ref_credits ? `<b style="color:#111111">Trouxe uma amiga: ${eur(Math.round(s.price * 85) / 100 + fee)} (-15%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
+    + (disc ? `<b style="color:#111111">6.ª visita: ${eur(lessPct(s.price, PCT()) + fee)} (-${PCT()}%)</b>` : c && c.ref_credits ? `<b style="color:#111111">Trouxe uma amiga: ${eur(lessPct(s.price, RP()) + fee)} (-${RP()}%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
 }
 function setMode(m) {
   bk.mode = m; $('mOld').setAttribute('aria-pressed', m === 'old'); $('mNew').setAttribute('aria-pressed', m === 'new');
@@ -980,6 +1009,7 @@ $('save').onclick = () => act(async () => {
   let hrs = { open_min: toMin($('sOpen').value), close_min: toMin($('sClose').value), lunch_start: toMin($('sL1').value), lunch_end: toMin($('sL2').value) };
   if ('week' in set) { const w = readWeek(); if (w.error) return { error: { claro: w.error } }; hrs = w.hrs; }
   const r = await db.from('settings').update({ name: $('sName').value.trim() || set.name, reminder_days: Math.max(7, +$('sDays').value || 21), ...('loyal_pct' in set ? { loyal_pct: Math.min(90, Math.max(5, Math.round(+$('sPrize').value) || set.loyal_pct)), prize: Math.min(90, Math.max(5, Math.round(+$('sPrize').value) || set.loyal_pct)) + '% de desconto' } : {}),
+    ...('ref_pct' in set ? { ref_pct: Math.min(90, Math.max(5, Math.round(+$('sRef').value) || set.ref_pct)) } : {}),
     ...('gift_goal' in set ? { gift_goal: Math.min(24, Math.max(3, Math.round(+$('sGift').value) || set.gift_goal)) } : {}),
     ...hrs, ...('buffer_min' in set ? { buffer_min: Math.min(60, Math.max(0, Math.round(+$('sBuf').value || 0))) } : {}) }).eq('id', 1);
   if (r.error) return r;
@@ -1024,7 +1054,7 @@ $('agPrint').onclick = () => {
   const total = list.filter(b => b.status !== 'faltou').reduce((t, b) => t + Number(b.price || 0), 0);
   const st = b => b.status === 'concluida' ? 'Concluída' : b.status === 'faltou' ? 'Faltou' : b.status === 'caucao' ? 'Aguarda caução' : '';
   $('printSheet').innerHTML = `<h1>${esc(set.name)}</h1><h2>Agenda de ${esc(longDay(d))}</h2>` + (list.length ? `<table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviços</th><th>Notas</th><th>€</th></tr></thead><tbody>${list.map(b => { const c = cli(b.client_id), s = bsv(b);
-    const notas = [b.home ? '🏠 Domicílio: ' + (c.address || 'sem morada') + ' (sai às ' + hm(b.start_min - (b.pre_min || 0)) + ')' : '', c.allergies ? '⚠ Alergias: ' + c.allergies : '', c.prefs || '', c.notes || '', b.discount || c.stamps >= N - 1 ? `6.ª visita: -${bPct(b)}%` : b.ref_pct ? 'Trouxe uma amiga: -15%' : '', st(b)].filter(Boolean);
+    const notas = [b.home ? '🏠 Domicílio: ' + (c.address || 'sem morada') + ' (sai às ' + hm(b.start_min - (b.pre_min || 0)) + ')' : '', c.allergies ? '⚠ Alergias: ' + c.allergies : '', c.prefs || '', c.notes || '', b.discount || c.stamps >= N - 1 ? `6.ª visita: -${bPct(b)}%` : b.ref_pct ? `Trouxe uma amiga: -${b.ref_pct}%` : '', st(b)].filter(Boolean);
     return `<tr><td class="h">${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</td><td><b>${esc(fullName(c))}</b><br>+${esc(c.phone)}</td><td>${esc(s.name)}</td><td>${notas.map(esc).join('<br>')}</td><td class="r">${eur(b.price)}</td></tr>`; }).join('')}</tbody></table><p class="tot"><b>${list.length}</b> marcaç${list.length > 1 ? 'ões' : 'ão'} · total previsto <b>${eur(total)}</b></p>` : '<p>Sem marcações neste dia.</p>');
   window.print();
 };

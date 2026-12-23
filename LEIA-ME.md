@@ -117,3 +117,7 @@ A percentagem muda-se no painel, em **Estúdio → Serviços → Estúdio e cart
 No separador Cartão, a cliente vê o cartão «Brinde»: 10 visitas seguidas, sem faltas. Na agenda, a visita do brinde tem a etiqueta 🎁. Uma falta recomeça a contagem (a não ser que a perdoes).
 - O número de visitas muda-se em **Estúdio → Serviços → Estúdio e cartão**.
 - Para funcionar, corre uma vez `supabase/brinde.sql` no SQL Editor. Até lá, o cartão não aparece.
+
+## Fidelidade no painel
+Em **Estúdio → Serviços → Estúdio e cartão** mudas os três valores (6.ª visita, amiga, brinde). Na **ficha** da cliente acertas à mão a contagem do brinde e os descontos de amiga. Em **Galeria** mudas a ordem das fotos.
+- Para funcionar, corre uma vez `supabase/painel-fidelidade.sql` (depois dos três anteriores).
