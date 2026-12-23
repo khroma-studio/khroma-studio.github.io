@@ -105,7 +105,7 @@ function giftCard(who) {
   const msg = won ? '<b>Ganhaste o teu brinde!</b> Na próxima visita começa um cartão novo.' : who && left === 1 ? '<b>A tua próxima visita tem brinde!</b>' : who && k ? `Faltam <b>${left}</b> visitas seguidas para o teu brinde` : `Faz <b>${G}</b> visitas seguidas, sem faltas, e ganha um brinde`;
   return `<section class="gift${dark ? ' win' : ''}" aria-label="Brinde: ${k} de ${G} visitas seguidas">
     <div class="gh"><div><h3>Brinde</h3><span>${k}/${G}</span></div><img src="desenhos/p-aberto.webp" alt="" width="380" height="391"></div>
-    <div class="gg" aria-hidden="true">${Array.from({ length: G }, (_, i) => `<i class="${i < k ? 'on' : ''}" style="--i:${i}"><img src="desenhos/p-${i < k && !dark ? 'preto' : 'branco'}.webp" alt="" width="150" height="170"><small>${i + 1}</small></i>`).join('')}</div>
+    <div class="gg" style="--c:${G % 5 ? 4 : 5}" aria-hidden="true">${Array.from({ length: G }, (_, i) => `<i class="${i < k ? 'on' : ''}" style="--i:${i}"><img src="desenhos/p-${i < k && !dark ? 'preto' : 'branco'}.webp" alt="" width="150" height="170"><small>${i + 1}</small></i>`).join('')}</div>
     <p>${msg}</p><p class="muted">Se faltares a uma marcação, a contagem recomeça. Cancelar a tempo não conta como falta.</p></section>`;
 }
 async function loadPush() {

@@ -262,7 +262,7 @@ let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings
 const toMin = v => { const [h, m] = (v || '0:0').split(':').map(Number); return h * 60 + m; };
 const cliUrl = new URL('./', location.href).href;
 
-// brinde à 12.ª visita seguida sem faltas (supabase/brinde.sql)
+// brinde à 10.ª visita seguida sem faltas (supabase/brinde.sql)
 let gifts = {};
 const giftNext = c => !!set.gift_goal && (gifts[c.id] || 0) % set.gift_goal === set.gift_goal - 1;
 // esta marcação é a do brinde? por fazer: a primeira de quem só tem mais uma pela frente; feita: a última visita de quem completou
@@ -716,7 +716,7 @@ $('rPrev').onclick = () => { repYm = ymAdd(repYm, -1); report(); };
 $('rNext').onclick = () => { repYm = ymAdd(repYm, 1); report(); };
 
 function fillSettings() {
-  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sGift').value = set.gift_goal || 12; $('sGift').disabled = !('gift_goal' in set);
+  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sGift').value = set.gift_goal || 10; $('sGift').disabled = !('gift_goal' in set);
   $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
   fillWeek();
   $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);

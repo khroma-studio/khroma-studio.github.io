@@ -1126,7 +1126,7 @@ details.sg .sgb .sc{box-shadow:none}
 .gift{margin:18px 0;padding:20px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px #111,0 18px 34px -18px #0005}
 .gift .gh{display:flex;align-items:center;justify-content:space-between;gap:12px}.gift h3{font-size:32px;margin:0}.gift .gh span{font:600 20px/1 var(--fd)}
 .gift .gh img{width:104px;height:auto;margin:-6px -4px 0 0}
-.gift .gg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;margin:14px 0 16px}
+.gift .gg{display:grid;grid-template-columns:repeat(var(--c,4),1fr);gap:12px 8px;margin:14px 0 16px}
 .gift i{display:block;text-align:center;font-style:normal}.gift i img{display:block;width:min(56px,82%);height:auto;margin:0 auto}
 .gift i:not(.on) img{opacity:.42}.gift i small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#666}.gift i.on small{color:#111}
 .gift p{margin:0;font-size:16px;line-height:1.4}.gift p+p{margin-top:6px;font-size:14px}

@@ -1,10 +1,10 @@
--- Cartão «Brinde»: à 12.ª visita seguida, sem faltas, a cliente ganha um brinde. Depois recomeça.
+-- Cartão «Brinde»: à 10.ª visita seguida, sem faltas, a cliente ganha um brinde. Depois recomeça.
 --  - Contam as visitas concluídas no painel (também as que já foram feitas antes de hoje).
 --  - Uma falta faz recomeçar do zero, a não ser que carregues em «Perdoar faltas». Cancelar a tempo não conta como falta.
---  - O número de visitas (12) muda-se no painel: Estúdio → Serviços → Estúdio e cartão.
+--  - O número de visitas (10) muda-se no painel: Estúdio → Serviços → Estúdio e cartão.
 -- Não muda nenhuma marcação nem cliente. Podes correr isto mais do que uma vez.
 
-alter table settings add column if not exists gift_goal int not null default 12 check (gift_goal between 3 and 24);
+alter table settings add column if not exists gift_goal int not null default 10 check (gift_goal between 3 and 24);
 
 -- visitas concluídas desde a última falta por perdoar
 create or replace function gift_count(p_client uuid) returns int

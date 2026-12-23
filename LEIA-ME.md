@@ -113,7 +113,7 @@ Quando a amiga nova vem à primeira visita (carregas em **Concluir**), quem a tr
 A percentagem muda-se no painel, em **Estúdio → Serviços → Estúdio e cartão**. As 6.ªs visitas já marcadas ficam com o preço que a cliente viu.
 - Para funcionar: atualiza a função `confirmar-marcacao` e corre uma vez `supabase/sexta-visita-25.sql` (depois de `supabase/amiga-15.sql`).
 
-## Brinde à 12.ª visita
-No separador Cartão, a cliente vê o cartão «Brinde»: 12 visitas seguidas, sem faltas. Na agenda, a visita do brinde tem a etiqueta 🎁. Uma falta recomeça a contagem (a não ser que a perdoes).
+## Brinde à 10.ª visita
+No separador Cartão, a cliente vê o cartão «Brinde»: 10 visitas seguidas, sem faltas. Na agenda, a visita do brinde tem a etiqueta 🎁. Uma falta recomeça a contagem (a não ser que a perdoes).
 - O número de visitas muda-se em **Estúdio → Serviços → Estúdio e cartão**.
 - Para funcionar, corre uma vez `supabase/brinde.sql` no SQL Editor. Até lá, o cartão não aparece.
