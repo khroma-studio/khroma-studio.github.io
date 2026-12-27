@@ -319,7 +319,7 @@ const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d2"${dop('d2')}><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
   <details class="inf" data-k="d3"${dop('d3')}><summary>E se me atrasar?</summary><p>Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.</p></details>
   <details class="inf" data-k="d4"${dop('d4')}><summary>Quanto tempo demora?</summary><p>Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.</p></details>
-  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem ${PCT()}% de desconto.</p></details>
+  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem ${PCT()}% de desconto.</p>${giftG() ? `<p>Se fizeres ${giftG()} visitas seguidas, sem faltas, ganhas um brinde. Se faltares, a contagem recomeça.</p>` : ''}${refSet() ? `<p>Se trouxeres uma amiga nova e ela vier à primeira visita, ganhas ${refSet()}% de desconto na marcação seguinte. O teu código está no separador Cartão.</p><p>Os descontos não se juntam: na 6.ª visita vale o da 6.ª, e o da amiga fica guardado.</p>` : ''}</details>
   <details class="inf" data-k="d6"${dop('d6')}><summary>Que cuidados devo ter depois?</summary><p>Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.</p></details>
   <details class="inf" data-k="d7"${dop('d7')}><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
 function nextCard(b) {
@@ -346,6 +346,7 @@ function reviewsBox() {
 function promo(who, left, prize) {
   const s = [
     { d: 'mao', k: 'CARTÃO FIDELIDADE', t: who ? (left ? `Faltam ${left} visita${left > 1 ? 's' : ''} para teres ${prize}` : `A tua próxima visita tem ${prize}!`) : `A 6.ª visita tem ${prize}`, b: who ? 'Ver o meu cartão' : 'Começar', a: who ? 'data-go="cartao"' : 'data-go="marcar"' },
+    ...(who && giftG() && giftN !== null ? [{ d: 'p-aberto', k: 'BRINDE', t: giftN % giftG() === giftG() - 1 ? 'A tua próxima visita tem brinde!' : giftN && giftN % giftG() === 0 ? 'Ganhaste o teu brinde!' : `${giftN % giftG()} de ${giftG()} visitas seguidas para o teu brinde`, b: 'Ver os presentes', a: 'data-go="cartao"' }] : []),
     { d: 's-nailart', k: 'NOVIDADES', t: (info.settings && info.settings.news_text) || 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
     { d: 'v-agenda', k: 'MARCAÇÃO ONLINE', t: 'Marca em 1 minuto, a qualquer hora do dia', b: 'Marcar agora', a: 'data-go="marcar"' }
   ].slice(who ? 0 : 1); // sem conta, o cartão já aparece logo acima
@@ -368,6 +369,16 @@ function reviewForm(who) {
 }
 
 // ---------- ecrãs ----------
+// as três recompensas, explicadas (com as percentagens e as visitas que estão no painel)
+const refSet = () => Number(info && info.settings && info.settings.ref_pct) || 0;
+function rewards() {
+  const G = giftG(), R = refSet(); if (!G && !R) return '';
+  const row = (pic, t, d) => `<div class="rw"><span class="rwi">${pic}</span><div><b>${t}</b><p>${d}</p></div></div>`;
+  return `<div class="sh"><h3>As tuas recompensas</h3></div><div class="box rws">
+    ${row(`-${PCT()}%`, 'Na 6.ª visita', 'Cada visita dá um carimbo. Ao fim de 5, a seguinte tem desconto.')}
+    ${G ? row('<img src="desenhos/p-aberto.webp" alt="" width="380" height="391">', 'Um brinde', `Faz ${G} visitas seguidas, sem faltas, e o presente é teu.`) : ''}
+    ${R ? row(`-${R}%`, 'Traz uma amiga', 'Quando ela vier à primeira visita, tens desconto na tua próxima marcação.') : ''}</div>`;
+}
 function loyStrip(who, left, prize) {
   const st = who ? Math.min(who.stamps, N) : 0, win = who && !left;
   const msg = !who ? `Regista-te e ganha <b>${esc(prize)}</b> na 6.ª visita` : win ? `<b>A tua próxima visita tem ${esc(prize)}!</b>` : `Faltam <b>${left}</b> visita${left > 1 ? 's' : ''} para <b>${esc(prize)}</b>`;
@@ -386,6 +397,7 @@ function scrInicio(who, up, set, left, prize) {
   if (!who) return `<div class="hero${ph ? ' ph' : ''}">${ph ? `<img class="hbg" src="${esc(galUrl(gal[0].path))}" alt="${esc(gal[0].caption || '')}" fetchpriority="high">` : ''}<span class="kick">BEM-VINDA 💅</span><h2>As tuas unhas, com calma e detalhe</h2><p class="muted">Escolhe o serviço, o dia e a hora. Nós tratamos do resto.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
     ${loyStrip(null, 0, prize)}
     ${entryBox()}
+    ${rewards()}
     ${promo(null, left, prize)}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Ver todos ›</button></div>
     <div class="scs">${svcInner()}</div>
