@@ -323,18 +323,35 @@ function svcCard(x, mode) {
     <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">${isExtra(x) ? 'Extra' : 'Reservar'}</button>`}</span>
   </div>`;
 }
+// serviços iguais em vários tamanhos (S, M, L, XL) aparecem num só cartão, com botões para o tamanho
+const SZ = ['S', 'M', 'L', 'XL'], szOf = n => (String(n).match(/^(.*\S)\s+(S|M|L|XL)$/) || []).slice(1);
+const famOf = x => szOf(x.name)[0] || null;
+const famName = f => { const n = f.replace(/^aplica[çc][ãa]o( de)?\s+/i, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
+const span_ = (l, f, t) => { const v = l.map(f), a = Math.min(...v), b = Math.max(...v); return a === b ? t(a) : t(a) + ' – ' + t(b); };
+function famCard(f, l, mode) {
+  const pick = mode === 'pick', on = pick && l.find(x => ui.svcs.includes(x.id)), d = on || l[0];
+  return `<div class="sc fam ${on ? 'sel' : ''}">
+    <span class="sci">${svcArt(f)}</span>
+    <span class="scb"><b>${esc(famName(f))}</b>${d.description ? `<small>${esc(d.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${on ? dur(on.minutes) : span_(l, x => Number(x.minutes), dur)}</span></span>
+    ${on ? `<span class="scr2"><b class="price">${eur(on.price)}</b></span>` : ''}
+    <div class="szs" role="group" aria-label="Tamanho" style="--n:${l.length}">${l.map(x => `<button type="button" class="sz" ${pick ? `data-svc="${x.id}" aria-pressed="${ui.svcs.includes(x.id)}"` : `data-res="${x.id}"`}><b>${szOf(x.name)[1]}</b><span>${eur(x.price)}</span></button>`).join('')}</div>
+  </div>`;
+}
+// junta os tamanhos do mesmo serviço, pela ordem em que aparecem
+function svcItems(l) {
+  const out = [];
+  l.forEach(x => { const f = famOf(x), o = f && out.find(y => y.f === f); if (o) o.l.push(x); else out.push({ f, l: [x] }); });
+  return out.map(o => { o.l.sort((a, b) => SZ.indexOf(szOf(a.name)[1]) - SZ.indexOf(szOf(b.name)[1])); return o; });
+}
 function svcInner(mode) {
-  const G = [['Aplicação', /^(aplica|gel com|fibra|verniz gel|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
+  const G = [['Verniz gel', /^verniz gel/i], ['Aplicação', /^(aplica|gel com|fibra|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
   info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
-  const anySel = mode === 'pick' && ui.svcs.length;
-  let first = true;
   return G.map((g, i) => {
     const l = buckets[i]; if (!l.length) return '';
-    const k = 'g' + (mode || 'h') + i, sel = mode === 'pick' && l.some(x => ui.svcs.includes(x.id));
-    const op = ui.dopen && k in ui.dopen ? ui.dopen[k] : mode === 'pick' && (sel || (!anySel && first));
-    first = false;
-    const n = l.filter(x => mode === 'pick' && ui.svcs.includes(x.id)).length;
-    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><i class="sgi">${svcArt(['Unhas de gel', 'Manutenção', 'Pedicure', 'Nail art'][i])}</i><b>${g[0]}</b><span>${l.length} ${l.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}${n ? ` · <em>${n} escolhido${n > 1 ? 's' : ''}</em>` : ''}</span></summary><div class="sgb">${l.map(x => svcCard(x, mode)).join('')}</div></details>`;
+    const it = svcItems(l), cards = it.map(o => o.l.length > 1 ? famCard(o.f, o.l, mode) : svcCard(o.l[0], mode)).join('');
+    if (mode === 'pick') return cards; // a marcar: tudo à vista, sem abrir e fechar
+    const k = 'gh' + i, op = ui.dopen && ui.dopen[k];
+    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><i class="sgi">${svcArt(['Verniz gel', 'Unhas de gel', 'Manutenção', 'Pedicure', 'Nail art'][i])}</i><b>${g[0]}</b><span>${it.length} ${it.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}</span></summary><div class="sgb">${cards}</div></details>`;
   }).join('');
 }
 const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
@@ -618,6 +635,7 @@ function render() {
   const left = who ? Math.max(0, N - 1 - who.stamps) : 0, prize = set.prize.toLowerCase();
   const disc = who && who.stamps >= N - 1 && !up.length && !mv;
   const keep = {}; ['rF', 'rL', 'rP', 'rE', 'sF', 'sL', 'sP', 'sE', 'sC', 'rC', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
+  document.body.classList.toggle('toppq', ui.tab !== 'inicio'); // logo grande só no Início
   const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
   // movimento só quando se muda de separador (não a cada toque dentro do mesmo ecrã)
   const chg = ui.tab !== window.__lastTab, prevI = TABS.indexOf(window.__lastTab); if (chg) window.__entT = Date.now(); const ent = chg, again = !chg && Date.now() - (window.__entT || 0) < 900; window.__lastTab = ui.tab;
@@ -794,9 +812,11 @@ const homeOn = () => !!(info && info.home && me && me.home_ok);
 const travelMin = () => Number(info.settings.home_travel_min) || 0;
 // horas livres: ao domicílio a agenda fica ocupada também com a viagem de ida (antes) e de volta (depois)
 const slotsFor = (set, d, s, tk) => s.home ? freeSlots(set, d, s.minutes + 2 * s.travel, tk, 0).map(h => h + s.travel) : freeSlots(set, d, s.minutes, tk);
+const sameFam = id => { const f = famOf(svcById(id) || { name: '' }); return f && ui.svcs.find(x => famOf(svcById(x) || { name: '' }) === f); };
 function pickSvc(id) {
   if (!multi()) { ui.svcs = [id]; return; }
   if (ui.svcs.includes(id)) ui.svcs = ui.svcs.filter(x => x !== id);
+  else if (sameFam(id)) ui.svcs = ui.svcs.map(x => x === sameFam(id) ? id : x); // outro tamanho do mesmo serviço: troca
   else if (ui.svcs.length >= MAXS) toast(`Podes escolher até ${MAXS} serviços.`);
   else ui.svcs = ui.svcs.concat(id);
 }

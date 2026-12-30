@@ -1163,3 +1163,23 @@ details.sg .sgb .sc{box-shadow:none}
 
 /* convite para ligar os avisos, depois de marcar */
 .done .pask{margin:14px 0;text-align:center}.done .pask h3{margin:0 0 4px}.done .pask .big{margin-top:0}
+
+/* tamanhos num só cartão */
+.sc.fam{flex-wrap:wrap}.sc.fam .scb{flex:1 1 0}
+.szs{flex:1 0 100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.sz,.cliapp button.sz{min-height:52px;padding:6px 4px;border:0;border-radius:14px;background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #d5d5d5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}
+.sz b{font-size:16px}.sz span{font-size:13px;color:#5c5c5c;font-weight:500}
+.cliapp button.sz[aria-pressed=true]{background:#111;color:#fff;box-shadow:none}.sz[aria-pressed=true] span{color:#e5e5e5}
+/* logo pequeno fora do Início */
+.cliapp.toppq .top.kh{padding:9px 16px 9px;justify-content:flex-start}
+.cliapp.toppq .top.kh .khl{width:118px;margin:0}.cliapp.toppq .top.kh .s2,.cliapp.toppq .top.kh .s3{display:none}
+.cliapp.toppq .langb{top:50%;transform:translateY(-50%)}
+/* painel: a agenda primeiro */
+.agw .bkw{margin:0 0 10px}.agw .kpis{margin:0}
+@media(min-width:900px){.agw .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bkw.slim{margin:10px 0 10px;padding:7px 8px 7px 14px;flex-wrap:nowrap}.bkw.slim .pk{min-height:36px}
+@media(max-width:899px){.estapp:has(#panel:not([hidden])) .top.kh{padding:9px 16px;justify-content:flex-start}
+.estapp:has(#panel:not([hidden])) .top.kh .khl{width:118px;margin:0}
+.estapp:has(#panel:not([hidden])) .top.kh :is(.k,.s2,.s3){display:none}
+.estapp:has(#panel:not([hidden])) .top.kh>.row{top:50%;right:14px;transform:translateY(-50%);flex-direction:row;align-items:center}
+.estapp:has(#panel:not([hidden])) .top.kh .langb{top:50%;left:auto;right:96px;transform:translateY(-50%)}}

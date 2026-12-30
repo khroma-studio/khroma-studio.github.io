@@ -86,6 +86,7 @@
     'Recebe um aviso quando a tua marcação for confirmada e na véspera.': 'Get a notification when your booking is confirmed and the day before.',
     'A ativar…': 'Turning on…', 'Não deu. Fecha a app, abre-a outra vez e tenta de novo.': 'It didn\'t work. Close the app, open it again and retry.',
     'Queres um lembrete na véspera?': 'Want a reminder the day before?', 'Liga os avisos e recebe-o no telemóvel.': 'Turn on notifications and get it on your phone.',
+    'Tamanho': 'Size', 'Unhas de gel': 'Gel nails', 'Fibra de vidro': 'Fibreglass nails', 'Manutenção de gel': 'Gel infill',
     'Ativar avisos': 'Turn on notifications',
     'Desativar avisos': 'Turn off notifications',
     'Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.': 'Notifications are blocked on this device. Turn them on in your browser settings.',
