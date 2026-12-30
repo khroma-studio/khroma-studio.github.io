@@ -292,7 +292,7 @@ const go = (tab, extra) => { Object.assign(ui, { tab }, extra || {}); try { hist
 function entryBox(intro) {
   return `<div class="box entry">
     ${intro ? `<p class="muted" style="margin:0 0 10px">${intro}</p>` : ''}
-    <div class="segm" role="group" aria-label="Entrar">
+    <div class="segm ent${ui.mode ? '' : ' novo'}" role="group" aria-label="Entrar">
       <button type="button" id="mLogin" aria-pressed="${ui.mode === 'login'}">Já sou cliente</button>
       <button type="button" id="mNew" aria-pressed="${ui.mode === 'new'}">Sou nova cliente</button>
     </div>
@@ -327,6 +327,8 @@ function svcCard(x, mode) {
 const SZ = ['S', 'M', 'L', 'XL'], szOf = n => (String(n).match(/^(.*\S)\s+(S|M|L|XL)$/) || []).slice(1);
 const famOf = x => szOf(x.name)[0] || null;
 const famName = f => { const n = f.replace(/^aplica[çc][ãa]o( de)?\s+/i, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
+// nome do serviço igual em todo o lado: "Aplicação Unhas de gel M" → "Unhas de gel · M"
+const svcLabel = n => String(n || '').split(' + ').map(x => { const [f, z] = szOf(x.trim()); return f ? famName(f) + ' · ' + z : x; }).join(' + ');
 const span_ = (l, f, t) => { const v = l.map(f), a = Math.min(...v), b = Math.max(...v); return a === b ? t(a) : t(a) + ' – ' + t(b); };
 function famCard(f, l, mode) {
   const pick = mode === 'pick', on = pick && l.find(x => ui.svcs.includes(x.id)), d = on || l[0];
@@ -371,7 +373,7 @@ function nextCard(b) {
   return `<div class="nextc">
     <div class="nk">${dep ? 'RESERVA · FALTA A CAUÇÃO' : 'A TUA PRÓXIMA MARCAÇÃO'}</div>
     <div class="nd">${esc(nice(b.day))}</div>
-    <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(b.service)}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
+    <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(svcLabel(b.service))}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
     ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${mbway()}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<span class="tag ok">CONFIRMADA ✓</span>${refPct(b) ? ` <span class="tag y">AMIGA -${RP()}%</span>` : ''}`}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
@@ -406,7 +408,7 @@ function googleBox() {
 }
 function reviewForm(who) {
   if (!(who && who.to_review && ui.revSkip !== who.to_review.id)) return '';
-  return `<form class="box rev" id="revF" data-bid="${esc(who.to_review.id)}"><h3>Como correu a tua visita?</h3><p class="muted" style="margin:0 0 8px">${esc(nice(who.to_review.day))} · ${esc(who.to_review.service)}</p>
+  return `<form class="box rev" id="revF" data-bid="${esc(who.to_review.id)}"><h3>Como correu a tua visita?</h3><p class="muted" style="margin:0 0 8px">${esc(nice(who.to_review.day))} · ${esc(svcLabel(who.to_review.service))}</p>
     <div class="stars" role="radiogroup" aria-label="Estrelas">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${ui.stars === n}" aria-label="${n} estrela${n > 1 ? 's' : ''}" data-star="${n}" class="${n <= (ui.stars || 0) ? 'on' : ''}">★</button>`).join('')}</div>
     <label for="revC">Comentário (opcional)</label><textarea id="revC" rows="2" maxlength="500" placeholder="O que gostaste mais?"></textarea>
     <div class="row" style="gap:8px;margin-top:10px"><button class="pk" id="revB" ${ui.stars ? '' : 'disabled'}>Enviar avaliação</button><button type="button" class="alt" id="revX">Agora não</button></div></form>`;
@@ -433,7 +435,7 @@ function again(who) {
   const v = (who.history || []).filter(x => x.status === 'concluida').sort((a, b) => a.day < b.day ? 1 : -1)[0]; if (!v) return '';
   const ids = String(v.service).split(' + ').map(n => (info.services.find(s => s.name === n.trim()) || {}).id);
   if (ids.some(i => !i) || onlyExtras(ids)) return '';
-  return `<button type="button" class="rep" data-rep="${ids.join(',')}"><span class="sci">${svcArt(v.service.split(' + ')[0])}</span><span class="rpt"><small>Repetir a última visita</small><b>${esc(v.service)}</b></span><em>›</em></button>`;
+  return `<button type="button" class="rep" data-rep="${ids.join(',')}"><span class="sci">${svcArt(v.service.split(' + ')[0])}</span><span class="rpt"><small>Repetir a última visita</small><b>${esc(svcLabel(v.service))}</b></span><em>›</em></button>`;
 }
 // aviso de férias: aparece e desaparece sozinho com os dias fechados no painel
 function holiday(set) {
@@ -486,7 +488,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   if (ui.step > 2 && ui.start == null) ui.step = 2;
   const steps = ['Serviço', 'Dia e hora', 'Confirmar'];
   const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
-    ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(mv.service)}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
+    ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(svcLabel(mv.service))}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
   // desconto por ter trazido uma amiga: não se junta ao desconto da 6.ª visita (a base de dados faz a mesma conta)
   const r15 = !disc && !mv && s && ref15() && refI.credits > 0, p15 = r15 ? lessPct(s.price, RP()) : 0;
   const price = s ? (disc ? lessPct(s.price, PCT()) : r15 ? p15 : s.price) + s.fee : 0;
@@ -502,7 +504,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
     const calInfo = d => { if (!ok(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : !dayOpen(set, d) ? 'fechado' : '' }; if (!s) return {}; const n = nFree(d); return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : wlOn() ? { cls: 'vermelho', label: 'cheio · lista de espera' } : { off: true, cls: 'vermelho', label: 'cheio' }; };
     const am = free.filter(h => h < 13 * 60), pm = free.filter(h => h >= 13 * 60);
     const pills = l => l.map(h => `<button data-start="${h}" aria-pressed="${h === ui.start}">${hm(h)}</button>`).join('');
-    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(s.name)} · ${dur(s.minutes)}${s.home ? ' · 🏠 ao domicílio' : ''} ${mv ? '' : '<u>mudar</u>'}</button>
+    return head + `<button type="button" class="chip" id="chSvc">${SVI(s.first).replace('width="28" height="28"', 'width="20" height="20"')} ${esc(svcLabel(s.name))} · ${dur(s.minutes)}${s.home ? ' · 🏠 ao domicílio' : ''} ${mv ? '' : '<u>mudar</u>'}</button>
       ${who && who.caucao && !mv ? `<p class="dep">Como tens mais de ${set.max_faltas || 3} faltas, a marcação fica <b>reservada</b> até pagares uma caução de <b>${eur(price)}</b> (o valor ${s.ids && s.ids.length > 1 ? 'dos serviços' : 'do serviço'}), por <b>MB Way</b> para o <b>${mbway()}</b>.</p>` : ''}
       <div class="sh"><h3>${esc(longDay(ui.day).replace(/^./, c => c.toUpperCase()))}</h3><button type="button" class="lnk" id="tgMonth">${ic('cal', 16)} ${ui.showMonth ? 'Fechar mês' : 'Ver mês'}</button></div>
       ${ui.showMonth ? `<div id="days">${month(ui.ym, ui.day, calInfo, ui.ym > ymOf(today()), ui.ym < ymOf(maxDay))}<div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>`
@@ -514,7 +516,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const dep = who && who.caucao && !mv;
   return head + `<h2 class="sth">Confirma a tua marcação</h2>
     <div class="rcpt">
-      <div class="rr">${ic('polish')}<span>${s.ids && s.ids.length > 1 ? 'Serviços' : 'Serviço'}</span><b>${esc(s.name)}</b></div>
+      <div class="rr">${ic('polish')}<span>${s.ids && s.ids.length > 1 ? 'Serviços' : 'Serviço'}</span><b>${esc(svcLabel(s.name))}</b></div>
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(ui.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(ui.start)} – ${hm(ui.start + s.minutes)}</b></div>
       ${s.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio${s.fee ? ' · deslocação ' + eur(s.fee) : ''}</b></div>` : ''}
@@ -547,7 +549,7 @@ function scrDone() {
     <h2>${dep ? 'Hora reservada' : l.moved ? 'Horário alterado!' : 'Marcação confirmada!'}</h2>
     <p class="muted" style="margin:0 0 14px">${dep ? 'Falta só a caução para confirmar.' : 'Vais receber a confirmação por email.'}</p>
     <div class="rcpt" style="text-align:left">
-      <div class="rr">${ic('polish')}<span>${/ \+ /.test(l.service) ? 'Serviços' : 'Serviço'}</span><b>${esc(l.service)}</b></div>
+      <div class="rr">${ic('polish')}<span>${/ \+ /.test(l.service) ? 'Serviços' : 'Serviço'}</span><b>${esc(svcLabel(l.service))}</b></div>
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(l.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(l.start)}</b></div>
       ${l.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio</b></div>` : ''}
@@ -567,7 +569,7 @@ function scrMarcacoes(who, up) {
     ${up.length ? up.map(b => nextCard(b)).join('') : `<div class="box center">${vart('agenda')}<p class="muted" style="margin:0 0 10px">Não tens marcações futuras.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length ? `<p class="muted pol">${ic('info', 16)} Podes alterar ou cancelar até ${notice()} horas antes.</p>` : ''}
     ${(who.waitlist || []).length ? `<div class="box"><div class="sh"><h3>Lista de espera</h3></div><p class="muted" style="margin:0 0 6px">Se vagar uma hora num destes dias, recebes um email.</p>${who.waitlist.map(d => `<div class="cl"><b>${esc(nice(d))}</b><button type="button" class="alt" data-wleave="${d}">Sair</button></div>`).join('')}</div>` : ''}
-    ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(x.service)}<br><span class="muted">${eur(x.price)}${x.discount ? ' · <span>com desconto</span>' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
+    ${h.length ? `<div class="box hist"><div class="sh"><h3>Histórico</h3><span class="muted">${h.filter(x => x.status === 'concluida').length} visita(s)</span></div>${h.map(x => `<div class="cl"><div><b>${nice(x.day)}</b> · ${esc(svcLabel(x.service))}<br><span class="muted">${eur(x.price)}${x.discount ? ' · <span>com desconto</span>' : ''}${x.stars ? ' · <span class="stars-ro">' + '★'.repeat(x.stars) + '</span>' : ''}</span></div>${x.status === 'faltou' ? '<span class="tag red">FALTOU</span>' : '<span class="tag ok">FEITA ✓</span>'}</div>`).join('')}</div>` : ''}`;
 }
 function refBox() {
   if (!refI || !refI.code) return '';
@@ -843,7 +845,7 @@ function setLast() { const sv = ui.cur; ui.last = { day: ui.day, start: ui.start
 function calA(x) { const h = cal(x); return `href="${esc(h)}"` + (h.startsWith('data:') ? '' : ' target="_blank" rel="noopener"'); }
 function cal(x) {
   const sv = info.services.find(v => v.name === x.service), min = x.minutes || (sv ? sv.minutes : 60);
-  return calLink(info.settings.name, x.service, x.day, x.start, x.start + min, new URL('./', location.href).href);
+  return calLink(info.settings.name, svcLabel(x.service), x.day, x.start, x.start + min, new URL('./', location.href).href);
 }
 async function refresh() {
   try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush(), loadGift()]); render(); }
