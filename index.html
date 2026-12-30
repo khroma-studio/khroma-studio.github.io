@@ -84,7 +84,7 @@ async function regCode(v) {
   return /codigo_invalido/.test(error.message || '') ? 'O código da amiga não existe. Podes corrigi-lo no separador Cartão.' : errMsg(error);
 }
 const PCT = () => loyalPct(info && info.settings); // desconto da 6.ª visita
-let refI = null, pushSt = null;
+let refI = null, pushSt = null, pushErr = '';
 // «traz uma amiga» com desconto, 15% ou o que estiver no painel (só depois de correr supabase/amiga-15.sql; até lá fica o texto do carimbo)
 const RP = () => Number(refI && refI.pct) || 15;
 const ref15 = () => !!(refI && 'credits' in refI);
@@ -124,20 +124,35 @@ async function loadPush() {
   pushSt = null; if (!me) return;
   if (!pushOK()) { pushSt = /iphone|ipad/i.test(navigator.userAgent) ? 'ios' : 'no'; return; }
   if (Notification.permission === 'denied') { pushSt = 'denied'; return; }
-  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); pushSt = sub ? 'on' : 'off'; } catch (e) { pushSt = 'off'; }
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); pushSt = sub ? 'on' : 'off';
+    if (sub) { const r = await savePush(sub); if (r.error) pushSt = 'off'; } // inscrito no telemóvel mas talvez não gravado no estúdio
+  } catch (e) { pushSt = 'off'; }
+}
+const savePush = sub => { const o = sub.toJSON(); return db.rpc('save_push', { p_token: token, p_endpoint: o.endpoint, p_p256dh: o.keys.p256dh, p_auth: o.keys.auth }); };
+// no iPhone alguns passos podem nunca responder: cada um tem um tempo máximo
+const lim = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('demorou'), { name: 'Demora' })), ms))]);
+async function swUp(fresh) {
+  if (fresh) { const old = await navigator.serviceWorker.getRegistration(); if (old) await old.unregister(); }
+  const reg = await navigator.serviceWorker.register('sw.js');
+  while (!reg.active || reg.active.state !== 'activated') await new Promise(r => setTimeout(r, 150));
+  return reg;
+}
+async function pushSub(key, fresh) {
+  const reg = await swUp(fresh), old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
 }
 async function pushOn() {
+  let step = 'A'; pushErr = '';
   try {
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') { pushSt = perm === 'denied' ? 'denied' : 'off'; render(); return toast('Os avisos não foram ativados'); }
-    const k = await db.rpc('push_key'); if (k.error || !k.data) throw k.error || new Error('sem chave'); // supabase/avisos-chave.sql
-    const reg = await navigator.serviceWorker.ready, opt = { userVisibleOnly: true, applicationServerKey: b64u(k.data) };
-    let sub; try { sub = await reg.pushManager.subscribe(opt); }
-    catch (e) { const old = await reg.pushManager.getSubscription(); if (!old) throw e; await old.unsubscribe(); sub = await reg.pushManager.subscribe(opt); } // inscrição antiga com outra chave
-    const o = sub.toJSON();
-    const s = await db.rpc('save_push', { p_token: token, p_endpoint: o.endpoint, p_p256dh: o.keys.p256dh, p_auth: o.keys.auth }); if (s.error) throw s.error;
+    step = 'B'; const k = await lim(db.rpc('push_key'), 12000); if (k.error || !k.data) throw k.error || new Error('sem chave'); // supabase/avisos-chave.sql
+    step = 'C'; let sub, e1 = '';
+    try { sub = await lim(pushSub(k.data), 12000); }
+    catch (e) { e1 = e.name; step = 'D'; try { sub = await lim(pushSub(k.data, true), 15000); } catch (e2) { throw Object.assign(new Error(e2.message), { name: e1 + '/' + e2.name }); } } // segunda tentativa, do zero
+    step = 'E'; const s = await lim(savePush(sub), 12000); if (s.error) throw s.error;
     pushSt = 'on'; render(); toast('Avisos ativados ✓');
-  } catch (e) { toast('Não foi possível ativar os avisos. Tenta mais tarde.'); }
+  } catch (e) { pushSt = 'off'; pushErr = step + ' ' + (e && (e.name && e.name !== 'Error' ? e.name : e.code || e.message) || ''); render(); toast('Não foi possível ativar os avisos. Tenta mais tarde.'); }
 }
 async function pushOff() {
   try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
@@ -537,7 +552,7 @@ function refBox() {
 function pushBox() {
   if (!pushSt || pushSt === 'no') return '';
   const body = pushSt === 'on' ? '<button type="button" class="alt big" data-pushoff>Desativar avisos</button>'
-    : pushSt === 'off' ? '<button type="button" class="pk big" data-pushon>Ativar avisos</button>'
+    : pushSt === 'off' ? '<button type="button" class="pk big" data-pushon>Ativar avisos</button>' + (pushErr ? `<p class="muted" style="margin:10px 0 0">Não deu. Fecha a app, abre-a outra vez e tenta de novo.</p><p class="muted" style="margin:4px 0 0;font-size:13px">Código do erro: ${esc(pushErr)}</p>` : '')
     : pushSt === 'denied' ? '<p class="muted" style="margin:0">Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.</p>'
     : '<p class="muted" style="margin:0">No iPhone, primeiro instala a app: toca em Partilhar e depois em «Adicionar ao ecrã principal». Depois abre-a pelo ícone e ativa aqui.</p>';
   return `<div class="box"><h3>Avisos no telemóvel</h3><p class="muted" style="margin:0 0 10px">Recebe um aviso quando a tua marcação for confirmada e na véspera.</p>${body}</div>`;
@@ -671,7 +686,7 @@ function bind(who) {
     if (ru) ru.onclick = async () => { const v = ($('refIn').value || '').trim(); if (v.length < 4) return toast('Escreve o código da tua amiga'); ru.disabled = true;
       const { error } = await db.rpc('apply_referral', { p_token: token, p_code: v }); if (error) { ru.disabled = false; return toast(errMsg(error)); }
       toast('Código aplicado 🎉'); await loadRef(); render(); };
-    if (po) po.onclick = () => { po.disabled = true; pushOn(); };
+    if (po) po.onclick = () => { po.disabled = true; po.textContent = 'A ativar…'; pushOn(); };
     if (pf) pf.onclick = () => { pf.disabled = true; pushOff(); }; }
   if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); localStorage.removeItem(TK + '-lang'); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
   // avaliação

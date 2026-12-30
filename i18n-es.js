@@ -71,6 +71,7 @@ window.I18N_ES = {
     'Código de amiga aplicado ✓': 'Código de amiga aplicado ✓',
     'Avisos no telemóvel': 'Avisos en el celular',
     'Recebe um aviso quando a tua marcação for confirmada e na véspera.': 'Recibe un aviso cuando tu reserva sea confirmada y la víspera.',
+    'A ativar…': 'Activando…', 'Não deu. Fecha a app, abre-a outra vez e tenta de novo.': 'No funcionó. Cierra la app, ábrela otra vez e inténtalo de nuevo.',
     'Ativar avisos': 'Activar avisos',
     'Desativar avisos': 'Desactivar avisos',
     'Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.': 'Los avisos están bloqueados en este dispositivo. Actívalos en los ajustes del navegador.',
@@ -127,6 +128,7 @@ window.I18N_ES = {
     'seg': 'lun', 'ter': 'mar', 'qua': 'mié', 'qui': 'jue', 'sex': 'vie', 'sáb': 'sáb', 'dom': 'dom', 'cheio · lista de espera': 'lleno · lista de espera'
   },
   P: [
+    ['Código do erro: {x}', 'Código del error: {x}'],
     ['Faz {n} visitas seguidas, sem faltas, e o presente é teu.', 'Haz {n} visitas seguidas, sin faltar, y el regalo es tuyo.'],
     ['{n} de {m} visitas seguidas para o teu brinde', '{n} de {m} visitas seguidas para tu regalo'],
     ['Se fizeres {n} visitas seguidas, sem faltas, ganhas um brinde. Se faltares, a contagem recomeça.', 'Si haces {n} visitas seguidas, sin faltar, ganas un regalo. Si faltas, la cuenta vuelve a empezar.'],

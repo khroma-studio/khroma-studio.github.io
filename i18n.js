@@ -84,6 +84,7 @@
     'Código de amiga aplicado ✓': 'Friend code applied ✓',
     'Avisos no telemóvel': 'Phone notifications',
     'Recebe um aviso quando a tua marcação for confirmada e na véspera.': 'Get a notification when your booking is confirmed and the day before.',
+    'A ativar…': 'Turning on…', 'Não deu. Fecha a app, abre-a outra vez e tenta de novo.': 'It didn\'t work. Close the app, open it again and retry.',
     'Ativar avisos': 'Turn on notifications',
     'Desativar avisos': 'Turn off notifications',
     'Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.': 'Notifications are blocked on this device. Turn them on in your browser settings.',
@@ -143,6 +144,7 @@
   };
   // frases com partes que mudam: {x} apanha qualquer texto e é traduzido também
   const P0 = [
+    ['Código do erro: {x}', 'Error code: {x}'],
     ['Faz {n} visitas seguidas, sem faltas, e o presente é teu.', 'Make {n} visits in a row, without missing any, and the gift is yours.'],
     ['{n} de {m} visitas seguidas para o teu brinde', '{n} of {m} visits in a row for your gift'],
     ['Se fizeres {n} visitas seguidas, sem faltas, ganhas um brinde. Se faltares, a contagem recomeça.', 'If you make {n} visits in a row, without missing any, you get a gift. If you miss one, the count starts again.'],
