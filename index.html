@@ -526,6 +526,7 @@ function scrDone() {
     </div>
     ${dep ? `<p class="dep">Paga a caução de <b>${eur(l.price)}</b> por <b>MB Way</b> para o <b>${mbway()}</b>. Assim que o estúdio a receber, a marcação fica confirmada e recebes um email.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<a class="wa big" ${calA(l)}>${ic('cal', 18)} Adicionar ao calendário</a>`}
+    ${pushAsk()}
     <button type="button" class="alt big" data-story="marcada">${ic('ig', 18)} Partilhar na story</button>
     <button class="alt big" data-go="marcacoes">Ver as minhas marcações</button>
     <button class="lnk" data-go="inicio" style="margin-top:10px">Voltar ao início</button>
@@ -549,12 +550,16 @@ function refBox() {
     ${Number(refI.rewarded) ? `<p class="center" style="margin:12px 0 0">${ref15() ? 'Amigas que já vieram:' : 'Amigas que já te deram carimbo:'} <b>${Number(refI.rewarded)}</b></p>` : ''}
     ${refI.can_apply ? `<div class="refuse"><p class="muted" style="margin:14px 0 6px">Tens o código de uma amiga?</p><div class="row2"><input id="refIn" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="Código"><button type="button" class="alt" data-refuse>Usar código</button></div></div>` : refI.applied ? `<p class="center" style="margin:12px 0 0"><b>Código de amiga aplicado ✓</b></p>` : ''}</div>`;
 }
+const pushBtn = () => '<button type="button" class="pk big" data-pushon>Ativar avisos</button>' + (pushErr ? `<p class="muted" style="margin:10px 0 0">Não deu. Fecha a app, abre-a outra vez e tenta de novo.</p><p class="muted" style="margin:4px 0 0;font-size:13px">Código do erro: ${esc(pushErr)}</p>` : '');
+const PUSHIOS = '<p class="muted" style="margin:0">No iPhone, primeiro instala a app: toca em Partilhar e depois em «Adicionar ao ecrã principal». Depois abre-a pelo ícone e ativa aqui.</p>';
+// logo a seguir a marcar: convida a ligar os avisos (quem já ligou, ou bloqueou, não vê)
+const pushAsk = () => pushSt !== 'off' && pushSt !== 'ios' ? '' : `<div class="box pask"><h3>Queres um lembrete na véspera?</h3><p class="muted" style="margin:0 0 10px">Liga os avisos e recebe-o no telemóvel.</p>${pushSt === 'off' ? pushBtn() : PUSHIOS}</div>`;
 function pushBox() {
   if (!pushSt || pushSt === 'no') return '';
   const body = pushSt === 'on' ? '<button type="button" class="alt big" data-pushoff>Desativar avisos</button>'
-    : pushSt === 'off' ? '<button type="button" class="pk big" data-pushon>Ativar avisos</button>' + (pushErr ? `<p class="muted" style="margin:10px 0 0">Não deu. Fecha a app, abre-a outra vez e tenta de novo.</p><p class="muted" style="margin:4px 0 0;font-size:13px">Código do erro: ${esc(pushErr)}</p>` : '')
+    : pushSt === 'off' ? pushBtn()
     : pushSt === 'denied' ? '<p class="muted" style="margin:0">Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.</p>'
-    : '<p class="muted" style="margin:0">No iPhone, primeiro instala a app: toca em Partilhar e depois em «Adicionar ao ecrã principal». Depois abre-a pelo ícone e ativa aqui.</p>';
+    : PUSHIOS;
   return `<div class="box"><h3>Avisos no telemóvel</h3><p class="muted" style="margin:0 0 10px">Recebe um aviso quando a tua marcação for confirmada e na véspera.</p>${body}</div>`;
 }
 function scrCartao(who, set, left, prize) {

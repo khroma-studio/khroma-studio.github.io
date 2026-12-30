@@ -72,6 +72,7 @@ window.I18N_ES = {
     'Avisos no telemóvel': 'Avisos en el celular',
     'Recebe um aviso quando a tua marcação for confirmada e na véspera.': 'Recibe un aviso cuando tu reserva sea confirmada y la víspera.',
     'A ativar…': 'Activando…', 'Não deu. Fecha a app, abre-a outra vez e tenta de novo.': 'No funcionó. Cierra la app, ábrela otra vez e inténtalo de nuevo.',
+    'Queres um lembrete na véspera?': '¿Quieres un recordatorio el día antes?', 'Liga os avisos e recebe-o no telemóvel.': 'Activa los avisos y recíbelo en tu celular.',
     'Ativar avisos': 'Activar avisos',
     'Desativar avisos': 'Desactivar avisos',
     'Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.': 'Los avisos están bloqueados en este dispositivo. Actívalos en los ajustes del navegador.',

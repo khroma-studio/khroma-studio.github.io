@@ -1160,3 +1160,6 @@ details.sg .sgb .sc{box-shadow:none}
 
 /* abrir só neste dia */
 .closedn.odn{display:block}.odn .pk{width:100%;margin-top:10px;min-height:44px;font-size:15px}
+
+/* convite para ligar os avisos, depois de marcar */
+.done .pask{margin:14px 0;text-align:center}.done .pask h3{margin:0 0 4px}.done .pask .big{margin-top:0}
