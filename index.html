@@ -89,7 +89,6 @@ let refI = null, pushSt = null;
 const RP = () => Number(refI && refI.pct) || 15;
 const ref15 = () => !!(refI && 'credits' in refI);
 const refPct = b => ref15() && (refI.booked || []).includes(b.id);
-const PUSHFN = window.CONFIG.SUPABASE_URL + '/functions/v1/confirmar-marcacao', PUSHKEY = window.CONFIG.SUPABASE_ANON_KEY;
 const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
 async function loadRef() {
@@ -131,10 +130,11 @@ async function pushOn() {
   try {
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') { pushSt = perm === 'denied' ? 'denied' : 'off'; render(); return toast('Os avisos não foram ativados'); }
-    const r = await fetch(PUSHFN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUSHKEY, Authorization: 'Bearer ' + PUSHKEY }, body: JSON.stringify({ push_key: true }) });
-    const j = await r.json(); if (!j.key) throw new Error('sem chave');
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(j.key) }), o = sub.toJSON();
+    const k = await db.rpc('push_key'); if (k.error || !k.data) throw k.error || new Error('sem chave'); // supabase/avisos-chave.sql
+    const reg = await navigator.serviceWorker.ready, opt = { userVisibleOnly: true, applicationServerKey: b64u(k.data) };
+    let sub; try { sub = await reg.pushManager.subscribe(opt); }
+    catch (e) { const old = await reg.pushManager.getSubscription(); if (!old) throw e; await old.unsubscribe(); sub = await reg.pushManager.subscribe(opt); } // inscrição antiga com outra chave
+    const o = sub.toJSON();
     const s = await db.rpc('save_push', { p_token: token, p_endpoint: o.endpoint, p_p256dh: o.keys.p256dh, p_auth: o.keys.auth }); if (s.error) throw s.error;
     pushSt = 'on'; render(); toast('Avisos ativados ✓');
   } catch (e) { toast('Não foi possível ativar os avisos. Tenta mais tarde.'); }
