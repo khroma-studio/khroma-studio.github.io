@@ -95,6 +95,7 @@ async function loadRef() {
 }
 // cartão «Brinde» (só depois de correr supabase/brinde.sql): visitas seguidas sem faltas
 let giftN = null;
+const giftName = () => String((info && info.settings && info.settings.gift_name) || '').trim(); // o que é o brinde (supabase/brinde-nome.sql)
 const giftG = () => Number(info && info.settings && info.settings.gift_goal) || 0;
 async function loadGift() {
   giftN = null; if (!giftG() || !token || !me) return;
@@ -105,7 +106,7 @@ function giftCard(who) {
   const n = who ? giftN : 0, won = n > 0 && n % G === 0, k = won ? G : n % G, left = G - k, dark = won || left === 1; // no cartão preto, os presentes ganhos ficam a branco
   const msg = won ? '<b>Ganhaste o teu brinde!</b> Na próxima visita começa um cartão novo.' : who && left === 1 ? '<b>A tua próxima visita tem brinde!</b>' : who && k ? `Faltam <b>${left}</b> visitas seguidas para o teu brinde` : `Faz <b>${G}</b> visitas seguidas, sem faltas, e ganha um brinde`;
   return `<section class="gift${dark ? ' win' : ''}" aria-label="Brinde: ${k} de ${G} visitas seguidas">
-    <div class="gh"><div><h3>Brinde</h3><span>${k}/${G}</span></div><img src="desenhos/p-aberto.webp" alt="" width="380" height="391"></div>
+    <div class="gh"><div><h3>Brinde</h3>${giftName() ? `<b class="gn">${esc(giftName())}</b>` : ''}<span>${k}/${G}</span></div><img src="desenhos/p-aberto.webp" alt="" width="380" height="391"></div>
     <div class="gg" style="--c:${G % 5 ? 4 : 5}" aria-hidden="true">${Array.from({ length: G }, (_, i) => `<i class="${i < k ? 'on' : ''}${i === G - 1 ? ' fim' : ''}" style="--i:${i}"><img src="desenhos/p-${i === G - 1 ? 'aberto' : i < k && !dark ? 'preto' : 'branco'}.webp" alt="" width="150" height="${i === G - 1 ? 154 : 170}"><small>${i + 1}</small></i>`).join('')}</div>
     <p>${msg}</p><p class="muted">Se faltares a uma marcação, a contagem recomeça. Cancelar a tempo não conta como falta.</p></section>`;
 }
@@ -319,7 +320,7 @@ const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d2"${dop('d2')}><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
   <details class="inf" data-k="d3"${dop('d3')}><summary>E se me atrasar?</summary><p>Temos 15 minutos de tolerância. Avisa-nos o mais cedo possível pelo WhatsApp. Com mais de 15 minutos de atraso, podemos ter de encurtar o serviço ou remarcar, para não atrasar quem vem a seguir.</p></details>
   <details class="inf" data-k="d4"${dop('d4')}><summary>Quanto tempo demora?</summary><p>Está indicado em cada serviço. Se escolheres vários, os tempos somam-se.</p></details>
-  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem ${PCT()}% de desconto.</p>${giftG() ? `<p>Se fizeres ${giftG()} visitas seguidas, sem faltas, ganhas um brinde. Se faltares, a contagem recomeça.</p>` : ''}${refSet() ? `<p>Se trouxeres uma amiga nova e ela vier à primeira visita, ganhas ${refSet()}% de desconto na marcação seguinte. O teu código está no separador Cartão.</p><p>Os descontos não se juntam: na 6.ª visita vale o da 6.ª, e o da amiga fica guardado.</p>` : ''}</details>
+  <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem ${PCT()}% de desconto.</p>${giftG() ? `<p>Se fizeres ${giftG()} visitas seguidas, sem faltas, ganhas um brinde. Se faltares, a contagem recomeça.</p>${giftName() ? `<p><span>O brinde é:</span> <b>${esc(giftName())}</b></p>` : ''}` : ''}${refSet() ? `<p>Se trouxeres uma amiga nova e ela vier à primeira visita, ganhas ${refSet()}% de desconto na marcação seguinte. O teu código está no separador Cartão.</p><p>Os descontos não se juntam: na 6.ª visita vale o da 6.ª, e o da amiga fica guardado.</p>` : ''}</details>
   <details class="inf" data-k="d6"${dop('d6')}><summary>Que cuidados devo ter depois?</summary><p>Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.</p></details>
   <details class="inf" data-k="d7"${dop('d7')}><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
 function nextCard(b) {
@@ -376,7 +377,7 @@ function rewards() {
   const row = (pic, t, d) => `<div class="rw"><span class="rwi">${pic}</span><div><b>${t}</b><p>${d}</p></div></div>`;
   return `<div class="sh"><h3>As tuas recompensas</h3></div><div class="box rws">
     ${row(`-${PCT()}%`, 'Na 6.ª visita', 'Cada visita dá um carimbo. Ao fim de 5, a seguinte tem desconto.')}
-    ${G ? row('<img src="desenhos/p-aberto.webp" alt="" width="380" height="391">', 'Um brinde', `Faz ${G} visitas seguidas, sem faltas, e o presente é teu.`) : ''}
+    ${G ? row('<img src="desenhos/p-aberto.webp" alt="" width="380" height="391">', esc(giftName()) || 'Um brinde', `Faz ${G} visitas seguidas, sem faltas, e o presente é teu.`) : ''}
     ${R ? row(`-${R}%`, 'Traz uma amiga', 'Quando ela vier à primeira visita, tens desconto na tua próxima marcação.') : ''}</div>`;
 }
 function loyStrip(who, left, prize) {

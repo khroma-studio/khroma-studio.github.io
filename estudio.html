@@ -215,6 +215,7 @@
         <label for="sPrize">Desconto na 6.ª visita (%)</label><input id="sPrize" type="number" inputmode="numeric" min="5" max="90" step="1">
         <label for="sRef">Desconto por trazer uma amiga (%)</label><input id="sRef" type="number" inputmode="numeric" min="5" max="90" step="1">
         <label for="sGift">Brinde ao fim de (visitas seguidas, sem faltas)</label><input id="sGift" type="number" inputmode="numeric" min="3" max="24" step="1">
+        <label for="sGiftN">O que é o brinde</label><input id="sGiftN" maxlength="60" placeholder="Ex.: Conjunto para o cuidado corporal">
         <label for="sDays">Aviso de manutenção ao fim de (dias)</label><input id="sDays" type="number" min="7" max="60">
         <p class="muted" style="margin:4px 0 0;font-size:13px">Passados estes dias sem marcação, a cliente aparece em <b>Avisar na hora certa</b>.</p>
         <button class="pk" data-save style="width:100%;margin-top:16px">Guardar</button>
@@ -740,7 +741,7 @@ $('rPrev').onclick = () => { repYm = ymAdd(repYm, -1); report(); };
 $('rNext').onclick = () => { repYm = ymAdd(repYm, 1); report(); };
 
 function fillSettings() {
-  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sRef').value = RP(); $('sRef').disabled = !('ref_pct' in set); $('sGift').value = set.gift_goal || 10; $('sGift').disabled = !('gift_goal' in set);
+  $('sName').value = set.name; $('sDays').value = set.reminder_days; $('sPrize').value = PCT(); $('sPrize').disabled = !('loyal_pct' in set); $('sRef').value = RP(); $('sRef').disabled = !('ref_pct' in set); $('sGiftN').value = set.gift_name || ''; $('sGiftN').disabled = !('gift_name' in set); $('sGift').value = set.gift_goal || 10; $('sGift').disabled = !('gift_goal' in set);
   $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
   fillWeek();
   $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);
@@ -819,7 +820,7 @@ $('panel').addEventListener('click', e => {
     const full0 = bk0 ? Math.round((Number(bk0.price) - fee0) / (1 - (bk0.ref_pct || 0) / 100) * 100) / 100 : 0; // sem o desconto da amiga
     const exp = bk0 ? Math.round((disc0 ? lessPct(full0, PCT()) + fee0 : Number(bk0.price)) * 100) / 100 : 0;
     const gift0 = bk0 && isGift(bk0);
-    const ans = prompt('Concluir esta visita?\n\n' + (gift0 ? '🎁 É a visita do brinde: entrega o presente à cliente!\n\n' : '') + 'Dá o carimbo (ou o desconto da 6.ª visita), desconta o stock e conta no resumo.\n\nValor a cobrar (€). Muda só se fizeste extras ou outro preço:', String(exp).replace('.', ','));
+    const ans = prompt('Concluir esta visita?\n\n' + (gift0 ? '🎁 É a visita do brinde: entrega o presente à cliente!\n' + (set.gift_name ? set.gift_name + '\n' : '') + '\n' : '') + 'Dá o carimbo (ou o desconto da 6.ª visita), desconta o stock e conta no resumo.\n\nValor a cobrar (€). Muda só se fizeste extras ou outro preço:', String(exp).replace('.', ','));
     if (ans === null) return;
     const val = Math.round(parseFloat(String(ans).replace(',', '.').replace(/[^\d.]/g, '')) * 100) / 100;
     if (!(val >= 0)) return toast('Valor inválido');
@@ -1010,6 +1011,7 @@ $('save').onclick = () => act(async () => {
   if ('week' in set) { const w = readWeek(); if (w.error) return { error: { claro: w.error } }; hrs = w.hrs; }
   const r = await db.from('settings').update({ name: $('sName').value.trim() || set.name, reminder_days: Math.max(7, +$('sDays').value || 21), ...('loyal_pct' in set ? { loyal_pct: Math.min(90, Math.max(5, Math.round(+$('sPrize').value) || set.loyal_pct)), prize: Math.min(90, Math.max(5, Math.round(+$('sPrize').value) || set.loyal_pct)) + '% de desconto' } : {}),
     ...('ref_pct' in set ? { ref_pct: Math.min(90, Math.max(5, Math.round(+$('sRef').value) || set.ref_pct)) } : {}),
+    ...('gift_name' in set ? { gift_name: $('sGiftN').value.trim() } : {}),
     ...('gift_goal' in set ? { gift_goal: Math.min(24, Math.max(3, Math.round(+$('sGift').value) || set.gift_goal)) } : {}),
     ...hrs, ...('buffer_min' in set ? { buffer_min: Math.min(60, Math.max(0, Math.round(+$('sBuf').value || 0))) } : {}) }).eq('id', 1);
   if (r.error) return r;

@@ -121,3 +121,4 @@ No separador Cartão, a cliente vê o cartão «Brinde»: 10 visitas seguidas, s
 ## Fidelidade no painel
 Em **Estúdio → Serviços → Estúdio e cartão** mudas os três valores (6.ª visita, amiga, brinde). Na **ficha** da cliente acertas à mão a contagem do brinde e os descontos de amiga. Em **Galeria** mudas a ordem das fotos.
 - Para funcionar, corre uma vez `supabase/painel-fidelidade.sql` (depois dos três anteriores).
+- O nome do brinde (`supabase/brinde-nome.sql`, já corrido) muda-se em **O que é o brinde**, no mesmo sítio.
