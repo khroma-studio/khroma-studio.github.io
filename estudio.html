@@ -42,34 +42,22 @@
 <div id="printSheet" aria-hidden="true"></div>
 <main id="panel" hidden style="max-width:1300px;margin:0 auto;padding:16px max(4vw,16px) 48px">
   <nav class="tabs" id="tabs" role="tablist" aria-label="Secções do painel">
-    <button role="tab" data-tab="agenda"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h3M8 16.5h6"/></svg><span class="tl">Agenda</span><span class="bdg" id="tbA" hidden></span></button>
+    <button role="tab" data-tab="agenda"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h3M8 16.5h6"/></svg><span class="tl">Agenda</span></button>
     <button role="tab" data-tab="marcar"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg><span class="tl">Marcar</span></button>
     <button role="tab" data-tab="clientes"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M15.5 5.2a3.3 3.3 0 0 1 0 6.6M17.5 14.8c2 .6 3.4 2.2 4 4.7"/></svg><span class="tl">Clientes</span><span class="bdg" id="tbC" hidden></span></button>
-    <button role="tab" data-tab="resumo"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="tl">Resumo</span></button>
+    <button role="tab" data-tab="resumo"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span class="tl">Resumo</span><span class="bdg" id="tbA" hidden></span></button>
     <button role="tab" data-tab="estudio"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg><span class="tl">Estúdio</span><span class="bdg" id="tbE" hidden></span></button>
   </nav>
   <section class="tabp" data-tab="agenda">
   <div class="bkw slim" id="pendWarn" hidden></div>
   <div class="grid2">
     <div class="box agbox">
-      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button><button type="button" id="vHor">Horas</button></span><span class="tag" id="agDay"></span><button type="button" class="alt" id="agPrint" style="min-height:36px;font-size:13px;padding:0 12px">🖨 Imprimir</button></span></div>
+      <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vHor">Horas</button><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button></span><span class="tag" id="agDay"></span><button type="button" class="alt" id="agPrint" style="min-height:36px;font-size:13px;padding:0 12px">🖨 Imprimir</button></span></div>
+      <div id="agStrip"></div>
       <div id="agDays"></div>
       <div id="agClosed"></div>
       <div id="agenda"></div>
       <button class="alt" id="agBook" style="width:100%;margin-top:12px" hidden>+ Marcar neste dia</button>
-    </div>
-    <div class="stack">
-    <div class="agw"><div class="bkw" id="bkpWarn" hidden></div><div class="kpis" id="kpis"></div></div>
-    <div class="box">
-      <div class="row" style="justify-content:space-between"><h3>Aguardam caução</h3><span class="muted" id="pcN"></span></div>
-      <p class="muted" style="margin:0 0 6px">Clientes com mais faltas do que o limite: a hora fica reservada, mas só fica confirmada quando carregares em <b>Caução paga</b>. As outras marcações ficam confirmadas sozinhas.</p>
-      <div id="pc"></div>
-    </div>
-    <div class="box">
-      <h3>Avisar na hora certa</h3>
-      <p class="muted" style="margin:0 0 6px">Clientes cuja unha já está a crescer e sem marcação futura.</p>
-      <div id="due"></div>
-    </div>
     </div>
   </div>
   </section>
@@ -130,6 +118,19 @@
   </div>
   </section>
   <section class="tabp" data-tab="resumo" hidden>
+  <div class="avs">
+    <div class="agw"><div class="bkw" id="bkpWarn" hidden></div><div class="kpis" id="kpis"></div></div>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h3>Aguardam caução</h3><span class="muted" id="pcN"></span></div>
+      <p class="muted" style="margin:0 0 6px">Clientes com mais faltas do que o limite: a hora fica reservada, mas só fica confirmada quando carregares em <b>Caução paga</b>. As outras marcações ficam confirmadas sozinhas.</p>
+      <div id="pc"></div>
+    </div>
+    <div class="box">
+      <h3>Avisar na hora certa</h3>
+      <p class="muted" style="margin:0 0 6px">Clientes cuja unha já está a crescer e sem marcação futura.</p>
+      <div id="due"></div>
+    </div>
+  </div>
   <div class="box">
     <div class="calh"><button class="calnav" id="rPrev" aria-label="Mês anterior">‹</button><b id="rMes"></b><button class="calnav" id="rNext" aria-label="Mês seguinte">›</button></div>
     <div id="rep"><p class="muted">A carregar…</p></div>
@@ -267,7 +268,7 @@
 const { loyalPct, lessPct, TRAB, svcKind, hand, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
 const hash0 = location.hash, recovering = /type=recovery/.test(hash0), linkErr = /error_description/.test(hash0);
 const db = U.sb();
-let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: (() => { try { return localStorage.getItem('painel-vista') || 'dia'; } catch (e) { return 'dia'; } })() };
+let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: 'hor' /* o painel abre sempre na vista por horas */ };
 const toMin = v => { const [h, m] = (v || '0:0').split(':').map(Number); return h * 60 + m; };
 const cliUrl = new URL('./', location.href).href;
 
@@ -438,6 +439,11 @@ function render() {
 
   const cnt = d => bookings.filter(b => b.day === d && active(b)).length;
   $('agDays').innerHTML = month(ui.agYm, ui.agDay, d => { const n = cnt(d); return { cls: (n ? 'tem' : '') + (closed[d] ? ' fech' : ''), badge: n || null, label: closed[d] ? 'fechado: ' + closed[d] : n ? n + ' marcações' : (!dayOpen(set, d) ? 'fechado' : '') }; }, true, true);
+  // telemóvel: uma semana de cada vez; o mês abre com «Ver mês»
+  { const m0 = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), wd = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+    $('agStrip').innerHTML = `<div class="ags"><button type="button" class="calnav" data-wk="-7" aria-label="Semana anterior">‹</button>${wd.map((w, i) => { const d = iso(addD(m0, i)), n = cnt(d); return `<button type="button" class="agd${d === t ? ' hoje' : ''}${closed[d] || !dayOpen(set, d) ? ' fech' : ''}" data-agd="${d}" aria-pressed="${d === ui.agDay}"><small>${w}</small><b>${+d.slice(8)}</b><i>${n || ''}</i></button>`; }).join('')}<button type="button" class="calnav" data-wk="7" aria-label="Semana seguinte">›</button></div>
+      <div class="agl">${ui.agDay !== t ? `<button type="button" class="lnk" data-agd="${t}">Voltar a hoje</button>` : ''}<button type="button" class="lnk" data-agm="1" aria-expanded="${!!ui.mes}">${ui.mes ? 'Fechar mês' : 'Ver mês'}</button></div>`;
+    $('agDays').classList.toggle('mes', !!ui.mes); }
   $('agDay').textContent = ui.agDay === t ? 'HOJE' : nice(ui.agDay).toUpperCase();
   $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : openDayBox(ui.agDay);
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
@@ -482,7 +488,7 @@ function render() {
     const chips = `<div class="hsum"><span><b>${list.length}</b> marcaç${list.length === 1 ? 'ão' : 'ões'}</span><span><b>${dur(used)}</b> ocupadas</span><span><b>${dur(Math.max(0, open - used))}</b> livres</span></div>`;
     const pick = list.find(b => b.id === ui.sel);
     $('agenda').innerHTML = chips + `<div class="hgw"><div class="hg" style="height:${y(e)}px">${lines.join('')}${shade}${free}${now}${blocks}</div></div>` + (list.length ? '' : '<p class="muted">Sem marcações neste dia.</p>')
-      + (pick ? `<p class="muted" style="margin:16px 0 6px">Marcação escolhida:</p>${bkCard(pick)}` : list.length ? '<p class="muted" style="margin:12px 0 0;text-align:center">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
+      + (pick ? `<div class="hpick" role="dialog" aria-label="Marcação escolhida"><button type="button" class="hpx" data-sel="${pick.id}" aria-label="Fechar">✕</button>${bkCard(pick)}</div>` : list.length ? '<p class="muted" style="margin:12px 0 0;text-align:center">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
     $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
   }
   if (ui.view === 'sem') {
@@ -814,8 +820,10 @@ $('panel').addEventListener('click', e => {
   if (d.odel) { closeDay(d.odel); return; }
   if (d.reopen) { const ds = d.reopen.split(','); if (ds.length > 1 && !confirm('Reabrir ' + ds.length + ' dias?')) return; act(() => db.from('closed_days').delete().in('day', ds), ds.length === 1 ? 'Dia reaberto' : ds.length + ' dias reabertos'); }
   else if (d.calnav && t.closest('#agDays')) { ui.agYm = ymAdd(ui.agYm, +d.calnav); reload(); }
+  else if (d.agm) { ui.mes = !ui.mes; ui.agYm = ymOf(ui.agDay); reload(); }
+  else if (d.agd) { ui.agDay = d.agd; ui.sel = null; if (d.agd >= today()) { $('nD').value = d.agd; bk.ym = ymOf(d.agd); } if (ymOf(d.agd) !== ui.agYm) { ui.agYm = ymOf(d.agd); reload(); } else render(); }
   else if (d.wk) { ui.agDay = iso(addD(parse(ui.agDay), +d.wk)); if (ymOf(ui.agDay) !== ui.agYm) { ui.agYm = ymOf(ui.agDay); reload(); } else render(); }
-  else if (d.wday) { ui.view = 'dia'; ui.agDay = d.wday; try { localStorage.setItem('painel-vista', 'dia'); } catch (e) {} render(); }
+  else if (d.wday) { ui.view = 'hor'; ui.agDay = d.wday; render(); }
   else if (d.sel) { ui.sel = ui.sel === d.sel ? null : d.sel; render(); }
   else if (d.gap) { // toca num espaço livre da grelha: abre «Marcar» com o dia e a primeira hora livre a partir dali
     if (ui.agDay < today() || closed[ui.agDay]) return toast('Neste dia não dá para marcar');
@@ -823,7 +831,7 @@ $('panel').addEventListener('click', e => {
     const hs = [...$('nH').querySelectorAll('[data-h]')].map(x => +x.dataset.h), h0 = hs.find(h => h >= +d.gap);
     if (h0 != null) { bk.h = h0; fillHours(); } else toast('Sem hora livre neste espaço: escolhe outra');
     tab('marcar'); window.scrollTo({ top: 0 }); }
-  else if (t.id === 'vDia' || t.id === 'vSem' || t.id === 'vHor') { ui.view = t.id === 'vSem' ? 'sem' : t.id === 'vHor' ? 'hor' : 'dia'; try { localStorage.setItem('painel-vista', ui.view); } catch (e) {} render(); }
+  else if (t.id === 'vDia' || t.id === 'vSem' || t.id === 'vHor') { ui.view = t.id === 'vSem' ? 'sem' : t.id === 'vHor' ? 'hor' : 'dia'; ui.sel = null; render(); }
   else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
   else if (d.done) {
     const bk0 = bookings.find(x => x.id === d.done), cl0 = bk0 && clients.find(x => x.id === bk0.client_id);
