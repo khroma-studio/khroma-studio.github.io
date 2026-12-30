@@ -124,4 +124,4 @@ Em **Estúdio → Serviços → Estúdio e cartão** mudas os três valores (6.�
 - O nome do brinde (`supabase/brinde-nome.sql`, já corrido) muda-se em **O que é o brinde**, no mesmo sítio.
 
 ## Domingo
-O domingo está fechado até lhe pores o visto em **Estúdio → Horário** (`supabase/domingo.sql`). Para fechar só um domingo, usa **Dias fechados**.
+O domingo está fechado até lhe pores o visto em **Estúdio → Horário** (`supabase/domingo.sql`). Para fechar só um domingo, usa **Dias fechados**. Para abrir só um, toca nesse dia na **Agenda** e em **Abrir só neste dia** (`supabase/abrir-so-um-dia.sql`).

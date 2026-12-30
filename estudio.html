@@ -174,6 +174,14 @@
         <p class="muted" style="margin:4px 0 0;font-size:13px">Fica bloqueado depois de cada marcação, para higienizar. 0 = sem pausa.</p>
         <button class="pk" id="save" style="width:100%;margin-top:16px">Guardar horário</button>
     </div>
+    <div class="box" id="openBox" hidden>
+      <h3>Abrir só num dia</h3>
+      <p class="muted" style="margin:0 0 6px">Para abrir um dia que costuma estar fechado, como um domingo. Só vale para essa data.</p>
+      <label for="oD">Dia</label><input id="oD" type="date">
+      <div class="two"><span><label for="oA">Abre</label><input id="oA" type="time" value="10:00"></span><span><label for="oB">Fecha</label><input id="oB" type="time" value="18:00"></span></div>
+      <button class="pk" id="oBtn" style="width:100%;margin-top:12px">Abrir este dia</button>
+      <div id="oList" style="margin-top:10px"></div>
+    </div>
     <div class="box" id="slotBox">
       <h3>Bloquear horas</h3>
       <p class="muted" style="margin:0 0 6px">Para um dia em que só podes trabalhar a certas horas (consulta, formação…). Ninguém consegue marcar nessas horas.</p>
@@ -432,7 +440,7 @@ function render() {
   const cnt = d => bookings.filter(b => b.day === d && active(b)).length;
   $('agDays').innerHTML = month(ui.agYm, ui.agDay, d => { const n = cnt(d); return { cls: (n ? 'tem' : '') + (closed[d] ? ' fech' : ''), badge: n || null, label: closed[d] ? 'fechado: ' + closed[d] : n ? n + ' marcações' : (!dayOpen(set, d) ? 'fechado' : '') }; }, true, true);
   $('agDay').textContent = ui.agDay === t ? 'HOJE' : nice(ui.agDay).toUpperCase();
-  $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : '';
+  $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : openDayBox(ui.agDay);
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
   $('vDia').setAttribute('aria-pressed', ui.view !== 'sem' && ui.view !== 'hor'); $('vSem').setAttribute('aria-pressed', ui.view === 'sem'); $('vHor').setAttribute('aria-pressed', ui.view === 'hor');
   const bkCard = b => { const c = cli(b.client_id), s = bsv(b), dep = b.status === 'caucao', done = !live(b), disc = b.discount || c.stamps >= N - 1;
@@ -450,7 +458,7 @@ function render() {
   $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
   if (ui.view === 'hor') {
     // vista por horas: o dia inteiro numa grelha, cada marcação é um bloco com o tamanho do serviço
-    const dow = parse(ui.agDay).getDay(), w = set.week && set.week[dow], ob = (w && !w.x ? w.o : set.open_min) || 540, cb = (w && !w.x ? w.c : set.close_min) || 1200;
+    const w = hoursFor(set, ui.agDay), ob = (w && !w.x ? w.o : set.open_min) || 540, cb = (w && !w.x ? w.c : set.close_min) || 1200;
     const ls = (w && !w.x ? w.ls : set.lunch_start) || 0, le = (w && !w.x ? w.le : set.lunch_end) || 0;
     const end = b => b.home ? b.end_min - (b.pre_min || 0) : Math.min(b.end_min, b.start_min + bsv(b).minutes);
     const o = Math.floor(Math.min(ob, ...list.map(b => b.start_min)) / 60) * 60, e = Math.ceil(Math.max(cb, ...list.map(end)) / 60) * 60, K = 1.25;
@@ -803,6 +811,8 @@ $('panel').addEventListener('click', e => {
     act(() => db.from('clients').update({ faltas_desde: iso(addD(new Date(), 1)) }).eq('id', c.id), 'Faltas perdoadas'); return; }
   if (d.dep) { t.disabled = true; act(() => db.from('bookings').update({ status: 'marcada', deposit_paid_at: new Date().toISOString(), confirmed: true }).eq('id', d.dep), 'Caução recebida: marcação confirmada'); return; }
   if (d.unb) { act(() => db.from('blocked_contacts').delete().eq('value', d.unb), 'Desbloqueado'); return; }
+  if (d.oadd) { openDay(d.oadd, $('agOA').value, $('agOB').value); return; }
+  if (d.odel) { closeDay(d.odel); return; }
   if (d.reopen) { const ds = d.reopen.split(','); if (ds.length > 1 && !confirm('Reabrir ' + ds.length + ' dias?')) return; act(() => db.from('closed_days').delete().in('day', ds), ds.length === 1 ? 'Dia reaberto' : ds.length + ' dias reabertos'); }
   else if (d.calnav && t.closest('#agDays')) { ui.agYm = ymAdd(ui.agYm, +d.calnav); reload(); }
   else if (d.wk) { ui.agDay = iso(addD(parse(ui.agDay), +d.wk)); if (ymOf(ui.agDay) !== ui.agYm) { ui.agYm = ymOf(ui.agDay); reload(); } else render(); }
@@ -848,7 +858,38 @@ function nextHolidayYear() {
   const has = new Set(Object.entries(closed).filter(([, r]) => r === 'Natal').map(([d]) => +d.slice(0, 4)));
   let y = new Date().getFullYear(); while (has.has(y)) y++; return y;
 }
+// «abrir só neste dia»: um dia fechado no horário da semana abre só nessa data (supabase/abrir-so-um-dia.sql)
+const odOK = () => 'open_days' in set, odGet = d => odOK() && (set.open_days || {})[d];
+function openDayBox(d) {
+  if (!odOK() || d < today()) return '';
+  const sp = odGet(d);
+  if (sp) return `<div class="closedn"><span>☀️ <b>Aberto só neste dia</b> · <span>${hm(sp.o)}–${hm(sp.c)}</span></span><button class="alt" data-odel="${d}">Fechar</button></div>`;
+  if (dayOpen(set, d)) return '';
+  return `<div class="closedn odn"><span>🔒 <b>Fechado neste dia</b></span><div class="two"><span><label for="agOA">Abre</label><input id="agOA" type="time" value="10:00"></span><span><label for="agOB">Fecha</label><input id="agOB" type="time" value="18:00"></span></div><button class="pk" data-oadd="${d}">Abrir só neste dia</button></div>`;
+}
+function openDay(d, a, b) {
+  if (!d) return toast('Escolhe o dia');
+  if (d < today()) return toast('Esse dia já passou');
+  if (closed[d]) return toast('Esse dia está em «Dias fechados». Reabre-o primeiro.');
+  if (!odGet(d) && dayOpen(set, d)) return toast('Esse dia já está aberto');
+  if (!a || !b || toMin(b) <= toMin(a)) return toast('A hora de fecho tem de ser depois da de abertura');
+  act(() => db.from('settings').update({ open_days: { ...set.open_days, [d]: { o: toMin(a), c: toMin(b) } } }).eq('id', 1), 'Aberto: ' + nice(d));
+}
+function closeDay(d) {
+  const n = bookings.filter(x => x.day === d && live(x)).length;
+  if (n && !confirm(`Já há ${n} marcação(ões) nesse dia. Elas não são canceladas sozinhas: cancela-as na agenda e avisa as clientes.\n\nFechar o dia na mesma?`)) return;
+  const o = { ...set.open_days }; delete o[d];
+  act(() => db.from('settings').update({ open_days: o }).eq('id', 1), 'Dia fechado: ' + nice(d));
+}
+function renderOpenDays() {
+  $('openBox').hidden = !odOK(); if (!odOK()) return;
+  $('oD').min = today();
+  const l = Object.keys(set.open_days || {}).filter(d => d >= today()).sort();
+  $('oList').innerHTML = l.map(d => `<div class="cl"><div><b>${nice(d)}${d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(0, 4) : ''}</b><br><span class="muted">${hm(set.open_days[d].o)}–${hm(set.open_days[d].c)}</span></div><button class="alt" data-odel="${d}" style="min-height:38px;font-size:14px">Fechar</button></div>`).join('');
+}
+$('oBtn').onclick = () => openDay($('oD').value, $('oA').value, $('oB').value);
 function renderClosed() {
+  renderOpenDays();
   if (!closedOK) { $('closedBox').querySelectorAll('input,button').forEach(x => x.disabled = true);
     $('cList').innerHTML = '<p class="muted">Para usar isto, corre primeiro no Supabase o ficheiro <b>supabase/dias-fechados.sql</b>.</p>'; return; }
   $('cD1').min = today(); $('cD2').min = $('cD1').value || today();

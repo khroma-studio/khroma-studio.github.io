@@ -82,7 +82,9 @@ window.U = (() => {
   // horas livres para um serviço num dia
   // buf: minutos de limpeza depois do serviço (só contam para não colar na marcação seguinte)
   // horário de um dia: {o, c, ls, le} (minutos) ou null se estiver fechado. O domingo só abre se tiver horário próprio no painel.
+  // open_days: dias que abrem só nessa data, com horas próprias (supabase/abrir-so-um-dia.sql)
   const hoursFor = (set, day) => {
+    const sp = set.open_days && set.open_days[day]; if (sp) return { o: sp.o, c: sp.c, ls: 0, le: 0 };
     const dw = parse(day).getDay(), w = set.week && set.week[dw];
     if (w) return w.x ? null : { o: w.o, c: w.c, ls: w.ls || 0, le: w.le || 0 };
     if (dw === 0) return null;

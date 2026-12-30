@@ -1157,3 +1157,6 @@ details.sg .sgb .sc{box-shadow:none}
 
 /* horário antigo: escondido quando há horário por dia */
 #oldHrs[hidden]{display:none!important}
+
+/* abrir só neste dia */
+.closedn.odn{display:block}.odn .pk{width:100%;margin-top:10px;min-height:44px;font-size:15px}
