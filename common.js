@@ -81,11 +81,11 @@ window.U = (() => {
   const errMsg = e => { const m = (e && (e.message || e.details)) || ''; const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : 'Não foi possível ligar ao servidor. Tenta outra vez.'; };
   // horas livres para um serviço num dia
   // buf: minutos de limpeza depois do serviço (só contam para não colar na marcação seguinte)
-  // horário de um dia: {o, c, ls, le} (minutos) ou null se estiver fechado. Domingo fecha sempre.
+  // horário de um dia: {o, c, ls, le} (minutos) ou null se estiver fechado. O domingo só abre se tiver horário próprio no painel.
   const hoursFor = (set, day) => {
-    if (parse(day).getDay() === 0) return null;
-    const w = set.week && set.week[parse(day).getDay()];
+    const dw = parse(day).getDay(), w = set.week && set.week[dw];
     if (w) return w.x ? null : { o: w.o, c: w.c, ls: w.ls || 0, le: w.le || 0 };
+    if (dw === 0) return null;
     return { o: set.open_min, c: set.close_min, ls: set.lunch_start, le: set.lunch_end };
   };
   const dayOpen = (set, day) => !!hoursFor(set, day);

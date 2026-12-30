@@ -26,7 +26,7 @@ Qualquer alojamento de páginas estáticas serve (GitHub Pages, Netlify, Cloudfl
 
 ## Regras que a base de dados garante
 - Duas marcações nunca se sobrepõem (mesmo que duas clientes carreguem ao mesmo tempo).
-- Cada serviço ocupa o seu tempo; não se marca no almoço, ao domingo, fora do horário nem no passado.
+- Cada serviço ocupa o seu tempo; não se marca no almoço, em dias fechados, fora do horário nem no passado.
 - Cada cliente só vê o seu próprio cartão; no máximo 2 marcações futuras por cliente.
 - 5 carimbos → a marcação seguinte leva o desconto da 6.ª visita e, ao concluir, o cartão recomeça.
 
@@ -122,3 +122,6 @@ No separador Cartão, a cliente vê o cartão «Brinde»: 10 visitas seguidas, s
 Em **Estúdio → Serviços → Estúdio e cartão** mudas os três valores (6.ª visita, amiga, brinde). Na **ficha** da cliente acertas à mão a contagem do brinde e os descontos de amiga. Em **Galeria** mudas a ordem das fotos.
 - Para funcionar, corre uma vez `supabase/painel-fidelidade.sql` (depois dos três anteriores).
 - O nome do brinde (`supabase/brinde-nome.sql`, já corrido) muda-se em **O que é o brinde**, no mesmo sítio.
+
+## Domingo
+O domingo está fechado até lhe pores o visto em **Estúdio → Horário** (`supabase/domingo.sql`). Para fechar só um domingo, usa **Dias fechados**.

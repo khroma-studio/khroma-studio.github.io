@@ -157,12 +157,11 @@ if (!db) { $('cli').innerHTML = '<p class="center">A app ainda não está ligada
 let gal = [], revs = null;
 // rodapé: horário lido das definições do painel, com os dias iguais juntos
 function footHours(set) {
-  const D = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], rows = [];
+  const D = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'], rows = [];
   D.forEach((n, i) => {
     const h = hoursFor(set, iso(new Date(2024, 0, 1 + i))), t = h ? hm(h.o) + '–' + hm(h.c) : 'Encerrado', l = rows[rows.length - 1];
     if (l && l.t === t) l.b = n; else rows.push({ a: n, b: n, t });
   });
-  rows.push({ a: 'Domingo', b: 'Domingo', t: 'Encerrado' });
   $('footH').innerHTML = rows.map(r => `<div><dt><span>${r.a}</span>${r.a !== r.b ? ` – <span>${r.b}</span>` : ''}</dt><dd>${r.t}</dd></div>`).join('');
 }
 const galUrl = p => p.startsWith('trabalhos/') ? p : window.CONFIG.SUPABASE_URL + '/storage/v1/object/public/galeria/' + p.split('/').map(encodeURIComponent).join('/');

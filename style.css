@@ -1151,3 +1151,9 @@ details.sg .sgb .sc{box-shadow:none}
 
 /* o que é o brinde */
 .gift .gh .gn{display:block;margin:2px 0 8px;font:600 16px/1.3 var(--fb)}
+
+/* semana com domingo aberto */
+.wk.d7{grid-template-columns:repeat(7,minmax(118px,1fr))}
+
+/* horário antigo: escondido quando há horário por dia */
+#oldHrs[hidden]{display:none!important}

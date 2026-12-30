@@ -162,7 +162,7 @@
   <div class="grid2">
     <div class="box">
       <h3>Horário de trabalho</h3>
-      <p class="muted" style="margin:0 0 6px">Segunda a sábado. As clientes só veem as horas livres dentro deste horário.</p>
+      <p class="muted" style="margin:0 0 6px">As clientes só veem as horas livres dentro deste horário.</p>
         <div id="weekT" hidden></div>
         <div id="oldHrs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px">
           <div><label for="sOpen">Abre</label><input id="sOpen" type="time"></div>
@@ -264,6 +264,8 @@ let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings
 const toMin = v => { const [h, m] = (v || '0:0').split(':').map(Number); return h * 60 + m; };
 const cliUrl = new URL('./', location.href).href;
 
+// dia e hora em que a marcação foi feita (hora de Portugal)
+const madeAt = b => { const d = new Date(b.created_at); if (!b.created_at || isNaN(d)) return ''; return nice(d.toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' })) + ', ' + d.toLocaleTimeString('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' }); };
 // brinde à 10.ª visita seguida sem faltas (supabase/brinde.sql)
 let gifts = {};
 const giftNext = c => !!set.gift_goal && (gifts[c.id] || 0) % set.gift_goal === set.gift_goal - 1;
@@ -428,7 +430,7 @@ function render() {
   ].map(k => `<div class="kpi ${k[2] || ''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
 
   const cnt = d => bookings.filter(b => b.day === d && active(b)).length;
-  $('agDays').innerHTML = month(ui.agYm, ui.agDay, d => { const n = cnt(d); return { cls: (n ? 'tem' : '') + (closed[d] ? ' fech' : ''), badge: n || null, label: closed[d] ? 'fechado: ' + closed[d] : n ? n + ' marcações' : (parse(d).getDay() === 0 ? 'domingo' : '') }; }, true, true);
+  $('agDays').innerHTML = month(ui.agYm, ui.agDay, d => { const n = cnt(d); return { cls: (n ? 'tem' : '') + (closed[d] ? ' fech' : ''), badge: n || null, label: closed[d] ? 'fechado: ' + closed[d] : n ? n + ' marcações' : (!dayOpen(set, d) ? 'fechado' : '') }; }, true, true);
   $('agDay').textContent = ui.agDay === t ? 'HOJE' : nice(ui.agDay).toUpperCase();
   $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : '';
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
@@ -438,7 +440,7 @@ function render() {
       <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
       ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
       ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
-      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc || b.discount ? eur(b.price) : eur(lessPct(s.price, PCT()) + Number(b.home_fee || 0))}</span>
+      <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc || b.discount ? eur(b.price) : eur(lessPct(s.price, PCT()) + Number(b.home_fee || 0))}</span>${madeAt(b) ? `<br><span class="muted mk">Marcação feita: ${madeAt(b)}</span><br>` : ''}
       ${!done && disc ? ` <span class="tag y">6.ª VISITA -${bPct(b)}%</span>` : b.ref_pct ? ` <span class="tag y">AMIGA -${b.ref_pct}%</span>` : ''}${isGift(b) ? ' <span class="tag y">🎁 BRINDE</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${b.reminder_sent_at ? ' <span class="tag pk">LEMBRETE ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
@@ -477,10 +479,10 @@ function render() {
     $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
   }
   if (ui.view === 'sem') {
-    const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i)));
-    $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[5]).toUpperCase().replace(/^\S+ /, '');
+    const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), sun = iso(addD(mon, 6)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i))).concat(dayOpen(set, sun) || bookings.some(b => b.day === sun && active(b)) ? [sun] : []);
+    $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[days.length - 1]).toUpperCase().replace(/^\S+ /, '');
     $('agenda').innerHTML = `<div class="row" style="justify-content:space-between;margin:6px 0 8px"><button class="alt" data-wk="-7" style="min-height:36px;font-size:13px">‹ Semana anterior</button><button class="alt" data-wk="7" style="min-height:36px;font-size:13px">Semana seguinte ›</button></div>
-    <div class="wk">${days.map(d => { const l = bookings.filter(b => b.day === d && active(b)).sort((a, b) => a.start_min - b.start_min);
+    <div class="wk${days.length > 6 ? ' d7' : ''}">${days.map(d => { const l = bookings.filter(b => b.day === d && active(b)).sort((a, b) => a.start_min - b.start_min);
       return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${l.map(b => { const c = cli(b.client_id), s = bsv(b);
         return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${b.home ? '🏠 ' : ''}${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
   }
@@ -876,15 +878,15 @@ $('cB').onclick = async () => {
   if (!a) return toast('Escolhe o dia (ou o primeiro dia)');
   if (b < a) return toast('O último dia tem de ser depois do primeiro');
   if (diff(a, b) > 120) return toast('No máximo 4 meses de cada vez');
-  const rows = []; for (let d = parse(a); iso(d) <= b; d = addD(d, 1)) if (d.getDay() !== 0) rows.push({ day: iso(d), reason });
-  if (!rows.length) return toast('Ao domingo já está fechado');
+  const rows = []; for (let d = parse(a); iso(d) <= b; d = addD(d, 1)) if (a !== b || dayOpen(set, a)) rows.push({ day: iso(d), reason });
+  if (!rows.length) return toast('Nesse dia já está fechado');
   const busy = bookings.filter(x => live(x) && x.day >= a && x.day <= b);
   if (busy.length && !confirm(`Já há ${busy.length} marcação(ões) nesses dias. Elas não são canceladas sozinhas: cancela-as na agenda e avisa as clientes.\n\nFechar os dias na mesma?`)) return;
   await act(() => db.from('closed_days').upsert(rows), rows.length === 1 ? 'Dia fechado: ' + nice(a) : rows.length + ' dias fechados');
   ['cD1', 'cD2', 'cR'].forEach(k => $(k).value = '');
 };
 $('cH').onclick = () => {
-  const y = nextHolidayYear(), rows = feriados(y).filter(([d]) => parse(d).getDay() !== 0).map(([day, reason]) => ({ day, reason }));
+  const y = nextHolidayYear(), rows = feriados(y).map(([day, reason]) => ({ day, reason }));
   act(() => db.from('closed_days').upsert(rows, { onConflict: 'day', ignoreDuplicates: true }), 'Feriados de ' + y + ' fechados');
 };
 const bk = { mode: 'old', h: null, ym: null, svcs: [] };
@@ -1089,12 +1091,12 @@ $('bkp').onclick = async () => {
 };
 
 // ---------- Horário por dia da semana ----------
-const WD6 = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado']];
+const WD6 = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'Sexta'], [6, 'Sábado'], [0, 'Domingo']];
 function fillWeek() {
   const ok = 'week' in set; $('weekT').hidden = !ok; $('oldHrs').hidden = ok; if (!ok) return;
-  $('weekT').innerHTML = WD6.map(([i, n]) => { const w = set.week && set.week[i], x = !!(w && w.x), o = w && !w.x ? w.o : set.open_min, c = w && !w.x ? w.c : set.close_min, l1 = w && !w.x ? (w.ls || 0) : set.lunch_start, l2 = w && !w.x ? (w.le || 0) : set.lunch_end;
+  $('weekT').innerHTML = WD6.map(([i, n]) => { const w = set.week && set.week[i], x = w ? !!w.x : i === 0, o = w && !w.x ? w.o : set.open_min, c = w && !w.x ? w.c : set.close_min, l1 = w && !w.x ? (w.ls || 0) : set.lunch_start, l2 = w && !w.x ? (w.le || 0) : set.lunch_end;
     return `<div class="wkr" data-i="${i}"><label class="wkn"><input type="checkbox" class="wkx" ${x ? '' : 'checked'}> <b>${n}</b></label><div class="wkg"><label>Abre<input type="time" class="wo" value="${hm(o)}"></label><label>Fecha<input type="time" class="wc" value="${hm(c)}"></label><label>Almoço das<input type="time" class="wl1" value="${hm(l1)}"></label><label>às<input type="time" class="wl2" value="${hm(l2)}"></label></div></div>`; }).join('')
-    + '<p class="muted" style="margin:6px 0 0;font-size:13px">Tira o visto num dia para ficar fechado. Domingo está sempre fechado. Almoço das 00:00 às 00:00 = sem pausa.</p>';
+    + '<p class="muted" style="margin:6px 0 0;font-size:13px">Tira o visto num dia para ficar fechado. Põe o visto no domingo se quiseres abrir. Almoço das 00:00 às 00:00 = sem pausa.</p>';
 }
 function readWeek() {
   const week = {}, ops = [];
