@@ -87,6 +87,7 @@
     'A ativar…': 'Turning on…', 'Não deu. Fecha a app, abre-a outra vez e tenta de novo.': 'It didn\'t work. Close the app, open it again and retry.',
     'Queres um lembrete na véspera?': 'Want a reminder the day before?', 'Liga os avisos e recebe-o no telemóvel.': 'Turn on notifications and get it on your phone.',
     'Tamanho': 'Size', 'Unhas de gel': 'Gel nails', 'Fibra de vidro': 'Fibreglass nails', 'Manutenção de gel': 'Gel infill',
+    'Vamos estar de férias': 'We will be on holiday', 'Vamos estar fechados': 'We will be closed', 'Estamos de férias': 'We are on holiday', 'Hoje estamos fechados': 'We are closed today', 'Podes marcar já na app para quando voltarmos.': 'You can already book in the app for when we are back.', 
     'Ativar avisos': 'Turn on notifications',
     'Desativar avisos': 'Turn off notifications',
     'Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.': 'Notifications are blocked on this device. Turn them on in your browser settings.',
@@ -146,6 +147,7 @@
   };
   // frases com partes que mudam: {x} apanha qualquer texto e é traduzido também
   const P0 = [
+    ['A partir de {x}.', 'From {x}.'], ['Voltamos {x}.', 'Back on {x}.'],
     ['Código do erro: {x}', 'Error code: {x}'],
     ['Faz {n} visitas seguidas, sem faltas, e o presente é teu.', 'Make {n} visits in a row, without missing any, and the gift is yours.'],
     ['{n} de {m} visitas seguidas para o teu brinde', '{n} of {m} visits in a row for your gift'],

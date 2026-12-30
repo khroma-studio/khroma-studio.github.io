@@ -74,6 +74,7 @@ window.I18N_ES = {
     'A ativar…': 'Activando…', 'Não deu. Fecha a app, abre-a outra vez e tenta de novo.': 'No funcionó. Cierra la app, ábrela otra vez e inténtalo de nuevo.',
     'Queres um lembrete na véspera?': '¿Quieres un recordatorio el día antes?', 'Liga os avisos e recebe-o no telemóvel.': 'Activa los avisos y recíbelo en tu celular.',
     'Tamanho': 'Tamaño', 'Unhas de gel': 'Uñas de gel', 'Fibra de vidro': 'Uñas de fibra de vidrio', 'Manutenção de gel': 'Mantenimiento de gel',
+    'Vamos estar de férias': 'Estaremos de vacaciones', 'Vamos estar fechados': 'Estaremos cerrados', 'Estamos de férias': 'Estamos de vacaciones', 'Hoje estamos fechados': 'Hoy estamos cerrados', 'Podes marcar já na app para quando voltarmos.': 'Ya puedes reservar en la app para cuando volvamos.', 
     'Ativar avisos': 'Activar avisos',
     'Desativar avisos': 'Desactivar avisos',
     'Os avisos estão bloqueados neste aparelho. Ativa-os nas definições do navegador.': 'Los avisos están bloqueados en este dispositivo. Actívalos en los ajustes del navegador.',
@@ -130,6 +131,7 @@ window.I18N_ES = {
     'seg': 'lun', 'ter': 'mar', 'qua': 'mié', 'qui': 'jue', 'sex': 'vie', 'sáb': 'sáb', 'dom': 'dom', 'cheio · lista de espera': 'lleno · lista de espera'
   },
   P: [
+    ['A partir de {x}.', 'A partir del {x}.'], ['Voltamos {x}.', 'Volvemos el {x}.'],
     ['Código do erro: {x}', 'Código del error: {x}'],
     ['Faz {n} visitas seguidas, sem faltas, e o presente é teu.', 'Haz {n} visitas seguidas, sin faltar, y el regalo es tuyo.'],
     ['{n} de {m} visitas seguidas para o teu brinde', '{n} de {m} visitas seguidas para tu regalo'],

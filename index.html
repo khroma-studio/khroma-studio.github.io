@@ -435,10 +435,21 @@ function again(who) {
   if (ids.some(i => !i) || onlyExtras(ids)) return '';
   return `<button type="button" class="rep" data-rep="${ids.join(',')}"><span class="sci">${svcArt(v.service.split(' + ')[0])}</span><span class="rpt"><small>Repetir a última visita</small><b>${esc(v.service)}</b></span><em>›</em></button>`;
 }
+// aviso de férias: aparece e desaparece sozinho com os dias fechados no painel
+function holiday(set) {
+  const at = i => iso(addD(new Date(), i)), open = d => dayOpen(set, d) && !closed[d];
+  let a = 0; while (a <= 7 && !closed[at(a)]) a++;
+  if (a > 7) return '';
+  let z = a, n = 0, fer = false; while (z < 120 && !open(at(z))) { if (closed[at(z)]) { n++; if (/f[ée]rias/i.test(closed[at(z)])) fer = true; } z++; }
+  // de hoje em diante conta sempre; mais à frente, só se forem férias ou vários dias (um feriado já se vê no calendário)
+  if (z >= 120 || (a > 0 && !fer && n < 2)) return '';
+  const t = a ? (fer ? 'Vamos estar de férias' : 'Vamos estar fechados') : fer ? 'Estamos de férias' : 'Hoje estamos fechados';
+  return `<div class="ferias" role="status">${ic('cal', 22)}<div><b>${t}</b>${a ? `<span>A partir de ${longDay(at(a))}.</span>` : ''}<span>Voltamos ${longDay(at(z))}.</span><small>Podes marcar já na app para quando voltarmos.</small></div></div>`;
+}
 function scrInicio(who, up, set, left, prize) {
   const due = who && who.last_visit && diff(who.last_visit, today()) >= set.reminder_days - 2 && !up.length;
   const ph = gal.length;
-  if (!who) return `<div class="hero${ph ? ' ph' : ''}">${ph ? `<img class="hbg" src="${esc(galUrl(gal[0].path))}" alt="${esc(gal[0].caption || '')}" fetchpriority="high">` : ''}<span class="kick">BEM-VINDA 💅</span><h2>As tuas unhas, com calma e detalhe</h2><p class="muted">Escolhe o serviço, o dia e a hora. Nós tratamos do resto.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
+  if (!who) return `${holiday(set)}<div class="hero${ph ? ' ph' : ''}">${ph ? `<img class="hbg" src="${esc(galUrl(gal[0].path))}" alt="${esc(gal[0].caption || '')}" fetchpriority="high">` : ''}<span class="kick">BEM-VINDA 💅</span><h2>As tuas unhas, com calma e detalhe</h2><p class="muted">Escolhe o serviço, o dia e a hora. Nós tratamos do resto.</p><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>
     ${loyStrip(null, 0, prize)}
     ${entryBox()}
     ${rewards()}
@@ -447,7 +458,7 @@ function scrInicio(who, up, set, left, prize) {
     <div class="scs">${svcInner()}</div>
     ${galleryBox()}${reviewsBox()}${aboutBox()}${faqBox()}`;
   return `<div class="hello"><div><span class="muted">Olá,</span><h2>${esc(nome(who.first_name))} ✨</h2></div><button class="avatar" data-go="cartao" aria-label="O meu cartão">${esc(nome(who.first_name)[0] || '?')}</button></div>
-    ${loyStrip(who, left, prize)}
+    ${holiday(set)}${loyStrip(who, left, prize)}
     ${up.length ? nextCard(up[0]) : `<div class="nextc empty"><div class="nk">SEM MARCAÇÕES</div><div class="nd" style="font-size:26px">Está na hora de te mimares?</div><button class="pk big" data-go="marcar">${ic('plus', 18)} Marcar agora</button></div>`}
     ${up.length ? `<button class="pk big" data-go="marcar" style="margin-top:12px">${ic('plus', 18)} Marcar nova visita</button>` : ''}
     ${again(who)}
@@ -635,6 +646,7 @@ function render() {
   const left = who ? Math.max(0, N - 1 - who.stamps) : 0, prize = set.prize.toLowerCase();
   const disc = who && who.stamps >= N - 1 && !up.length && !mv;
   const keep = {}; ['rF', 'rL', 'rP', 'rE', 'sF', 'sL', 'sP', 'sE', 'sC', 'rC', 'lE', 'revC'].forEach(k => { if ($(k)) keep[k] = $(k).value; });
+  document.body.classList.toggle('semrod', ui.tab === 'marcar' && !ui.done); // sem morada enquanto marca
   document.body.classList.toggle('toppq', ui.tab !== 'inicio'); // logo grande só no Início
   const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
   // movimento só quando se muda de separador (não a cada toque dentro do mesmo ecrã)

@@ -621,7 +621,7 @@ function renderClients() {
   $('archT').innerHTML = nArch || ui.arch ? `<button type="button" class="alt qb" id="archB">${ui.arch ? '← Voltar às clientes' : 'Arquivadas (' + nArch + ')'}</button>` : '';
   $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
     : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${c.email ? '' : ' <span class="tag">SEM EMAIL</span>'}${c.lang && c.lang !== 'pt' ? ` <span class="tag">${c.lang.toUpperCase()}</span>` : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span></div>
-      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${set.gift_goal ? ` <span class="tag${giftNext(c) ? ' y' : ''}">🎁 ${(gifts[c.id] || 0) % set.gift_goal}/${set.gift_goal}</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -${RP()}%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div>${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}<button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button>${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
+      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${set.gift_goal ? ` <span class="tag${giftNext(c) ? ' y' : ''}">🎁 ${(gifts[c.id] || 0) % set.gift_goal}/${set.gift_goal}</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -${RP()}%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div><button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button><button type="button" class="alt delc" data-more="${c.id}" aria-expanded="${ui.more === c.id}">${ui.more === c.id ? 'Menos' : 'Mais'}</button>${ui.more === c.id ? `<div class="cmais">${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc apg" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>` : ''}</div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
     : `<p class="muted">${ui.arch ? 'Sem clientes arquivadas.' : 'Nenhuma cliente encontrada.'}</p>`;
 }
 // contagem do brinde: 10/10 quando acabou de ganhar, depois recomeça
@@ -832,6 +832,7 @@ $('panel').addEventListener('click', e => {
       const b = document.querySelector(`[data-${d.stp ? 'stp' : 'stm'}="${id}"]`); if (b && !b.disabled) b.focus(); })(); return; }
   if (d.hsave) { const v = $('ha-' + d.hsave).value.trim(); act(() => db.from('clients').update({ address: v }).eq('id', d.hsave), 'Morada guardada'); return; }
   if (d.hrem) { const c = cli(d.hrem); if (!confirm(`Tirar ${fullName(c)} da lista do domicílio?\n\nDeixa de ver «Ao domicílio» na app. As visitas já marcadas mantêm-se.`)) return; act(() => db.from('clients').update({ home_ok: false }).eq('id', c.id), 'Tirada da lista do domicílio'); return; }
+  if (d.more) { ui.more = ui.more === d.more ? null : d.more; renderClients(); return; }
   if (d.ficha) { ui.ficha = ui.ficha === d.ficha ? null : d.ficha; renderClients(); if (ui.ficha && $('fA')) $('fA').focus(); return; }
   if (d.forgive) { const c = cli(d.forgive);
     if (!confirm(`Perdoar as ${faltas(c)} falta(s) de ${fullName(c)}?\n\nA contagem volta a 0 e deixa de pedir caução. O histórico fica guardado.`)) return;
@@ -850,9 +851,7 @@ $('panel').addEventListener('click', e => {
   else if (d.sel) { ui.sel = ui.sel === d.sel ? null : d.sel; render(); }
   else if (d.gap) { // toca num espaço livre da grelha: abre «Marcar» com o dia e a primeira hora livre a partir dali
     if (ui.agDay < today() || closed[ui.agDay]) return toast('Neste dia não dá para marcar');
-    $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); bk.h = null; render(); fillHours();
-    const hs = [...$('nH').querySelectorAll('[data-h]')].map(x => +x.dataset.h), h0 = hs.find(h => h >= +d.gap);
-    if (h0 != null) { bk.h = h0; fillHours(); } else toast('Sem hora livre neste espaço: escolhe outra');
+    $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); bk.h = null; bk.want = { day: ui.agDay, h: +d.gap }; render();
     tab('marcar'); window.scrollTo({ top: 0 }); }
   else if (t.id === 'vDia' || t.id === 'vSem' || t.id === 'vHor') { ui.view = t.id === 'vSem' ? 'sem' : t.id === 'vHor' ? 'hor' : 'dia'; ui.sel = null; render(); }
   else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
@@ -962,14 +961,15 @@ $('cH').onclick = () => {
 };
 const bk = { mode: 'old', h: null, ym: null, svcs: [] };
 // serviços escolhidos na marcação pelo painel (pela ordem em que foram escolhidos)
-const bsel = () => bsv({ service_id: bk.svcs[0], extra_ids: bk.svcs.slice(1) });
+const bsel = () => !bk.svcs.length ? { list: [], name: '', minutes: 0, price: 0 } : bsv({ service_id: bk.svcs[0], extra_ids: bk.svcs.slice(1) });
 function fillBook() {
   const q = $('nQ').value.trim().toLowerCase(), keepC = $('nC').value;
   const l = clients.filter(c => !c.archived_at && (!q || (fullName(c) + ' ' + c.phone + ' ' + c.email).toLowerCase().includes(q))).sort((a, b) => fullName(a).localeCompare(fullName(b)));
   $('nC').innerHTML = !clients.length ? '<option value="">Ainda sem clientes: usa "Nova cliente"</option>'
-    : l.length ? l.map(c => `<option value="${c.id}">${esc(fullName(c))} · ${esc(c.phone)} · ${Math.min(c.stamps, N)}/${N}</option>`).join('') : '<option value="">Nenhuma cliente encontrada</option>';
-  if (keepC && l.some(c => c.id === keepC)) $('nC').value = keepC;
-  const act_ = svcs.filter(s => s.active); bk.svcs = bk.svcs.filter(id => act_.some(s => s.id === id)); if (!bk.svcs.length && act_[0]) bk.svcs = [act_[0].id];
+    : l.length ? '<option value="">Escolhe a cliente</option>' + l.map(c => `<option value="${c.id}">${esc(fullName(c))} · ${esc(c.phone)} · ${Math.min(c.stamps, N)}/${N}</option>`).join('') : '<option value="">Nenhuma cliente encontrada</option>';
+  // começa sempre sem ninguém escolhido; se a procura só encontrar uma cliente, escolhe essa
+  $('nC').value = keepC && l.some(c => c.id === keepC) ? keepC : q && l.length === 1 ? l[0].id : '';
+  const act_ = svcs.filter(s => s.active); bk.svcs = bk.svcs.filter(id => act_.some(s => s.id === id));
   $('nS').innerHTML = act_.map(s => `<label class="nso"><input type="checkbox" data-ns="${s.id}" ${bk.svcs.includes(s.id) ? 'checked' : ''}>${svcPics([s])}<span>${esc(s.name)}</span><small>${s.minutes} min · ${eur(s.price)}</small></label>`).join('');
   $('nD').min = today(); $('nD').max = iso(addD(new Date(), 365));
   if (!$('nD').value || $('nD').value < today()) $('nD').value = ui.agDay >= today() ? ui.agDay : today();
@@ -979,10 +979,14 @@ const takenAll = skip => bookings.filter(b => b.id !== skip && (live(b) || b.sta
 function fillHours() {
   renderBlkList();
   const s = bsel(), day = $('nD').value, taken = takenAll(), hm_ = homeSel(), trv = hm_ ? Number(set.home_travel_min) || 0 : 0;
-  const slots = d => hm_ ? freeSlots(set, d, s.minutes + 2 * trv, taken, 0).map(h => h + trv) : freeSlots(set, d, s.minutes, taken);
+  const mins = s.minutes || Number(set.slot_step) || 30; // sem serviço escolhido, o calendário mostra só se há vagas
+  const slots = d => hm_ ? freeSlots(set, d, mins + 2 * trv, taken, 0).map(h => h + trv) : freeSlots(set, d, mins, taken);
   let free = !day || !dayOpen(set, day) || day < today() ? [] : slots(day);
   if (day === today()) { const n = new Date(), now = n.getHours() * 60 + n.getMinutes(); free = free.filter(h => h > now); }
-  if (!free.includes(bk.h)) bk.h = null;
+  // hora pedida na agenda (tocar num espaço livre): fica guardada até escolher o serviço
+  if (bk.want && bk.want.day !== day) bk.want = null;
+  if (bk.want && s.minutes) { const h0 = free.find(h => h >= bk.want.h); if (h0 != null) bk.h = h0; else toast('Sem hora livre neste espaço: escolhe outra'); bk.want = null; }
+  if (!s.minutes || !free.includes(bk.h)) bk.h = null;
   const max = iso(addD(new Date(), 365));
   $('nHl').textContent = day ? 'Horas livres · ' + nice(day) : 'Horas livres';
   if (!bk.ym || bk.ym < ymOf(today())) bk.ym = ymOf(day || today());
@@ -992,7 +996,7 @@ function fillHours() {
     const n = slots(d).filter(h => d !== today() || h > new Date().getHours() * 60 + new Date().getMinutes()).length;
     return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' };
   }, bk.ym > ymOf(today()), bk.ym < ymOf(max));
-  $('nH').innerHTML = free.length ? free.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join('')
+  $('nH').innerHTML = !s.minutes ? `<p class="muted" style="margin:0">${bk.want ? 'Escolhe o serviço e fica já marcada a hora que tocaste na agenda.' : 'Escolhe primeiro o serviço para veres as horas.'}</p>` : free.length ? free.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join('')
     : `<p class="muted" style="margin:0">${day && !dayOpen(set, day) ? 'Fechado neste dia.' : 'Sem horas livres neste dia.'}</p>`;
   info();
 }
@@ -1006,7 +1010,8 @@ function homeSel() {
 function info() {
   const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, fee = homeSel() ? Number(set.home_fee) || 0 : 0;
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
-  $('nInfo').innerHTML = (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
+  if (!s.minutes) { $('nInfo').innerHTML = ''; return; }
+  $('nInfo').innerHTML = (c ? `<b>${esc(fullName(c))}</b> · ` : '') + (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
     + (disc ? `<b style="color:#111111">6.ª visita: ${eur(lessPct(s.price, PCT()) + fee)} (-${PCT()}%)</b>` : c && c.ref_credits ? `<b style="color:#111111">Trouxe uma amiga: ${eur(lessPct(s.price, RP()) + fee)} (-${RP()}%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
 }
 function setMode(m) {
@@ -1020,7 +1025,7 @@ $('nC').onchange = () => fillHours();
 $('nHome').onchange = () => { bk.h = null; fillHours(); };
 $('nS').onchange = e => { const id = +e.target.dataset.ns; if (!id) return;
   if (e.target.checked) { if (bk.svcs.length >= 4) { e.target.checked = false; return toast('Até 4 serviços na mesma marcação'); } bk.svcs.push(id); }
-  else { if (bk.svcs.length === 1) { e.target.checked = true; return toast('Escolhe pelo menos um serviço'); } bk.svcs = bk.svcs.filter(x => x !== id); }
+  else { bk.svcs = bk.svcs.filter(x => x !== id); }
   fillHours(); };
 $('nCal').onclick = e => {
   const nv = e.target.closest('[data-calnav]'); if (nv) { bk.ym = ymAdd(bk.ym, +nv.dataset.calnav); fillHours(); return; }
@@ -1029,6 +1034,8 @@ $('nCal').onclick = e => {
 $('nH').onclick = e => { const t = e.target.closest('[data-h]'); if (!t) return; bk.h = +t.dataset.h; fillHours(); };
 $('nB').onclick = async () => {
   const s = bsel(), day = $('nD').value, h = bk.h;
+  if (bk.mode === 'old' && !$('nC').value) return toast('Escolhe a cliente');
+  if (!bk.svcs.length) return toast('Escolhe pelo menos um serviço');
   if (h === null) return toast('Escolhe uma hora livre');
   let c;
   if (bk.mode === 'old') {
@@ -1057,8 +1064,8 @@ $('nB').onclick = async () => {
     'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
   $('nB').disabled = false;
   if (!bookings.some(b => b.client_id === c.id && b.day === day && b.start_min === h)) return;
-  bk.h = null; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
-  ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); $('nC').value = c.id; info();
+  bk.h = null; bk.svcs = []; $('nC').value = ''; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
+  ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); info();
   const nb = bookings.find(b => b.client_id === c.id && b.day === day && b.start_min === h);
   if (nb && c.email) $('nInfo').innerHTML = `<b>Marcado ✓</b> Confirmação enviada por email para ${esc(c.email)}.`;
   else if (nb) $('nInfo').innerHTML = `<b>Marcado ✓</b> Esta cliente não tem email: fica «por confirmar» até enviares no WhatsApp:<br><span style="display:inline-block;margin-top:8px">${confBtn(nb, 'Confirmar a ' + esc(nome(c.first_name)) + ' no WhatsApp')}</span>`;
