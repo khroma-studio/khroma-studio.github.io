@@ -50,6 +50,7 @@
   </nav>
   <section class="tabp" data-tab="agenda">
   <div class="bkw slim" id="pendWarn" hidden></div>
+  <div id="agNext" hidden></div>
   <div class="grid2">
     <div class="box agbox">
       <div class="row" style="justify-content:space-between"><h3>Agenda</h3><span class="row" style="gap:8px"><span class="segm mini2" role="group" aria-label="Vista"><button type="button" id="vHor">Horas</button><button type="button" id="vDia">Dia</button><button type="button" id="vSem">Semana</button></span><span class="tag" id="agDay"></span><button type="button" class="alt" id="agPrint" style="min-height:36px;font-size:13px;padding:0 12px">🖨 Imprimir</button></span></div>
@@ -417,6 +418,26 @@ async function markConf(id) {
 }
 const confBtn = (b, label) => !cli(b.client_id).phone ? '<span class="muted">Sem contacto: só recebe email.</span>' : `<a class="wa" href="${esc(confLink(b))}" target="_blank" rel="noopener" data-conf="${b.id}">${label}</a>`;
 
+// quem está agora e quem vem a seguir (o resto do dia, ou o próximo dia com marcações)
+function nextInfo() {
+  const w = $('agNext'), d0 = new Date(), t = today(), m = d0.getHours() * 60 + d0.getMinutes();
+  const fim = b => b.home ? b.end_min - (b.pre_min || 0) : Math.min(b.end_min, b.start_min + bsv(b).minutes);
+  const l = bookings.filter(b => live(b) && b.day >= t).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.start_min - b.start_min);
+  const now = l.find(b => b.day === t && b.start_min <= m && m < fim(b)), nx = l.find(b => b.day > t || b.start_min > m);
+  const row = (b, lab, c) => `<button type="button" class="nxb ${c}" data-nx="${b.id}"><small>${lab}</small><span class="nxh">${b.day === t ? '' : `<em>${esc(nice(b.day))}</em> `}<b>${hm(b.start_min)}</b></span><span class="nxn"><b>${esc(fullName(cli(b.client_id)))}</b> <i>${esc(bsv(b).name)}</i></span></button>`;
+  const h = (now ? row(now, 'Agora', 'on') : '') + (nx ? row(nx, 'A seguir', '') : '');
+  w.hidden = !h; if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
+}
+// abre a agenda de hoje já na hora atual, com a linha «A seguir» sempre à vista
+function goNow() {
+  if (ui.view !== 'hor' || ui.agDay !== today() || document.querySelector('.tabp[data-tab=agenda]').hidden) return;
+  requestAnimationFrame(() => {
+    const n = document.querySelector('.hnow'); if (!n) return;
+    const y = n.getBoundingClientRect().top + scrollY;
+    window.scrollTo({ top: y > innerHeight * .6 ? y - innerHeight * .4 : 0 });
+  });
+}
+
 function pendInfo() {
   const w = $('pendWarn'); if (!pend.length) { w.hidden = true; return; }
   const n = pend.length;
@@ -444,6 +465,7 @@ function render() {
     $('agStrip').innerHTML = `<div class="ags"><button type="button" class="calnav" data-wk="-7" aria-label="Semana anterior">‹</button>${wd.map((w, i) => { const d = iso(addD(m0, i)), n = cnt(d); return `<button type="button" class="agd${d === t ? ' hoje' : ''}${closed[d] || !dayOpen(set, d) ? ' fech' : ''}" data-agd="${d}" aria-pressed="${d === ui.agDay}"><small>${w}</small><b>${+d.slice(8)}</b><i>${n || ''}</i></button>`; }).join('')}<button type="button" class="calnav" data-wk="7" aria-label="Semana seguinte">›</button></div>
       <div class="agl">${ui.agDay !== t ? `<button type="button" class="lnk" data-agd="${t}">Voltar a hoje</button>` : ''}<button type="button" class="lnk" data-agm="1" aria-expanded="${!!ui.mes}">${ui.mes ? 'Fechar mês' : 'Ver mês'}</button></div>`;
     $('agDays').classList.toggle('mes', !!ui.mes); }
+  nextInfo();
   $('agDay').textContent = ui.agDay === t ? 'HOJE' : nice(ui.agDay).toUpperCase();
   $('agClosed').innerHTML = closed[ui.agDay] ? `<div class="closedn"><span>🔒 <b>Fechado</b> · ${esc(closed[ui.agDay])}</span><button class="alt" data-reopen="${ui.agDay}">Reabrir</button></div>` : openDayBox(ui.agDay);
   const list = bookings.filter(b => b.day === ui.agDay && active(b)).sort((a, b) => a.start_min - b.start_min);
@@ -548,7 +570,7 @@ function sub(n) {
 $('subnav').onclick = e => { const b = e.target.closest('[data-sub]'); if (b) sub(b.dataset.sub); };
 document.addEventListener('click', e => { if (e.target.closest('[data-save]')) $('save').click(); });
 { let s0; try { s0 = localStorage.getItem('painel-sub'); } catch (e) {} sub(s0); }
-$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab(b.dataset.tab); window.scrollTo({ top: 0 }); } };
+$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab(b.dataset.tab); window.scrollTo({ top: 0 }); if (b.dataset.tab === 'agenda' && set) goNow(); } };
 $('agBook').onclick = () => { $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); render(); tab('marcar'); window.scrollTo({ top: 0 }); };
 { let t0 = location.hash.slice(1); try { t0 = t0 || localStorage.getItem('painel-tab'); } catch (e) {} tab(t0); }
 // ---------- Ao domicílio ----------
@@ -820,6 +842,7 @@ $('panel').addEventListener('click', e => {
   if (d.odel) { closeDay(d.odel); return; }
   if (d.reopen) { const ds = d.reopen.split(','); if (ds.length > 1 && !confirm('Reabrir ' + ds.length + ' dias?')) return; act(() => db.from('closed_days').delete().in('day', ds), ds.length === 1 ? 'Dia reaberto' : ds.length + ' dias reabertos'); }
   else if (d.calnav && t.closest('#agDays')) { ui.agYm = ymAdd(ui.agYm, +d.calnav); reload(); }
+  else if (d.nx) { const b = bookings.find(x => x.id === d.nx); if (!b) return; ui.agDay = b.day; ui.view = 'hor'; ui.sel = b.id; if (ymOf(b.day) !== ui.agYm) { ui.agYm = ymOf(b.day); reload(); } else render(); }
   else if (d.agm) { ui.mes = !ui.mes; ui.agYm = ymOf(ui.agDay); reload(); }
   else if (d.agd) { ui.agDay = d.agd; ui.sel = null; if (d.agd >= today()) { $('nD').value = d.agd; bk.ym = ymOf(d.agd); } if (ymOf(d.agd) !== ui.agYm) { ui.agYm = ymOf(d.agd); reload(); } else render(); }
   else if (d.wk) { ui.agDay = iso(addD(parse(ui.agDay), +d.wk)); if (ymOf(ui.agDay) !== ui.agYm) { ui.agYm = ymOf(ui.agDay); reload(); } else render(); }
@@ -1089,6 +1112,7 @@ async function showPanel() {
   try { await loadAll(); } catch (e) { $('panel').hidden = true; $('loginBox').hidden = false; $('lErr').textContent = 'Este email não tem acesso ao painel. Confirma que está na tabela admins.'; return; }
   render(); fillSettings();
   { const cur = document.querySelector('#tabs [aria-selected="true"]'); if (cur) tab(cur.dataset.tab); }
+  goNow();
   $('cliUrl').textContent = cliUrl;
   try { $('qr').innerHTML = ''; new QRCode($('qr'), { text: cliUrl, width: 344, height: 344, colorDark: '#111111', colorLight: '#ffffff' }); } catch (e) { $('qr').textContent = 'QR indisponível'; }
 }
