@@ -1234,3 +1234,4 @@ details.sg .sgb .sc{box-shadow:none}
 .nextc .idr{margin-top:14px;padding-top:14px;border-top:1px solid #ffffff2e}.nextc .idr.s{gap:10px;font-size:14px;color:var(--beige)}.nextc .idr.s span{flex:1}.nextc .idr .lnk{color:var(--wht)}.nextc .idb{color:var(--wht)}
 .idp{display:flex;align-items:center;gap:10px;margin:8px 0;padding:6px 14px 6px 6px;min-height:0;border-radius:14px;background:#f3f3f3;color:#111;box-shadow:none;font-size:14px;font-weight:600;text-align:left}
 .idp img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#ddd;display:block}
+.fref .fidr{align-items:flex-start}.fv{display:flex;flex-direction:column;gap:4px;text-align:right;min-width:0}.fidr .fv b{min-width:0;text-align:right;overflow-wrap:anywhere}.fidr .fv>small{display:block}
