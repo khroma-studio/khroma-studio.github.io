@@ -129,3 +129,7 @@ O domingo está fechado até lhe pores o visto em **Estúdio → Horário** (`su
 ## Foto da ideia
 Ao marcar, a cliente pode juntar uma foto das unhas que quer (ou mais tarde, na próxima marcação). No painel aparece um 📷 na Agenda e a foto no cartão da marcação. Só a cliente e o estúdio a veem; apaga-se ao cancelar e 30 dias depois da visita.
 - Para funcionar, corre uma vez `supabase/foto-ideia.sql`.
+
+## Email ao estúdio por cada marcação
+Quando uma cliente marca pela app, sai um email para o endereço escrito no painel, em **Regras e avisos** (vazio = desligado). As marcações feitas no painel não avisam.
+- Para funcionar: publica a função `supabase/functions/avisar-estudio` (sem verificação de JWT) e corre uma vez `supabase/aviso-marcacao.sql`.
