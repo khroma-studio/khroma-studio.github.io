@@ -135,4 +135,7 @@ Quando uma cliente marca pela app, sai um email para o endereço escrito no pain
 - Para funcionar: publica a função `supabase/functions/avisar-estudio` (sem verificação de JWT) e corre uma vez `supabase/aviso-marcacao.sql`.
 
 ## Guia dos tamanhos
-No Início da app das clientes (caixa "Tamanhos") e em "Que tamanho escolher?": só informação, a preto e branco. Imagens em `desenhos/t-*.webp`; textos em `TZ` no `index.html`.
+No Início da app das clientes (caixa "Tamanhos") e em "Que tamanho escolher?": só informação, a preto e branco. Fotografias de unhas ovais em `desenhos/t-*.webp`; textos em `TZ` no `index.html`.
+
+## Fotografias da galeria mais leves
+No Início, cada fotografia só é carregada quando a cliente se aproxima dela (`galLazy()` no `index.html`).

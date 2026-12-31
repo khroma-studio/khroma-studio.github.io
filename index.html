@@ -441,8 +441,18 @@ function nextCard(b) {
       ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service, minutes: b.minutes })}>${ic('cal', 16)} Calendário</a>`}</div>
   </div>`;
 }
+// cada foto só é pedida quando a cliente se aproxima dela (e as duas seguintes): poupa dados
+const galOn = new Set(); let galIO = null;
+function galLazy() {
+  if (galIO) { galIO.disconnect(); galIO = null; }
+  const im = [...document.querySelectorAll('.gimg img')], on = i => { const x = im[i]; if (x && x.dataset.s) { galOn.add(x.dataset.p); x.src = x.dataset.s; delete x.dataset.s; } };
+  if (!im.some(x => x.dataset.s)) return;
+  if (!('IntersectionObserver' in window)) { im.forEach((_, i) => on(i)); return; }
+  galIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = im.indexOf(e.target.firstElementChild); on(i); on(i + 1); on(i + 2); galIO.unobserve(e.target); } }), { rootMargin: '300px' });
+  im.forEach(x => galIO.observe(x.parentElement));
+}
 function galleryBox() {
-  return `<div class="box"><div class="sh"><h3>Os nossos trabalhos</h3></div>${gal.length ? `<div class="gal">${gal.map((g, i) => `<button type="button" class="gimg" data-g="${i}" aria-label="${esc(g.caption || 'Ver foto')}"><img src="${esc(galUrl(g.path))}" alt="${esc(g.caption)}" loading="lazy"></button>`).join('')}</div>` : '<p class="muted" style="margin:0">Nail art, gel e muito brilho. Vê os trabalhos mais recentes no Instagram.</p>'}
+  return `<div class="box"><div class="sh"><h3>Os nossos trabalhos</h3></div>${gal.length ? `<div class="gal">${gal.map((g, i) => `<button type="button" class="gimg" data-g="${i}" aria-label="${esc(g.caption || 'Ver foto')}"><img ${galOn.has(g.path) ? 'src' : 'data-s'}="${esc(galUrl(g.path))}" data-p="${esc(g.path)}" alt="${esc(g.caption)}" decoding="async"></button>`).join('')}</div>` : '<p class="muted" style="margin:0">Nail art, gel e muito brilho. Vê os trabalhos mais recentes no Instagram.</p>'}
     <a class="ig" href="${IG}" target="_blank" rel="noopener">${ic('ig', 20)}Ver mais no Instagram</a></div>`;
 }
 function reviewsBox() {
@@ -716,7 +726,7 @@ function render() {
   const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
   // movimento só quando se muda de separador (não a cada toque dentro do mesmo ecrã)
   const chg = ui.tab !== window.__lastTab, prevI = TABS.indexOf(window.__lastTab); if (chg) window.__entT = Date.now(); const ent = chg, again = !chg && Date.now() - (window.__entT || 0) < 900; window.__lastTab = ui.tab;
-  $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${tabbar(who, up, ent)}`;
+  $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${tabbar(who, up, ent)}`; galLazy();
   // unhas a pintar: se o ecrã for redesenhado a meio, a animação continua de onde ia (não recomeça nem salta)
   const nk = ui.done || ui.tab; if (ent || window.__nailK !== nk) { window.__nailK = nk; window.__nailT = Date.now() + (ui.done && calm() ? 380 : 0); }
   document.querySelectorAll('.view .hand, .view .paint').forEach(x => x.style.setProperty('--t', (window.__nailT - Date.now()) + 'ms'));
