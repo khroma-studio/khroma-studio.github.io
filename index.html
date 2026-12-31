@@ -228,6 +228,7 @@ function combo(ids) {
 
 // ---------- ícones de linha (mesmo traço em toda a app) ----------
 const IC = {
+  cam: '<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
   plus: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
   list: '<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
@@ -368,6 +369,59 @@ const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d5"${dop('d5')}><summary>Como funciona o cartão fidelidade?</summary><p>Cada visita dá um carimbo. A 6.ª visita tem ${PCT()}% de desconto.</p>${giftG() ? `<p>Se fizeres ${giftG()} visitas seguidas, sem faltas, ganhas um brinde surpresa. Se faltares, a contagem recomeça.</p>` : ''}${refSet() ? `<p>Se trouxeres uma amiga nova e ela vier à primeira visita, ganhas ${refSet()}% de desconto na marcação seguinte. O teu código está no separador Cartão.</p><p>Os descontos não se juntam: na 6.ª visita vale o da 6.ª, e o da amiga fica guardado.</p>` : ''}</details>
   <details class="inf" data-k="d6"${dop('d6')}><summary>Que cuidados devo ter depois?</summary><p>Usa luvas na limpeza da casa e evita acetona e produtos agressivos. Não uses as unhas como ferramenta (abrir latas, raspar). Hidrata as mãos e as cutículas com óleo todos os dias. Não arranques o gel nem a fibra: se alguma unha partir ou descolar, fala connosco. Faz a manutenção a cada 3 a 4 semanas para manter as unhas bonitas e fortes.</p></details>
   <details class="inf" data-k="d7"${dop('d7')}><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
+// foto da ideia (só depois de o estúdio correr supabase/foto-ideia.sql): a cliente mostra as unhas que quer
+let ideas = null; // { id da marcação: foto } · null = ainda não disponível
+async function loadIdeas() {
+  if (!token || !me) { ideas = null; return; }
+  try { const r = await db.rpc('my_booking_photos', { p_token: token }); ideas = !r.error && r.data && !Array.isArray(r.data) ? r.data : null; } catch (e) { ideas = null; }
+}
+const ideaOn = () => !!(info && info.settings) && (token ? !!ideas : true);
+// foto pequena o suficiente para abrir depressa (máximo 1200 px)
+function shrinkIdea(file) {
+  return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { let m = 1200, q = .8, d = '';
+      do { const k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); d = c.toDataURL('image/jpeg', q); m *= .75; q -= .05; } while (d.length > 600000 && m > 300);
+      URL.revokeObjectURL(u); ok(d); };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('foto')); }; img.src = u; });
+}
+const okPic = d => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || '');
+const idIn = (id, t) => `<label class="idb">${t}<input type="file" accept="image/*" data-idf="${esc(id)}"></label>`;
+// no passo de confirmar: escolhe-se antes, envia-se depois de a marcação ficar feita
+const ideaNew = () => okPic(ui.idea) ? `<div class="idr"><button type="button" class="idt" data-idv="" aria-label="Ver a foto"><img src="${ui.idea}" alt=""></button><div><b>A tua ideia</b><span class="muted">O Andy vê-a antes da visita.</span><div class="ida">${idIn('', 'Trocar')}<button type="button" class="lnk" data-idx="">Tirar</button></div></div></div>`
+  : `<div class="idr"><span class="idi">${ic('cam', 24)}</span><div><b>Tens uma ideia?</b><span class="muted">Junta uma foto das unhas que queres. É opcional.</span><div class="ida">${idIn('', 'Juntar foto')}</div></div></div>`;
+// no cartão da próxima marcação: juntar, trocar ou tirar mais tarde
+const ideaCard = b => !token || !ideas ? '' : okPic(ideas[b.id]) ? `<div class="idr"><button type="button" class="idt" data-idv="${esc(b.id)}" aria-label="Ver a foto"><img src="${ideas[b.id]}" alt=""></button><div><b>A tua ideia</b><div class="ida">${idIn(b.id, 'Trocar')}<button type="button" class="lnk" data-idx="${esc(b.id)}">Tirar</button></div></div></div>`
+  : `<div class="idr s">${ic('cam', 20)}<span>Tens uma ideia para as unhas?</span>${idIn(b.id, 'Juntar foto')}</div>`;
+async function sendIdea(id, d) {
+  const { error } = await db.rpc('set_booking_photo', { p_token: token, p_booking: id, p_data: d });
+  if (!error && ideas) { if (d) ideas[id] = d; else delete ideas[id]; }
+  return error;
+}
+// a foto escolhida ao marcar segue logo a seguir; se falhar, a marcação fica feita na mesma
+async function ideaAfter(id) {
+  const d = ui.idea; ui.idea = null; if (!okPic(d) || !id) return;
+  const e = await sendIdea(id, d).catch(x => x || true);
+  if (e) toast('A marcação ficou feita, mas a foto não seguiu. Junta-a em «As minhas marcações».');
+}
+const ideaDraw = () => { const x = $('ideaN'); if (x) x.innerHTML = ideaNew(); }; // sem redesenhar o ecrã: não apaga os dados já escritos
+document.addEventListener('change', async e => {
+  const i = e.target; if (!i || !i.dataset || i.dataset.idf == null) return;
+  const f = i.files && i.files[0], id = i.dataset.idf; i.value = ''; if (!f) return;
+  let d; try { d = await shrinkIdea(f); } catch (x) { return toast('Não foi possível abrir essa foto. Tenta outra.'); }
+  if (!id) { ui.idea = d; return ideaDraw(); }
+  toast('A enviar a foto…'); const er = await sendIdea(id, d).catch(x => x || true);
+  toast(er ? errMsg(er) : 'Foto enviada ao estúdio ✓'); if (!er) render();
+});
+document.addEventListener('click', async e => {
+  const v = e.target.closest('[data-idv]'), x = e.target.closest('[data-idx]');
+  if (v) { const s = v.dataset.idv ? ideas && ideas[v.dataset.idv] : ui.idea; if (!okPic(s)) return;
+    const d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<img src="${s}" alt=""><button aria-label="Fechar">✕</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); return; }
+  if (!x) return;
+  if (!x.dataset.idx) { ui.idea = null; return ideaDraw(); }
+  x.disabled = true; const er = await sendIdea(x.dataset.idx, null).catch(y => y || true);
+  toast(er ? errMsg(er) : 'Foto tirada'); if (er) x.disabled = false; else render();
+});
 function nextCard(b) {
   const dep = b.status === 'caucao';
   return `<div class="nextc">
@@ -376,6 +430,7 @@ function nextCard(b) {
     <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(svcLabel(b.service))}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
     ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${mbway()}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
       : `<span class="tag ok">CONFIRMADA ✓</span>${refPct(b) ? ` <span class="tag y">AMIGA -${RP()}%</span>` : ''}`}
+    ${ideaCard(b)}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
       : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
       ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service, minutes: b.minutes })}>${ic('cal', 16)} Calendário</a>`}</div>
@@ -534,6 +589,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <label for="rC">Código de uma amiga <span class="muted">(opcional)</span></label><input id="rC" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Se uma amiga te deu um código" value="${esc(refSaved())}">
       <p class="muted" style="font-size:13px;margin:10px 0 0">Já tens cartão? <button type="button" class="lnk" id="toLogin">Entra com o teu email</button></p>
     </form>`}
+    ${!mv && ideaOn() ? `<div class="box ideab" id="ideaN">${ideaNew()}</div>` : ''}
     <div class="cta"><button class="alt" id="back" aria-label="Voltar">${ic('back', 18)}</button>${who
       ? `<button class="pk big" id="book" ${ui.busy ? 'disabled' : ''}>${ui.busy ? (mv ? 'A alterar…' : 'A marcar…') : mv ? 'Mudar para este horário' : dep ? 'Reservar (com caução)' : 'Confirmar marcação'}</button>`
       : `<button class="pk big" id="regB" form="regF" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A marcar…' : 'Marcar e criar o meu cartão'}</button>`}</div>`;
@@ -725,7 +781,7 @@ function bind(who) {
       toast('Código aplicado 🎉'); await loadRef(); render(); };
     if (po) po.onclick = () => { po.disabled = true; po.textContent = 'A ativar…'; pushOn(); };
     if (pf) pf.onclick = () => { pf.disabled = true; pushOff(); }; }
-  if ($('out')) $('out').onclick = () => { token = null; me = null; try { localStorage.removeItem(TK); localStorage.removeItem(TK + '-lang'); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
+  if ($('out')) $('out').onclick = () => { token = null; me = null; ideas = null; ui.idea = null; try { localStorage.removeItem(TK); localStorage.removeItem(TK + '-lang'); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
   // avaliação
   c.querySelectorAll('[data-wjoin]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wjoin, true); });
   c.querySelectorAll('[data-wleave]').forEach(b => b.onclick = () => { b.disabled = true; waitAct(b.dataset.wleave, false); });
@@ -777,7 +833,7 @@ function bind(who) {
     const rc = await regCode(code), r = await db.rpc('book', bookArgs());
     ui.busy = false;
     if (r.error) { toast('Cartão criado. ' + errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
-    setLast(); ui.start = null; await refresh(); finishDone(); if (rc && rc !== 'ok') toast(rc);
+    await ideaAfter(r.data); setLast(); ui.start = null; await refresh(); finishDone(); if (rc && rc !== 'ok') toast(rc);
   };
 }
 
@@ -789,10 +845,10 @@ async function book() {
     if (r.error) { toast(errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
     setLast(); ui.last.moved = true; ui.move = null; ui.start = null; await refresh(); finishDone(); return;
   }
-  const { error } = await db.rpc('book', bookArgs());
+  const { data: bid, error } = await db.rpc('book', bookArgs());
   ui.busy = false;
   if (error) { toast(errMsg(error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
-  setLast(); ui.start = null; await refresh(); finishDone();
+  await ideaAfter(bid); setLast(); ui.start = null; await refresh(); finishDone();
 }
 // depois de marcar: ecrã de sucesso com o visto animado
 function finishDone() { drop(); ui.svcs = []; ui.home = false; // a próxima marcação começa do zero
@@ -848,7 +904,7 @@ function cal(x) {
   return calLink(info.settings.name, svcLabel(x.service), x.day, x.start, x.start + min, new URL('./', location.href).href);
 }
 async function refresh() {
-  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush(), loadGift()]); render(); }
+  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush(), loadGift(), loadIdeas()]); render(); }
   catch (e) { toast(errMsg(e)); }
 }
 if (db) {
@@ -861,7 +917,7 @@ if (db) {
       await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
       const err = await main; await tr; await Promise.race([extras, new Promise(r => setTimeout(r, 400))]);
       render(); if (err instanceof Error || (err && err.message)) toast(errMsg(err));
-      Promise.all([extras, loadRef(), loadPush(), loadGift()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
+      Promise.all([extras, loadRef(), loadPush(), loadGift(), loadIdeas()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
     } catch (e) {
       $('cli').innerHTML = `<div class="box center offl">${vart('entornado')}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
       $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };

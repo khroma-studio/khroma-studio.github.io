@@ -125,3 +125,7 @@ Em **Estúdio → Serviços → Estúdio e cartão** mudas os três valores (6.�
 
 ## Domingo
 O domingo está fechado até lhe pores o visto em **Estúdio → Horário** (`supabase/domingo.sql`). Para fechar só um domingo, usa **Dias fechados**. Para abrir só um, toca nesse dia na **Agenda** e em **Abrir só neste dia** (`supabase/abrir-so-um-dia.sql`).
+
+## Foto da ideia
+Ao marcar, a cliente pode juntar uma foto das unhas que quer (ou mais tarde, na próxima marcação). No painel aparece um 📷 na Agenda e a foto no cartão da marcação. Só a cliente e o estúdio a veem; apaga-se ao cancelar e 30 dias depois da visita.
+- Para funcionar, corre uma vez `supabase/foto-ideia.sql`.

@@ -307,6 +307,8 @@ async function loadAll() {
   const fl = await db.from('bookings').select('client_id,day').eq('status', 'faltou');
   faltasAll = fl.error ? [] : fl.data || [];
   gifts = {}; if (set.gift_goal) try { const g = await db.rpc('gift_counts'); (g.data || []).forEach(x => gifts[x.client_id] = x.n); } catch (e) {}
+  // marcações com foto da ideia (só depois de correr supabase/foto-ideia.sql)
+  ideaSet = new Set(); try { const f = await db.from('booking_photos').select('booking_id,created_at'); (f.error ? [] : f.data || []).forEach(x => { ideaSet.add(x.booking_id); if (ideaPic[x.booking_id] && ideaPic[x.booking_id].at !== x.created_at) delete ideaPic[x.booking_id]; ideaAt[x.booking_id] = x.created_at; }); } catch (e) {}
   const pd = await db.from('bookings').select('id,day').eq('status', 'marcada').lt('day', today()).order('day'); pend = pd.error ? [] : pd.data || [];
 }
 // email em minúsculas; telemóvel só algarismos, com 351 à frente (como no registo)
@@ -474,7 +476,7 @@ function render() {
     return `<div class="bk"><div class="t">${hm(b.start_min)}<span class="bkp">${svcPics(s.list)}</span></div><div>
       <b class="${done ? 'st-done' : ''}">${esc(fullName(c))}</b> <span class="muted">· ${esc(s.name)} · ${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</span><br>
       ${b.home ? `<span class="tag pk">🏠 DOMICÍLIO</span> <span class="muted">${esc(c.address || 'sem morada na lista do domicílio')} · sai às ${hm(b.start_min - (b.pre_min || 0))}</span><br>` : ''}
-      ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}
+      ${c.allergies ? `<span class="alg">⚠ Alergias: ${esc(c.allergies)}</span><br>` : ''}${c.prefs ? `<span class="muted">💅 ${esc(c.prefs)}</span><br>` : ''}${ideaBtn(b)}
       <span class="muted">Cartão ${Math.min(c.stamps, N)}/${N} · ${done || !disc || b.discount ? eur(b.price) : eur(lessPct(s.price, PCT()) + Number(b.home_fee || 0))}</span>${madeAt(b) ? `<br><span class="muted mk">Marcação feita: ${madeAt(b)}</span><br>` : ''}
       ${!done && disc ? ` <span class="tag y">6.ª VISITA -${bPct(b)}%</span>` : b.ref_pct ? ` <span class="tag y">AMIGA -${b.ref_pct}%</span>` : ''}${isGift(b) ? ' <span class="tag y">🎁 BRINDE</span>' : ''}
       ${b.status === 'concluida' ? ' <span class="tag">CONCLUÍDA</span>' : b.status === 'faltou' ? ' <span class="tag red">FALTOU</span>' : dep ? ' <span class="tag red">AGUARDA CAUÇÃO</span>' : ' <span class="tag ok">CONFIRMADA ✓</span>'}${b.deposit_paid_at ? ` <span class="tag pk">CAUÇÃO PAGA ${eur(b.price)}</span>` : ''}${b.email_sent_at ? ' <span class="tag pk">EMAIL ✓</span>' : ''}${b.reminder_sent_at ? ' <span class="tag pk">LEMBRETE ✓</span>' : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}
@@ -505,7 +507,7 @@ function render() {
     // linha da hora de agora
     const nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes(), now = ui.agDay === t && nm >= o && nm <= e ? `<div class="hnow" style="top:${y(nm)}px"><i></i></div>` : '';
     const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(40, (en - b.start_min) * K - 4), tall = h >= 78, st = b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · concluída ✓' : '';
-      return `<button type="button" class="hb ${h < 64 ? 'sm' : ''} ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${y(b.start_min) + 2}px;height:${h}px"><em>${hm(b.start_min)}–${hm(en)}</em><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' <u>⚠</u>' : ''}</b><span>${esc(s.name)}${st}</span>${tall && live(b) && (b.discount || c.stamps >= N - 1) ? `<small>6.ª visita -${bPct(b)}%</small>` : ''}<i class="hbp">${svcPics(s.list)}</i></button>`; }).join('');
+      return `<button type="button" class="hb ${h < 64 ? 'sm' : ''} ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${y(b.start_min) + 2}px;height:${h}px"><em>${hm(b.start_min)}–${hm(en)}</em><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' <u>⚠</u>' : ''}${ideaSet.has(b.id) ? ' <u class="idm" title="Tem foto da ideia">📷</u>' : ''}</b><span>${esc(s.name)}${st}</span>${tall && live(b) && (b.discount || c.stamps >= N - 1) ? `<small>6.ª visita -${bPct(b)}%</small>` : ''}<i class="hbp">${svcPics(s.list)}</i></button>`; }).join('');
     const used = list.filter(live).reduce((a, b) => a + (end(b) - b.start_min), 0), open = Math.max(0, cb - ob - Math.max(0, le - ls));
     const chips = `<div class="hsum"><span><b>${list.length}</b> marcaç${list.length === 1 ? 'ão' : 'ões'}</span><span><b>${dur(used)}</b> ocupadas</span><span><b>${dur(Math.max(0, open - used))}</b> livres</span></div>`;
     const pick = list.find(b => b.id === ui.sel);
@@ -522,6 +524,7 @@ function render() {
         return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${b.home ? '🏠 ' : ''}${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
   }
 
+  ideaFill().catch(() => {});
   $('due').innerHTML = dueL.length ? dueL.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b><br><span class="muted">Última visita há ${diff(c.last_visit, t)} dias · ${Math.min(c.stamps, N)}/${N}</span>${c.maint_sent_for && c.maint_sent_for === c.last_visit ? ' <span class="tag pk">EMAIL ENVIADO</span>' : ''}</div><a class="wa" href="${esc(waLink(c))}" target="_blank" rel="noopener">Avisar no WhatsApp</a></div>`).join('')
     : '<p class="muted">Ninguém para avisar hoje.</p>';
 
@@ -732,6 +735,18 @@ async function loadGallery() {
   $('gList').innerHTML = galRows.length ? `<div class="galp">${galRows.map((g, i) => `<figure><img src="${esc(galUrl(g.path))}" alt="" loading="lazy"><input value="${esc(g.caption)}" maxlength="80" placeholder="Legenda" data-gcap="${g.id}" aria-label="Legenda"><div class="gmv"><button type="button" class="alt" data-gup="${g.id}" aria-label="Mover para antes" ${i ? '' : 'disabled'}>◀</button><button type="button" class="alt" data-gdn="${g.id}" aria-label="Mover para depois" ${i < galRows.length - 1 ? '' : 'disabled'}>▶</button></div>${i ? `<button type="button" class="alt" data-gtop="${g.id}">Pôr no topo</button>` : '<span class="gtop">No topo da app</span>'}<button class="alt" data-gdel="${g.id}">Apagar</button></figure>`).join('')}</div>` : `<p class="muted" style="margin-top:10px">Enquanto a galeria estiver vazia, a app mostra os ${TRAB.length} trabalhos que vieram com o site. Passa-os para aqui para os poderes apagar ou mudar a legenda.</p><button type="button" class="pk" id="gImp" style="width:100%;margin-top:10px">Passar os trabalhos para a galeria</button>`;
   if ($('gImp')) $('gImp').onclick = importTrab;
 }
+// foto da ideia que a cliente juntou à marcação: só se vai buscar quando o cartão está à vista
+let ideaSet = new Set(); const ideaPic = {}, ideaAt = {};
+const okPic = d => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || '');
+const ideaBtn = b => ideaSet.has(b.id) ? `<button type="button" class="idp" data-idp="${b.id}"><img alt=""${ideaPic[b.id] ? ` src="${ideaPic[b.id].d}"` : ''}><span>A ideia da cliente<br><small class="muted">Toca para ver em grande</small></span></button>` : '';
+async function ideaFill() {
+  const ids = [...new Set([...document.querySelectorAll('[data-idp]')].map(x => x.dataset.idp))].filter(i => !ideaPic[i]); if (!ids.length) return;
+  const r = await db.from('booking_photos').select('booking_id,data').in('booking_id', ids); if (r.error) return;
+  (r.data || []).forEach(x => { if (!okPic(x.data)) return; ideaPic[x.booking_id] = { d: x.data, at: ideaAt[x.booking_id] };
+    document.querySelectorAll(`[data-idp="${x.booking_id}"] img`).forEach(i => { i.src = x.data; }); });
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-idp]'), p = t && ideaPic[t.dataset.idp]; if (!p) return;
+  const d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<img src="${p.d}" alt="A ideia da cliente"><button aria-label="Fechar">✕</button>`; d.onclick = () => d.remove(); document.body.appendChild(d); });
 // reduz a foto para no máximo 1600 px (JPEG), para carregar depressa no telemóvel
 function shrink(file) {
   return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);

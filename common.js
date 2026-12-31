@@ -71,6 +71,7 @@ window.U = (() => {
     domicilio_nao_autorizado: 'O atendimento ao domicílio não está disponível para ti. Fala com o estúdio.',
     lista_espera_cheia: 'Só podes estar em lista de espera para 3 dias ao mesmo tempo.',
     servicos_a_mais: 'Podes escolher até 4 serviços na mesma marcação.',
+    foto_invalida: 'Essa foto não serve. Tenta outra.',
     ja_tratada: 'Esta marcação já foi tratada.',
     codigo_invalido: 'Esse código não existe. Confirma com a tua amiga.',
     ja_indicada: 'Já usaste o código de uma amiga.',
