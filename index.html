@@ -337,7 +337,7 @@ function famCard(f, l, mode) {
     <span class="sci">${svcArt(f)}</span>
     <span class="scb"><b>${esc(famName(f))}</b>${d.description ? `<small>${esc(d.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${on ? dur(on.minutes) : span_(l, x => Number(x.minutes), dur)}</span></span>
     ${on ? `<span class="scr2"><b class="price">${eur(on.price)}</b></span>` : ''}
-    <div class="szs" role="group" aria-label="Tamanho" style="--n:${l.length}">${l.map(x => `<button type="button" class="sz" ${pick ? `data-svc="${x.id}" aria-pressed="${ui.svcs.includes(x.id)}"` : `data-res="${x.id}"`}><b>${szOf(x.name)[1]}</b><span>${eur(x.price)}</span></button>`).join('')}</div>
+    <div class="szs" role="group" aria-label="Tamanho" style="--n:${l.length}">${l.map(x => `<button type="button" class="sz${szOf(x.name)[1] === ui.size ? ' mine' : ''}" ${pick ? `data-svc="${x.id}" aria-pressed="${ui.svcs.includes(x.id)}"` : `data-res="${x.id}"`}><b>${szOf(x.name)[1]}</b><span>${eur(x.price)}</span></button>`).join('')}</div>
   </div>`;
 }
 // junta os tamanhos do mesmo serviço, pela ordem em que aparecem
@@ -360,7 +360,27 @@ function svcInner(mode) {
 const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
 $('cli').addEventListener('click', e => { const m = e.target.closest('details.sg>summary'); if (m && !m.parentNode.open) m.nextElementSibling.classList.add('casc'); });
 $('cli').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) (ui.dopen = ui.dopen || {})[k] = e.target.open; }, true);
-const sizeHelp = () => `<details class="inf" data-k="d1"${dop('d1')}><summary>Que tamanho escolher? (S, M, L, XL)</summary><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> é o mais curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
+// jogo "Qual és tu?": a cliente escolhe a letra e vê os serviços desse tamanho
+const QZ = [['S', 'A prática', 'Curtinhas, sem drama e sempre impecáveis.'], ['M', 'A natural', 'Discretas, mas toda a gente repara.'], ['L', 'A elegante', 'Clássicas, femininas e prontas para tudo.'], ['XL', 'A ousada', 'Entram na sala antes de ti.']];
+const quizSvcs = z => info.services.filter(x => szOf(x.name)[1] === z);
+const quizImg = z => `<img src="desenhos/t-${z.toLowerCase()}.webp" alt="" width="368" height="480" loading="lazy" decoding="async">`;
+function quizBox() {
+  const l = QZ.filter(q => quizSvcs(q[0]).length); if (l.length < 2) return '';
+  const on = l.find(q => q[0] === ui.size);
+  return `<section class="qz" id="qz"><div class="sh"><h3>Qual és tu?</h3></div><p class="muted">O comprimento das tuas unhas diz tudo. Toca na tua letra.</p>
+    <div class="qzg" role="group" aria-label="Tamanho">${l.map(q => `<button type="button" class="qzc" data-qz="${q[0]}" aria-pressed="${on === q}"><b>${q[0]}</b><i>${q[1]}</i><span>${q[2]}</span>${quizImg(q[0])}</button>`).join('')}</div>
+    <div class="qzr" role="status">${on ? `<p><b>${on[0]}</b> <span>é a tua letra. Escolhe o serviço:</span></p>${quizSvcs(on[0]).map(x => `<div class="qzs"><span><b>${esc(famName(famOf(x)))}</b><small>${dur(x.minutes)} · ${eur(x.price)}</small></span><button type="button" class="pk sm" data-res="${x.id}">Reservar</button></div>`).join('')}` : ''}</div></section>`;
+}
+function bindQuiz() {
+  const q = $('qz'); if (!q) return;
+  q.querySelectorAll('[data-qz]').forEach(b => b.onclick = () => {
+    const z = b.dataset.qz; ui.size = ui.size === z ? null : z; q.outerHTML = quizBox(); bindQuiz(); bindRes($('qz'));
+    $('cli').querySelectorAll('.sz').forEach(x => x.classList.toggle('mine', x.firstElementChild.textContent === ui.size));
+    $('qz').querySelector(`[data-qz="${z}"]`).focus({ preventScroll: true });
+    if (ui.size) $('qz').querySelector('.qzr').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+const sizeHelp = () => `<details class="inf" data-k="d1"${dop('d1')}><summary>Que tamanho escolher? (S, M, L, XL)</summary><div class="qzm">${QZ.filter(q => quizSvcs(q[0]).length).map(q => `<figure>${quizImg(q[0])}<figcaption>${q[0]}</figcaption></figure>`).join('')}</div><p>O tamanho é o comprimento das tuas unhas depois de feitas: <b>S</b> é o mais curto, <b>M</b> médio, <b>L</b> comprido e <b>XL</b> o mais comprido. Quanto maior, mais tempo e material. Se tiveres dúvidas, escolhe o que mais se aproxima e fala connosco pelo WhatsApp.</p></details>`;
 const aboutBox = () => `<div class="sh"><h3>Quem sou</h3></div><div class="inf2 who"><img src="logo/andy-mini.webp" alt="Andy Zanotty" width="96" height="96" loading="lazy" decoding="async"><p>Olá, sou o <b>Andy Zanotty</b>. No KHRÔMA cuido das tuas unhas com calma e atenção ao detalhe, para saíres daqui a gostar do resultado.</p></div>`;
 const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d2"${dop('d2')}><summary>Posso alterar ou cancelar a marcação?</summary><p>Sim, na app, até ${notice()} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.</p></details>
@@ -511,6 +531,7 @@ function scrInicio(who, up, set, left, prize) {
     ${entryBox()}
     ${rewards()}
     ${promo(null, left, prize)}
+    ${quizBox()}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Ver todos ›</button></div>
     <div class="scs">${svcInner()}</div>
     ${galleryBox()}${reviewsBox()}${aboutBox()}${faqBox()}`;
@@ -524,6 +545,7 @@ function scrInicio(who, up, set, left, prize) {
     ${reviewForm(who)}${googleBox()}
     ${promo(who, left, prize)}
     ${refBox()}
+    ${quizBox()}
     <div class="sh"><h3>Serviços</h3><button type="button" class="lnk" data-go="marcar">Marcar ›</button></div>
     <div class="scs">${svcInner()}</div>
     ${galleryBox()}${reviewsBox()}${aboutBox()}${faqBox()}`;
@@ -550,7 +572,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
     ${homeOn() ? `<div class="segm" role="group" aria-label="Onde" style="margin:0 0 12px"><button type="button" id="hmS" aria-pressed="${!ui.home}">No estúdio</button><button type="button" id="hmH" aria-pressed="${!!ui.home}">🏠 Ao domicílio${Number(set.home_fee) ? ' · +' + eur(set.home_fee) : ''}</button></div>` : ''}
     ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
-    <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${sizeHelp()}${svcInner('pick')}</div>
+    <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${sizeHelp()}${ui.size && quizSvcs(ui.size).length ? `<p class="qzn"><span>A tua letra é</span> <b>${ui.size}</b><span>. Está assinalada em cada serviço.</span></p>` : ''}${svcInner('pick')}</div>
     ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price + s.fee)}</b>${s.home ? ' (com deslocação)' : ''}</p>` : ''}
     ${disc && s ? `<p class="disc"><span class="tag y">6.ª VISITA -${PCT()}%</span> Pagas <b>${eur(lessPct(s.price, PCT()) + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : r15 ? `<p class="disc"><span class="tag y">AMIGA -${RP()}%</span> Pagas <b>${eur(p15 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
@@ -730,10 +752,11 @@ function revealOnScroll() {
   setTimeout(() => els.forEach(el => el.classList.remove('rvh', 'rvi')), 15000); // segurança: nada fica escondido
 }
 
+const bindRes = c => c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; const ex = onlyExtras(ui.svcs); if (ex) toast('O nail art é um extra: junta-o a outro serviço.'); go('marcar', { step: ex ? 1 : 2 }); });
 function bind(who) {
   const c = $('cli');
+  bindRes(c); bindQuiz();
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = b.dataset.go; if (t === 'marcar') { ui.done = null; if (!ui.move) ui.step = ui.step || 1; } if (t !== 'marcar') ui.done = null; go(t); });
-  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; const ex = onlyExtras(ui.svcs); if (ex) toast('O nail art é um extra: junta-o a outro serviço.'); go('marcar', { step: ex ? 1 : 2 }); });
   c.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.home = false; ui.svcs = b.dataset.rep.split(',').map(Number); ui.start = null; go('marcar', { step: 2 }); });
   c.querySelectorAll('[data-story]').forEach(b => b.onclick = async () => { b.disabled = true; try { await story(b.dataset.story); } catch (e) { toast('Não foi possível criar a imagem. Tenta outra vez.'); } b.disabled = false; });
   // promo: roda sozinha
