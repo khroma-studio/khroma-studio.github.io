@@ -134,5 +134,5 @@ Ao marcar, a cliente pode juntar uma foto das unhas que quer (ou mais tarde, na 
 Quando uma cliente marca pela app, sai um email para o endereço escrito no painel, em **Regras e avisos** (vazio = desligado). As marcações feitas no painel não avisam.
 - Para funcionar: publica a função `supabase/functions/avisar-estudio` (sem verificação de JWT) e corre uma vez `supabase/aviso-marcacao.sql`.
 
-## Jogo "Qual és tu?" (tamanhos)
-No Início da app das clientes: tocar em S, M, L ou XL mostra os serviços desse tamanho (preços vindos do painel). As mesmas fotografias aparecem em "Que tamanho escolher?". Imagens em `desenhos/t-*.webp`; textos em `QZ` no `index.html`.
+## Guia dos tamanhos
+No Início da app das clientes (caixa "Tamanhos") e em "Que tamanho escolher?": só informação, a preto e branco. Imagens em `desenhos/t-*.webp`; textos em `TZ` no `index.html`.
