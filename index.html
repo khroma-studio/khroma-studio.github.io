@@ -316,10 +316,10 @@ function entryBox(intro) {
   </div>`;
 }
 const isExtra = x => /nail art/i.test(x.name), onlyExtras = ids => ids.length && ids.every(i => { const v = svcById(i); return v && isExtra(v); });
-// "Queres nail art?": aparece antes de escolher o dia, em todos os serviços menos pedicure
+// "Queres nail art?": aparece antes de escolher o dia, em todos os serviços menos pedicure e limpeza de mãos
 function askNail(next) {
   const ex = multi() && !ui.move ? info.services.filter(isExtra) : [], l = ui.svcs.map(svcById).filter(Boolean), key = ui.svcs.join();
-  if (!ex.length || ui.svcs.length >= MAXS || l.some(isExtra) || ui.nailNo === key || l.every(x => svcKind(x.name) === 'pes')) return next();
+  if (!ex.length || ui.svcs.length >= MAXS || l.some(isExtra) || ui.nailNo === key || l.every(x => ['pes', 'maos'].includes(svcKind(x.name)))) return next();
   const d = document.createElement('div'), back = document.activeElement; d.className = 'sheet nsh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'nshT');
   d.innerHTML = `<div class="shc"><span class="nsi">${svcArt('Nail art')}</span><h3 id="nshT">Queres nail art?</h3><p>Uma decoração personalizada nas tuas unhas.</p>
     ${ex.map(x => `<button type="button" class="pk big" data-n="${x.id}"><span>${ex.length > 1 ? esc(x.name) : 'Sim, quero'}</span><small><i>+</i><span>${eur(x.price)}</span><i>·</i><span>${dur(x.minutes)}</span></small></button>`).join('')}
