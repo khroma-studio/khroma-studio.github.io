@@ -913,11 +913,14 @@ const homeOn = () => !!(info && info.home && me && me.home_ok);
 const travelMin = () => Number(info.settings.home_travel_min) || 0;
 // horas livres: ao domicílio a agenda fica ocupada também com a viagem de ida (antes) e de volta (depois)
 const slotsFor = (set, d, s, tk) => s.home ? freeSlots(set, d, s.minutes + 2 * s.travel, tk, 0).map(h => h + s.travel) : freeSlots(set, d, s.minutes, tk);
+// limpeza de mãos: é para quem não quer gel nem acrílico, por isso só se junta com pedicure
+const maosOk = id => { const k = ui.svcs.concat(id).map(i => svcKind((svcById(i) || {}).name)); return !k.includes('maos') || k.every(x => x === 'maos' || x === 'pes'); };
 const sameFam = id => { const f = famOf(svcById(id) || { name: '' }); return f && ui.svcs.find(x => famOf(svcById(x) || { name: '' }) === f); };
 function pickSvc(id) {
   if (!multi()) { ui.svcs = [id]; return; }
   if (ui.svcs.includes(id)) ui.svcs = ui.svcs.filter(x => x !== id);
   else if (sameFam(id)) ui.svcs = ui.svcs.map(x => x === sameFam(id) ? id : x); // outro tamanho do mesmo serviço: troca
+  else if (!maosOk(id)) toast('A limpeza de mãos só se junta com pedicure. Tira a outra escolha para mudares.');
   else if (ui.svcs.length >= MAXS) toast(`Podes escolher até ${MAXS} serviços.`);
   else ui.svcs = ui.svcs.concat(id);
 }

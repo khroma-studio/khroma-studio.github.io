@@ -145,3 +145,5 @@ Serviços com "mãos", "manicure" ou "cutícula" no nome ficam no grupo "Mãos" 
 
 ## Nail art perguntado depois
 O nail art já não aparece na lista de serviços. Depois de escolher o serviço, a app pergunta "Queres nail art?" (`askNail()` no `index.html`). Não pergunta se a cliente só escolheu pedicure ou limpeza de mãos. Mostra todos os serviços ativos com "nail art" no nome.
+
+A limpeza de mãos só se pode juntar com pedicure (`maosOk()` no `index.html`).
