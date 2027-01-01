@@ -153,3 +153,9 @@ Em Clientes → Ao domicílio, cada cliente autorizada pode ter a sua taxa de de
 
 ## Marcar no painel: igual ao site das clientes
 Três passos (Serviço, Dia e hora, Confirmar), com a escolha da cliente no início. Os cartões dos serviços estão em `common.js` e são usados pelas duas apps. Regras iguais: pergunta do nail art ao continuar e limpeza de mãos só com pedicure.
+
+## Painel mais simples
+- Serviços: cartões como no site (S, M, L e XL juntos); "Editar" abre as caixas e "Guardar" grava. As setas mudam a ordem dentro do grupo.
+- Horário: uma linha por dia, que abre ao tocar. As outras caixas abrem ao tocar no título.
+- Clientes: separadores Clientes, Ao domicílio e Bloqueadas; tocar numa cliente mostra o contacto, os carimbos, a ficha e o resto.
+- Depois de marcar no painel, o aviso e o botão do WhatsApp aparecem no topo.

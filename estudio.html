@@ -65,6 +65,7 @@
   <section class="tabp" data-tab="marcar" hidden>
   <div class="grid2 one">
     <div class="cliapp mk" id="bookBox">
+      <div class="box" id="mkOk" role="status" hidden></div>
       <div class="stepper" id="mkS"></div>
       <div id="mk1">
         <h2 class="sth">Para quem é?</h2>
@@ -107,26 +108,29 @@
   </div>
   </section>
   <section class="tabp" data-tab="clientes" hidden>
-  <div class="grid2 cli">
-    <div class="box">
+  <nav class="subnav t3" id="cseg" aria-label="Partes das clientes">
+    <button type="button" data-cs="lista" aria-pressed="true">Clientes</button>
+    <button type="button" data-cs="dom" aria-pressed="false">Ao domicílio</button>
+    <button type="button" data-cs="blq" aria-pressed="false">Bloqueadas<small id="blkN"></small></button>
+  </nav>
+  <div class="csp">
+    <div class="box" data-csp="lista">
       <div class="row" style="justify-content:space-between"><h3>Clientes</h3><span class="muted" id="cCount"></span></div>
       <input id="q" type="search" placeholder="Procurar por nome, contacto ou email" aria-label="Procurar clientes"><div id="archT" style="margin-top:6px"></div>
       <div id="clients" style="margin-top:8px"></div>
     </div>
-    <div class="stack">
-    <div class="box" id="homeBox">
+    <div class="box" id="homeBox" data-csp="dom" hidden>
       <h3>🏠 Atendimento ao domicílio</h3>
       <p class="muted" style="margin:0 0 6px">Só as clientes desta lista veem «Ao domicílio» na app. O preço é o mesmo dos serviços, mais a taxa de deslocação. A agenda fica ocupada também com a viagem de ida e de volta.</p>
       <div id="homeIn"></div>
     </div>
-    <div class="box" id="blkBox">
+    <div class="box" id="blkBox" data-csp="blq" hidden>
       <h3>Clientes bloqueadas</h3>
       <p class="muted" style="margin:0 0 6px">Quem tiver este email ou telemóvel não consegue marcar pela app. Tu continuas a poder marcá-la aqui no painel.</p>
       <label for="bV">Email ou telemóvel</label><input id="bV" maxlength="120" autocomplete="off" placeholder="Ex.: nome@gmail.com ou 912 345 678">
       <label for="bR">Motivo (só tu vês)</label><input id="bR" maxlength="80" placeholder="Ex.: Faltou sem avisar">
       <button class="pk" id="bB" style="width:100%;margin-top:12px">Bloquear</button>
       <div id="bList" style="margin-top:10px"></div>
-    </div>
     </div>
   </div>
   </section>
@@ -187,37 +191,37 @@
         <p class="muted" style="margin:4px 0 0;font-size:13px">Fica bloqueado depois de cada marcação, para higienizar. 0 = sem pausa.</p>
         <button class="pk" id="save" style="width:100%;margin-top:16px">Guardar horário</button>
     </div>
-    <div class="box" id="openBox" hidden>
-      <h3>Abrir só num dia</h3>
+    <details class="box fold" id="openBox" hidden>
+      <summary><h3>Abrir só num dia</h3><small id="openBoxN"></small></summary>
       <p class="muted" style="margin:0 0 6px">Para abrir um dia que costuma estar fechado, como um domingo. Só vale para essa data.</p>
       <label for="oD">Dia</label><input id="oD" type="date">
       <div class="two"><span><label for="oA">Abre</label><input id="oA" type="time" value="10:00"></span><span><label for="oB">Fecha</label><input id="oB" type="time" value="18:00"></span></div>
       <button class="pk" id="oBtn" style="width:100%;margin-top:12px">Abrir este dia</button>
       <div id="oList" style="margin-top:10px"></div>
-    </div>
-    <div class="box" id="slotBox">
-      <h3>Bloquear horas</h3>
+    </details>
+    <details class="box fold" id="slotBox">
+      <summary><h3>Bloquear horas</h3><small id="slotBoxN"></small></summary>
       <p class="muted" style="margin:0 0 6px">Para um dia em que só podes trabalhar a certas horas (consulta, formação…). Ninguém consegue marcar nessas horas.</p>
       <label for="kD">Dia</label><input id="kD" type="date">
       <div class="two"><span><label for="kA">Das</label><input id="kA" type="time" value="09:00"></span><span><label for="kB">Às</label><input id="kB" type="time" value="13:00"></span></div>
       <label for="kR">Motivo (opcional)</label><input id="kR" maxlength="60" placeholder="Ex.: Consulta médica">
       <button class="pk" id="kBtn" style="width:100%;margin-top:12px">Bloquear estas horas</button>
       <div id="kList" style="margin-top:10px"></div>
-    </div>
-    <div class="box" id="closedBox">
-      <h3>Dias fechados</h3>
+    </details>
+    <details class="box fold" id="closedBox">
+      <summary><h3>Dias fechados</h3><small id="closedBoxN"></small></summary>
       <p class="muted" style="margin:0 0 6px">Feriados, férias e folgas. Nestes dias ninguém consegue marcar.</p>
       <div class="two"><span><label for="cD1">De</label><input id="cD1" type="date"></span><span><label for="cD2">Até (opcional)</label><input id="cD2" type="date"></span></div>
       <label for="cR">Motivo</label><input id="cR" maxlength="60" placeholder="Ex.: Férias, Feriado municipal">
       <button class="pk" id="cB" style="width:100%;margin-top:12px">Fechar estes dias</button>
       <button class="alt" id="cH" style="width:100%;margin-top:8px"></button>
       <div id="cList" style="margin-top:10px"></div>
-    </div>
-    <div class="box" id="rulesBox">
-      <h3>Regras e avisos</h3>
+    </details>
+    <details class="box fold" id="rulesBox">
+      <summary><h3>Regras e avisos</h3><small id="rulesBoxN"></small></summary>
       <p class="muted" style="margin:0 0 6px">Coisas que as clientes veem na app. Mudas aqui e fica logo atualizado.</p>
       <div id="rulesIn"></div>
-    </div>
+    </details>
   </div>
   </div>
   <div class="subp" data-sub="servicos" hidden>
@@ -225,10 +229,9 @@
     <div class="box">
       <h3>Serviços e preços</h3>
       <p class="muted" style="margin:0 0 6px">O que as clientes podem marcar na app, com a duração e o preço.</p>
-        <div class="muted svc" style="border:0"><span>Nome e descrição</span><span>Min</span><span>Preço €</span><span></span></div>
         <div id="svcs"></div>
         <button class="alt" id="addSvc" style="margin-top:8px">+ Serviço</button>
-        <button class="pk" data-save style="width:100%;margin-top:16px">Guardar serviços</button>
+        <div class="svdirty" id="svD" hidden><span>Tens alterações por guardar</span><button class="pk" data-save>Guardar serviços</button></div>
     </div>
     <div class="box">
       <h3>Estúdio e cartão</h3>
@@ -584,6 +587,8 @@ function sub(n) {
   try { localStorage.setItem('painel-sub', n); } catch (e) {}
   if (n === 'galeria' && set) loadGallery().catch(() => {});
 }
+$('cseg').onclick = e => { const b = e.target.closest('[data-cs]'); if (!b) return;
+  document.querySelectorAll('#cseg [data-cs]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); document.querySelectorAll('[data-csp]').forEach(x => x.hidden = x.dataset.csp !== b.dataset.cs); };
 $('subnav').onclick = e => { const b = e.target.closest('[data-sub]'); if (b) sub(b.dataset.sub); };
 document.addEventListener('click', e => { if (e.target.closest('[data-save]')) $('save').click(); });
 { let s0; try { s0 = localStorage.getItem('painel-sub'); } catch (e) {} sub(s0); }
@@ -645,8 +650,15 @@ function renderClients() {
   $('cCount').textContent = clients.length ? (clients.length - nArch) + ' no total' : '';
   $('archT').innerHTML = nArch || ui.arch ? `<button type="button" class="alt qb" id="archB">${ui.arch ? '← Voltar às clientes' : 'Arquivadas (' + nArch + ')'}</button>` : '';
   $('clients').innerHTML = !clients.length ? '<p class="muted">Ainda sem clientes. Assim que alguém ler o QR e se registar, aparece aqui.</p>'
-    : l.length ? l.map(c => `<div class="cl"><div><b>${esc(fullName(c))}</b>${c.allergies ? ' <span class="tag red">⚠ ALERGIAS</span>' : ''}${isBlocked(c) ? ' <span class="tag red">BLOQUEADA</span>' : ''}${c.email ? '' : ' <span class="tag">SEM EMAIL</span>'}${c.lang && c.lang !== 'pt' ? ` <span class="tag">${c.lang.toUpperCase()}</span>` : ''}${faltas(c) ? ` <span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : ''}${needsDep(c) ? ' <span class="tag y">PAGA CAUÇÃO</span>' : ''}<br><span class="muted">${[c.phone ? '+' + esc(c.phone) : '', esc(c.email)].filter(Boolean).join(' · ')}${c.archived_at ? ' · <b>arquivada</b>' : ''}${c.last_visit ? ' · última visita ' + nice(c.last_visit) : ' · ainda sem visitas'}</span>${byRef(c) ? `<br><span class="muted"><span>Recomendada por</span> <b>${esc(fullName(byRef(c)))}</b></span>` : ''}</div>
-      <div class="cact"><div class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><div class="mini" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</div><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button>${c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : ''}${set.gift_goal ? ` <span class="tag${giftNext(c) ? ' y' : ''}">🎁 ${(gifts[c.id] || 0) % set.gift_goal}/${set.gift_goal}</span>` : ''}${c.ref_credits ? ` <span class="tag y">AMIGA -${RP()}%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : ''}</div><button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button><button type="button" class="alt delc" data-more="${c.id}" aria-expanded="${ui.more === c.id}">${ui.more === c.id ? 'Menos' : 'Mais'}</button>${ui.more === c.id ? `<div class="cmais">${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc apg" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>` : ''}</div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`).join('')
+    : l.length ? l.map(c => { const on = ui.cx === c.id || ui.ficha === c.id || ui.more === c.id, G = set.gift_goal, tags = [c.allergies ? '<span class="tag red">⚠ ALERGIAS</span>' : '', isBlocked(c) ? '<span class="tag red">BLOQUEADA</span>' : '', faltas(c) ? `<span class="tag red">${faltas(c)} FALTA${faltas(c) > 1 ? 'S' : ''}</span>` : '', needsDep(c) ? '<span class="tag y">PAGA CAUÇÃO</span>' : '', c.stamps >= N - 1 ? `<span class="tag y">PRÓXIMA -${PCT()}%</span>` : '', c.ref_credits ? `<span class="tag y">AMIGA -${RP()}%${c.ref_credits > 1 ? ' ×' + c.ref_credits : ''}</span>` : '', giftNext(c) ? '<span class="tag y">🎁 BRINDE A SEGUIR</span>' : ''].filter(Boolean);
+      return `<div class="clx${on ? ' on' : ''}"><button type="button" class="clh" data-cx="${c.id}" aria-expanded="${on}"><span class="cav" aria-hidden="true">${esc((nome(c.first_name)[0] || '') + (nome(c.last_name)[0] || ''))}</span><span class="cln"><b>${esc(fullName(c))}</b>${tags.length ? `<span class="clt">${tags.join('')}</span>` : ''}</span><span class="mini" role="img" aria-label="${c.stamps} de ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i < c.stamps ? 'on' : ''}"></i>`).join('')}</span></button>
+      ${!on ? '' : `<div class="clb">
+        ${c.phone ? `<div class="fidr"><span>Contacto</span><b>+${esc(c.phone)}</b></div>` : ''}<div class="fidr"><span>Email</span>${c.email ? `<b>${esc(c.email)}</b>` : '<span class="tag">SEM EMAIL</span>'}</div>
+        <div class="fidr"><span>Última visita</span><b>${c.last_visit ? nice(c.last_visit) : 'ainda sem visitas'}</b></div>
+        ${c.lang && c.lang !== 'pt' ? `<div class="fidr"><span>Língua da app</span><b>${c.lang.toUpperCase()}</b></div>` : ''}${byRef(c) ? `<div class="fidr"><span>Recomendada por</span><b>${esc(fullName(byRef(c)))}</b></div>` : ''}
+        <div class="fidr"><span>Carimbos</span><span class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><b>${c.stamps}/${N}</b><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button></span></div>
+        ${G ? `<div class="fidr"><span>Visitas para o brinde</span><b>🎁 ${(gifts[c.id] || 0) % G}/${G}</b></div>` : ''}
+        <div class="cact"><button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button><button type="button" class="alt delc" data-more="${c.id}" aria-expanded="${ui.more === c.id}">${ui.more === c.id ? 'Menos' : 'Mais'}</button>${ui.more === c.id ? `<div class="cmais">${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc apg" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>` : ''}</div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`}</div>`; }).join('')
     : `<p class="muted">${ui.arch ? 'Sem clientes arquivadas.' : 'Nenhuma cliente encontrada.'}</p>`;
 }
 // contagem do brinde: 10/10 quando acabou de ganhar, depois recomeça
@@ -830,7 +842,21 @@ function fillSettings() {
   $('sBuf').value = set.buffer_min ?? 0; $('sBuf').disabled = !('buffer_min' in set);
   fillWeek();
   $('sOpen').value = hm(set.open_min); $('sClose').value = hm(set.close_min); $('sL1').value = hm(set.lunch_start); $('sL2').value = hm(set.lunch_end);
-  $('svcs').innerHTML = svcs.filter(s => s.active !== false).map(s => `<div class="svc" data-id="${s.id}"><span><input value="${esc(s.name)}" aria-label="Nome do serviço" data-f="name"><input value="${esc(s.description || '')}" placeholder="Descrição" aria-label="Descrição" data-f="description" style="margin-top:4px;font-size:14px">${'name_en' in s ? `<details class="svtr"><summary>Inglês e espanhol</summary><input value="${esc(s.name_en || '')}" placeholder="Nome em inglês" aria-label="Nome em inglês" data-f="name_en"><input value="${esc(s.description_en || '')}" placeholder="Descrição em inglês" aria-label="Descrição em inglês" data-f="description_en"><input value="${esc(s.name_es || '')}" placeholder="Nome em espanhol" aria-label="Nome em espanhol" data-f="name_es"><input value="${esc(s.description_es || '')}" placeholder="Descrição em espanhol" aria-label="Descrição em espanhol" data-f="description_es"></details>` : ''}</span><input type="number" min="15" max="300" step="5" value="${s.minutes}" aria-label="Minutos" data-f="minutes"><input type="number" min="0" step="0.5" value="${s.price}" aria-label="Preço" data-f="price"><span class="pmv"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></span></div>`).join(''); svcArrows();
+  $('svcs').innerHTML = svcGroups(svcs.filter(s => s.active !== false)).map(g => `<div class="svg"><p class="sgh">${g.g}</p>${g.it.map(o => svBlock(o.f, o.l)).join('')}</div>`).join(''); $('svD').hidden = true; svcArrows();
+}
+
+// um serviço (ou um tamanho) para editar: minutos e preço à vista; nome, descrição e línguas por baixo
+function svRow(x, size) {
+  const f = (k, ph, v) => `<input value="${esc(v || '')}" placeholder="${ph}" aria-label="${ph}" data-f="${k}">`, tr = svcs[0] && 'name_en' in svcs[0];
+  const txt = `<label>Nome${f('name', 'Nome do serviço', x.name)}</label><label>Descrição<textarea rows="2" data-f="description" placeholder="O que a cliente lê na app">${esc(x.description || '')}</textarea></label>${tr ? `<details class="svtr"><summary>Inglês e espanhol</summary>${f('name_en', 'Nome em inglês', x.name_en)}${f('description_en', 'Descrição em inglês', x.description_en)}${f('name_es', 'Nome em espanhol', x.name_es)}${f('description_es', 'Descrição em espanhol', x.description_es)}</details>` : ''}`;
+  return `<div class="svc" data-id="${x.id || ''}"><div class="svn">${size ? `<b class="svz">${size}</b>` : ''}<label>Minutos<input type="number" inputmode="numeric" min="15" max="300" step="5" value="${x.minutes}" data-f="minutes"></label><label>Preço (€)<input type="number" inputmode="decimal" min="0" step="0.5" value="${x.price}" data-f="price"></label><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></div>${size ? `<details class="svtx"><summary>Nome e descrição</summary>${txt}</details>` : txt}</div>`;
+}
+// cartão igual ao do site, com o botão Editar
+function svBlock(fam, l, open) {
+  const many = l.length > 1, x = l[0], v = l.map(y => Number(y.minutes)), a = Math.min(...v), b = Math.max(...v);
+  return `<div class="svb${open ? ' on' : ''}"><div class="svh"><span class="sci">${svcArt(x.name || '')}</span><span class="scb"><b>${esc(many ? famName(fam) : x.name || 'Novo serviço')}</b><span class="scm">${ic('clock', 15)} ${a === b ? dur(a) : dur(a) + ' – ' + dur(b)}</span></span>${many ? '' : `<b class="price">${eur(x.price)}</b>`}<button type="button" class="alt" data-sed aria-expanded="${!!open}">${open ? 'Fechar' : 'Editar'}</button>
+    ${many ? `<div class="szs" style="--n:${l.length}">${l.map(y => `<span class="sz"><b>${szOf(y.name)[1]}</b><span>${eur(y.price)}</span></span>`).join('')}</div>` : ''}</div>
+    <div class="sve" ${open ? '' : 'hidden'}>${l.map(y => svRow(y, many && szOf(y.name)[1])).join('')}<div class="svf"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="pk" data-save>Guardar</button></div></div></div>`;
 }
 
 async function act(fn, ok) {
@@ -884,8 +910,9 @@ $('panel').addEventListener('click', e => {
     act(() => db.from('clients').update(u).eq('id', d.hsave), 'Domicílio guardado'); return;
   }
   if (d.hrem) { const c = cli(d.hrem); if (!confirm(`Tirar ${fullName(c)} da lista do domicílio?\n\nDeixa de ver «Ao domicílio» na app. As visitas já marcadas mantêm-se.`)) return; act(() => db.from('clients').update({ home_ok: false }).eq('id', c.id), 'Tirada da lista do domicílio'); return; }
-  if (d.more) { ui.more = ui.more === d.more ? null : d.more; renderClients(); return; }
-  if (d.ficha) { ui.ficha = ui.ficha === d.ficha ? null : d.ficha; renderClients(); if (ui.ficha && $('fA')) $('fA').focus(); return; }
+  if (d.cx) { const op = t.getAttribute('aria-expanded') === 'true'; ui.cx = op ? null : d.cx; ui.more = ui.ficha = null; renderClients(); const h = $('clients').querySelector(`[data-cx="${d.cx}"]`); if (h) h.focus({ preventScroll: true }); return; }
+  if (d.more) { ui.cx = d.more; ui.more = ui.more === d.more ? null : d.more; renderClients(); return; }
+  if (d.ficha) { ui.cx = d.ficha; ui.ficha = ui.ficha === d.ficha ? null : d.ficha; renderClients(); if (ui.ficha && $('fA')) $('fA').focus(); return; }
   if (d.forgive) { const c = cli(d.forgive);
     if (!confirm(`Perdoar as ${faltas(c)} falta(s) de ${fullName(c)}?\n\nA contagem volta a 0 e deixa de pedir caução. O histórico fica guardado.`)) return;
     act(() => db.from('clients').update({ faltas_desde: iso(addD(new Date(), 1)) }).eq('id', c.id), 'Faltas perdoadas'); return; }
@@ -964,6 +991,7 @@ function closeDay(d) {
 }
 function renderOpenDays() {
   $('openBox').hidden = !odOK(); if (!odOK()) return;
+  $('openBoxN').textContent = Object.keys(set.open_days || {}).filter(d => d >= today()).length || '';
   $('oD').min = today();
   const l = Object.keys(set.open_days || {}).filter(d => d >= today()).sort();
   $('oList').innerHTML = l.map(d => `<div class="cl"><div><b>${nice(d)}${d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(0, 4) : ''}</b><br><span class="muted">${hm(set.open_days[d].o)}–${hm(set.open_days[d].c)}</span></div><button class="alt" data-odel="${d}" style="min-height:38px;font-size:14px">Fechar</button></div>`).join('');
@@ -971,6 +999,7 @@ function renderOpenDays() {
 $('oBtn').onclick = () => openDay($('oD').value, $('oA').value, $('oB').value);
 function renderClosed() {
   renderOpenDays();
+  $('closedBoxN').textContent = Object.keys(closed).filter(d => d >= today()).length || '';
   if (!closedOK) { $('closedBox').querySelectorAll('input,button').forEach(x => x.disabled = true);
     $('cList').innerHTML = '<p class="muted">Para usar isto, corre primeiro no Supabase o ficheiro <b>supabase/dias-fechados.sql</b>.</p>'; return; }
   $('cD1').min = today(); $('cD2').min = $('cD1').value || today();
@@ -981,6 +1010,7 @@ function renderClosed() {
     : '<p class="muted">Nenhum dia fechado.</p>';
 }
 function renderBlocked() {
+  $('blkN').textContent = blocked.length || '';
   if (!blockedOK) { $('blkBox').querySelectorAll('input,button').forEach(x => x.disabled = true);
     $('bList').innerHTML = '<p class="muted">Para usar isto, corre primeiro no Supabase o ficheiro <b>supabase/bloqueios.sql</b>.</p>'; return; }
   $('bList').innerHTML = blocked.length ? blocked.map(b => { const c = blockedWho(b.value), show = b.value.includes('@') ? b.value : '+' + b.value;
@@ -1016,7 +1046,7 @@ const bk = { mode: 'old', h: null, ym: null, svcs: [], step: 1, home: false, mon
 document.querySelectorAll('[data-mkb]').forEach(b => b.innerHTML = ic('back', 18));
 $('mkN1').innerHTML = $('mkN2').innerHTML = `Continuar ${ic('chev', 18)}`;
 // vir da agenda: começa no 1.º passo, já com o dia escolhido
-const bookFrom = (day, h) => { $('nD').value = day; bk.ym = ymOf(day); bk.dayT = true; bk.step = 1; bk.h = null; bk.want = h == null ? null : { day, h }; };
+const bookFrom = (day, h) => { $('nD').value = day; bk.ym = ymOf(day); bk.dayT = true; $('mkOk').hidden = true; bk.step = 1; bk.h = null; bk.want = h == null ? null : { day, h }; };
 // serviços escolhidos na marcação pelo painel (pela ordem em que foram escolhidos)
 const bsel = () => !bk.svcs.length ? { list: [], name: '', minutes: 0, price: 0 } : bsv({ service_id: bk.svcs[0], extra_ids: bk.svcs.slice(1) });
 function fillBook() {
@@ -1070,6 +1100,7 @@ function fillHours() {
 }
 // mudar de passo; ao abrir os dias, a fita fica logo no dia escolhido
 function mkGo(n) {
+  $('mkOk').hidden = true;
   bk.step = n; fillHours(); window.scrollTo({ top: 0 });
   const x = $('nStr').querySelector('.sel'); if (x) $('nStr').scrollLeft = x.offsetLeft - $('nStr').offsetLeft - 70;
 }
@@ -1191,23 +1222,27 @@ $('nB').onclick = async () => {
   Object.assign(bk, { h: null, svcs: [], step: 1, home: false, dayT: false, nailNo: null, month: false }); $('nC').value = ''; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
   ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); info();
   const nb = bookings.find(b => b.client_id === c.id && b.day === day && b.start_min === h);
-  if (nb && c.email) $('nInfo').innerHTML = `<b>Marcado ✓</b> Confirmação enviada por email para ${esc(c.email)}.`;
-  else if (nb) $('nInfo').innerHTML = `<b>Marcado ✓</b> Esta cliente não tem email: fica «por confirmar» até enviares no WhatsApp:<br><span style="display:inline-block;margin-top:8px">${confBtn(nb, 'Confirmar a ' + esc(nome(c.first_name)) + ' no WhatsApp')}</span>`;
+  if (nb && c.email) $('mkOk').innerHTML = `<b>Marcado ✓</b> Confirmação enviada por email para ${esc(c.email)}.`;
+  else if (nb) $('mkOk').innerHTML = `<b>Marcado ✓</b> Esta cliente não tem email: fica «por confirmar» até enviares no WhatsApp:<br><span style="display:inline-block;margin-top:8px">${confBtn(nb, 'Confirmar a ' + esc(nome(c.first_name)) + ' no WhatsApp')}</span>`;
+  $('mkOk').hidden = !nb; window.scrollTo({ top: 0 });
 };
-$('addSvc').onclick = () => { $('svcs').insertAdjacentHTML('beforeend', `<div class="svc" data-id=""><span><input placeholder="Novo serviço" aria-label="Nome do serviço" data-f="name"><input placeholder="Descrição" aria-label="Descrição" data-f="description" style="margin-top:4px;font-size:14px">${svcs[0] && 'name_en' in svcs[0] ? `<details class="svtr"><summary>Inglês e espanhol</summary><input value="" placeholder="Nome em inglês" aria-label="Nome em inglês" data-f="name_en"><input value="" placeholder="Descrição em inglês" aria-label="Descrição em inglês" data-f="description_en"><input value="" placeholder="Nome em espanhol" aria-label="Nome em espanhol" data-f="name_es"><input value="" placeholder="Descrição em espanhol" aria-label="Descrição em espanhol" data-f="description_es"></details>` : ''}</span><input type="number" min="15" max="300" step="5" value="60" aria-label="Minutos" data-f="minutes"><input type="number" min="0" step="0.5" value="20" aria-label="Preço" data-f="price"><span class="pmv"><button type="button" class="alt mv" data-sup aria-label="Subir serviço">▲</button><button type="button" class="alt mv" data-sdn aria-label="Descer serviço">▼</button><button type="button" class="alt mv del" data-sdel aria-label="Apagar serviço">✕</button></span></div>`); svcArrows(); };
-// serviços: setas para a ordem (grava ao carregar em Guardar) e apagar
-function svcArrows() { const r = [...$('svcs').querySelectorAll('.svc')]; r.forEach((el, i) => { el.querySelector('[data-sup]').disabled = i === 0; el.querySelector('[data-sdn]').disabled = i === r.length - 1; }); }
+$('addSvc').onclick = () => { $('svcs').insertAdjacentHTML('beforeend', `<div class="svg">${svBlock(null, [{ name: '', minutes: 60, price: 20 }], true)}</div>`); svcArrows(); $('svD').hidden = false; $('svcs').lastElementChild.querySelector('[data-f=name]').focus(); };
+// serviços: setas para a ordem dentro do grupo (os grupos aparecem sempre pela mesma ordem na app), editar e apagar
+function svcArrows() { $('svcs').querySelectorAll('.svb').forEach(el => { el.querySelector('[data-sup]').disabled = !(el.previousElementSibling && el.previousElementSibling.matches('.svb')); el.querySelector('[data-sdn]').disabled = !el.nextElementSibling; }); }
+$('svcs').addEventListener('input', () => { $('svD').hidden = false; });
 $('svcs').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return; const row = b.closest('.svc');
-  if (b.matches('[data-sup]') && row.previousElementSibling) { row.parentNode.insertBefore(row, row.previousElementSibling); svcArrows(); b.disabled || b.focus(); toast('Carrega em Guardar serviços para gravar a ordem'); }
-  else if (b.matches('[data-sdn]') && row.nextElementSibling) { row.parentNode.insertBefore(row.nextElementSibling, row); svcArrows(); b.disabled || b.focus(); toast('Carrega em Guardar serviços para gravar a ordem'); }
-  else if (b.matches('[data-sdel]')) {
-    const nm = row.querySelector('[data-f=name]').value.trim() || 'este serviço';
-    if (!row.dataset.id) { row.remove(); svcArrows(); return; }
+  const b = e.target.closest('button'); if (!b) return; const box = b.closest('.svb'), row = b.closest('.svc');
+  if (b.matches('[data-sed]')) { const on = !box.classList.contains('on'); box.classList.toggle('on', on); box.querySelector('.sve').hidden = !on; b.textContent = on ? 'Fechar' : 'Editar'; b.setAttribute('aria-expanded', on); }
+  else if (b.matches('[data-sup],[data-sdn]')) {
+    if (b.matches('[data-sup]')) box.parentNode.insertBefore(box, box.previousElementSibling); else box.parentNode.insertBefore(box.nextElementSibling, box);
+    svcArrows(); b.disabled || b.focus(); $('svD').hidden = false; toast('Carrega em Guardar para gravar a ordem');
+  } else if (b.matches('[data-sdel]')) {
+    const nm = row.querySelector('[data-f=name]').value.trim() || 'este serviço', out = () => { const one = box.querySelectorAll('.svc').length === 1; if (one) { const g = box.parentNode; box.remove(); if (!g.querySelector('.svb')) g.remove(); } else { box.querySelectorAll('.szs .sz')[[...box.querySelectorAll('.svc')].indexOf(row)].remove(); box.querySelector('.szs').style.setProperty('--n', box.querySelectorAll('.szs .sz').length); row.remove(); } svcArrows(); };
+    if (!row.dataset.id) return out();
     if ($('svcs').querySelectorAll('.svc[data-id]:not([data-id=""])').length <= 1) return toast('Tem de ficar pelo menos um serviço');
     if (!confirm(`Apagar "${nm}"?\n\nDeixa de aparecer na app para marcar. As marcações que já existem com este serviço ficam como estão.`)) return;
     const r = await db.from('services').update({ active: false }).eq('id', +row.dataset.id); if (r.error) return toast(errMsg(r.error));
-    const x = svcs.find(v => v.id === +row.dataset.id); if (x) x.active = false; row.remove(); svcArrows(); render(); toast('Serviço apagado');
+    const x = svcs.find(v => v.id === +row.dataset.id); if (x) x.active = false; out(); render(); toast('Serviço apagado');
   }
 });
 $('save').onclick = () => act(async () => {
@@ -1298,19 +1333,26 @@ const WD6 = [[1, 'Segunda'], [2, 'Terça'], [3, 'Quarta'], [4, 'Quinta'], [5, 'S
 function fillWeek() {
   const ok = 'week' in set; $('weekT').hidden = !ok; $('oldHrs').hidden = ok; if (!ok) return;
   $('weekT').innerHTML = WD6.map(([i, n]) => { const w = set.week && set.week[i], x = w ? !!w.x : i === 0, o = w && !w.x ? w.o : set.open_min, c = w && !w.x ? w.c : set.close_min, l1 = w && !w.x ? (w.ls || 0) : set.lunch_start, l2 = w && !w.x ? (w.le || 0) : set.lunch_end;
-    return `<div class="wkr" data-i="${i}"><label class="wkn"><input type="checkbox" class="wkx" ${x ? '' : 'checked'}> <b>${n}</b></label><div class="wkg"><label>Abre<input type="time" class="wo" value="${hm(o)}"></label><label>Fecha<input type="time" class="wc" value="${hm(c)}"></label><label>Almoço das<input type="time" class="wl1" value="${hm(l1)}"></label><label>às<input type="time" class="wl2" value="${hm(l2)}"></label></div></div>`; }).join('')
+    return `<details class="wkr" data-i="${i}"><summary><b>${n}</b><span class="wks"></span></summary><label class="wkn"><input type="checkbox" class="wkx" ${x ? '' : 'checked'}> <b>Aberto neste dia</b></label><div class="wkg"><label>Abre<input type="time" class="wo" value="${hm(o)}"></label><label>Fecha<input type="time" class="wc" value="${hm(c)}"></label><label>Almoço das<input type="time" class="wl1" value="${hm(l1)}"></label><label>às<input type="time" class="wl2" value="${hm(l2)}"></label></div></details>`; }).join('')
     + '<p class="muted" style="margin:6px 0 0;font-size:13px">Tira o visto num dia para ficar fechado. Põe o visto no domingo se quiseres abrir. Almoço das 00:00 às 00:00 = sem pausa.</p>';
+  document.querySelectorAll('#weekT .wkr').forEach(wkSum);
 }
+// resumo de cada dia, à vista com o dia fechado
+function wkSum(r) {
+  const v = c => r.querySelector(c).value, on = r.querySelector('.wkx').checked, o = toMin(v('.wo')), c = toMin(v('.wc')), a = toMin(v('.wl1')), b = toMin(v('.wl2'));
+  r.classList.toggle('no', !on); r.querySelector('.wks').innerHTML = on ? `<b>${v('.wo')}–${v('.wc')}</b>${b > a && b > o && a < c ? `<small>almoço ${v('.wl1')}–${v('.wl2')}</small>` : ''}` : '<span>Fechado</span>';
+}
+$('weekT').addEventListener('input', e => { const r = e.target.closest('.wkr'); if (r) wkSum(r); });
 function readWeek() {
   const week = {}, ops = [];
   for (const [i, n] of WD6) {
     const r = document.querySelector(`.wkr[data-i="${i}"]`); if (!r) return { error: 'Falta o horário' };
     if (!r.querySelector('.wkx').checked) { week[i] = { x: 1 }; continue; }
     const q = c => toMin(r.querySelector(c).value), o = q('.wo'), c = q('.wc'), ls = q('.wl1'), le = q('.wl2');
-    if (!(c > o)) return { error: n + ': a hora de fecho tem de ser depois da de abertura' };
+    if (!(c > o)) { r.open = true; return { error: n + ': a hora de fecho tem de ser depois da de abertura' }; }
     // almoço totalmente fora do horário (ex.: 00:00–01:00) = sem pausa; só é engano se ficar metade dentro, metade fora
     const lunch = le > ls && le > o && ls < c;
-    if (lunch && (ls < o || le > c)) return { error: n + ': o almoço tem de ficar dentro do horário' };
+    if (lunch && (ls < o || le > c)) { r.open = true; return { error: n + ': o almoço tem de ficar dentro do horário' }; }
     week[i] = lunch ? { o, c, ls, le } : { o, c }; ops.push(week[i]);
   }
   if (!ops.length) return { error: 'Tem de haver pelo menos um dia aberto' };
@@ -1325,7 +1367,7 @@ function blkDay(d) {
   return slotsBlk.filter(k => k.day === d).map(k => `<div class="bk"><div class="t">${hm(k.start_min)}</div><div><b>🚫 Horas bloqueadas</b> <span class="muted">· ${hm(k.start_min)}–${hm(k.end_min)}${k.reason ? ' · ' + esc(k.reason) : ''}</span><div class="a"><button class="alt" data-ksd="${k.id}">Desbloquear</button></div></div></div>`).join('');
 }
 function renderBlkList() {
-  const el = $('kList'); if (!el) return;
+  const el = $('kList'); if (!el) return; $('slotBoxN').textContent = slotsBlk.length || '';
   if (!slotsOK) { el.innerHTML = '<p class="muted">Para bloquear horas, corre primeiro <b>supabase/horarios-bloqueios-fotos.sql</b> no SQL Editor.</p>'; return; }
   el.innerHTML = slotsBlk.length ? slotsBlk.map(k => `<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid rgba(0,0,0,.1);padding:8px 0"><span>${nice(k.day)} · ${hm(k.start_min)}–${hm(k.end_min)}${k.reason ? '<br><span class="muted">' + esc(k.reason) + '</span>' : ''}</span><button class="alt" data-ksd="${k.id}" style="min-height:36px">Tirar</button></div>`).join('') : '<p class="muted" style="margin:0">Sem horas bloqueadas.</p>';
 }
