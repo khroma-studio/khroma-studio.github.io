@@ -124,6 +124,9 @@ window.I18N_PAINEL = {
     'Regras e avisos': 'Reglas y avisos', 'Coisas que as clientes veem na app. Mudas aqui e fica logo atualizado.': 'Cosas que las clientas ven en la app. Lo cambias aquí y se actualiza al instante.',
     'Faltas até pedir caução': 'Faltas hasta pedir depósito', 'Aviso para cancelar (horas)': 'Aviso para cancelar (horas)',
     'Número MB Way (para as cauções)': 'Número MB Way (para los depósitos)', 'Frase das novidades (início da app)': 'Frase de novedades (inicio de la app)',
+    // Marcar: passos iguais ao site das clientes
+    'Para quem é?': '¿Para quién es?', 'Que serviços quer?': '¿Qué servicios quiere?', 'Confirma a marcação': 'Confirma la reserva', 'Ao domicílio': 'A domicilio', 'deslocação': 'traslado', 'Com nail art?': '¿Con nail art?', 'Junta já o nail art a esta marcação.': 'Añade ya el nail art a esta reserva.', 'Sim, juntar': 'Sí, añadir', 'Não, sem nail art': 'No, sin nail art', 'Trouxe uma amiga:': 'Trajo a una amiga:', '6.ª visita:': '6.ª visita:', 'Hora escolhida na agenda:': 'Hora elegida en la agenda:', 'Paga': 'Paga', 'Pedicure': 'Pedicura', 'serviço': 'servicio', 'serviços': 'servicios', 'Serviço': 'Servicio', 'Dia e hora': 'Día y hora', 'Confirmar': 'Confirmar', 'No estúdio': 'En el estudio', 'Podes escolher mais do que um (até 4).': 'Puedes elegir más de uno (hasta 4).', 'Continuar': 'Continuar', 'Manhã': 'Mañana', 'Tarde': 'Tarde', 'Confirmar marcação': 'Confirmar reserva', 'Local': 'Lugar', 'Total': 'Total', 'ao domicílio': 'a domicilio', 'mudar': 'cambiar', '(com deslocação)': '(con traslado)', 'Sem horas livres neste dia. Escolhe outro.': 'No hay horarios libres este día. Elige otro.', 'A limpeza de mãos só se junta com pedicure. Tira a outra escolha para mudares.': 'La limpieza de manos solo se combina con pedicura. Quita la otra opción para cambiar.', 'Limpeza de mãos': 'Limpieza de manos', 'Unhas de gel': 'Uñas de gel', 'Fibra de vidro': 'Uñas de fibra de vidrio', 'Manutenção de gel': 'Mantenimiento de gel', 'Verniz gel': 'Esmalte en gel', 'Voltar': 'Volver', 'Onde': 'Dónde', 'Tamanho': 'Tamaño', 'em vez de': 'en vez de',
+    'Taxa normal (€)': 'Tarifa normal (€)', 'Deslocação desta cliente (€)': 'Traslado de esta clienta (€)', 'Valor próprio. Apaga para usar a taxa normal.': 'Valor propio. Bórralo para usar la tarifa normal.', 'Sem valor próprio: usa a taxa normal.': 'Sin valor propio: usa la tarifa normal.', 'Domicílio guardado': 'Domicilio guardado', 'Valor da deslocação inválido: usa de 0 a 500 €.': 'Valor de traslado no válido: usa de 0 a 500 €.',
     'Taxa de deslocação (€)': 'Tarifa de traslado (€)', 'Viagem, cada sentido (min)': 'Viaje, cada sentido (min)', 'Guardar taxa e viagem': 'Guardar tarifa y viaje',
     'Autorizar uma cliente': 'Autorizar a una clienta', 'Autorizar': 'Autorizar', 'Próximas visitas ao domicílio': 'Próximas visitas a domicilio', 'Sem visitas marcadas.': 'Sin visitas reservadas.',
     // serviços e preços
@@ -228,6 +231,8 @@ window.I18N_PAINEL = {
     ['{x} · {y} · ainda sem visitas', '{x} · {y} · aún sin visitas'],
     ['{x} · ainda sem visitas', '{x} · aún sin visitas'],
     ['Última visita há {n} dias · {x}', 'Última visita hace {n} días · {x}'],
+    ['{n} serviço', '{n} servicio'], ['{n} serviços', '{n} servicios'],
+    ['🏠 Ao domicílio · +{x}', '🏠 A domicilio · +{x}'],
     ['Cliente desde {x}', 'Clienta desde {x}'], ['Clientes autorizadas ({n})', 'Clientas autorizadas ({n})'],
     ['Lista de espera ({n}):', 'Lista de espera ({n}):'], ['Mudar a hora · {x}', 'Cambiar la hora · {x}'], ['Agora: {x}', 'Ahora: {x}'],
     ['E mais {n} depois de {x}.', 'Y {n} más después del {x}.'],

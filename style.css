@@ -1252,3 +1252,10 @@ details.inf .tzs{margin-top:12px}
 .nsh button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:10px 0 0}
 .nsh small{display:inline-flex;gap:5px;font-size:15px;font-weight:500;opacity:.85}.nsh small i{font-style:normal}
 @media(min-width:700px){.nsh{align-items:center}.nsh .shc{border-radius:26px}}
+
+.hfee{display:grid;grid-template-columns:1fr 110px;gap:4px 12px;align-items:center;margin-top:8px}.hfee label{margin:0}.hfee input{margin:0;width:100%;text-align:right}.hfee small{grid-column:1/-1}
+/* Marcar no painel: igual ao site das clientes */
+.mk{background:none;max-width:760px}.mk .strip[hidden],.mk [hidden]{display:none!important}
+.mk .rr b span{color:inherit;font-size:inherit}.mk .chip{justify-content:flex-start}.mk .chip>span{flex:1 1 0;min-width:0}.mk .chip u{flex:none}.mk .chip .ic{flex:none}
+.estapp .mk .slots button{letter-spacing:.03em}
+@media(min-width:900px){.estapp .mk .cta{bottom:0}}

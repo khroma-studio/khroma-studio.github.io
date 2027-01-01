@@ -64,33 +64,45 @@
   </section>
   <section class="tabp" data-tab="marcar" hidden>
   <div class="grid2 one">
-    <div class="box" id="bookBox">
-      <h3>Marcar cliente</h3>
-      <p class="muted" style="margin:0 0 8px">Para marcações por telefone, mensagem ou ao balcão.</p>
-      <div class="bform"><div class="bcol">
-      <div class="segm" role="group" aria-label="Tipo de cliente">
-        <button type="button" id="mOld" aria-pressed="true">Cliente registada</button>
-        <button type="button" id="mNew" aria-pressed="false">Nova cliente</button>
+    <div class="cliapp mk" id="bookBox">
+      <div class="stepper" id="mkS"></div>
+      <div id="mk1">
+        <h2 class="sth">Para quem é?</h2>
+        <div class="segm" role="group" aria-label="Tipo de cliente">
+          <button type="button" id="mOld" aria-pressed="true">Cliente registada</button>
+          <button type="button" id="mNew" aria-pressed="false">Nova cliente</button>
+        </div>
+        <div id="pOld">
+          <label for="nQ">Procurar cliente</label><input id="nQ" type="search" placeholder="Nome, contacto ou email" autocomplete="off">
+          <label for="nC">Cliente</label><select id="nC"></select>
+        </div>
+        <div id="pNew" hidden>
+          <div class="two"><span><label for="xF">Nome</label><input id="xF" autocomplete="off" placeholder="Ex.: Ana"></span>
+          <span><label for="xL">Apelido</label><input id="xL" autocomplete="off" placeholder="Ex.: Martins"></span></div>
+          <label for="xP">Contacto (WhatsApp) <span class="muted">· contacto ou email, pelo menos um</span></label><input id="xP" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: 912 345 678">
+          <label for="xE">Email <span class="muted">· opcional se tiver contacto</span></label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
+        </div>
+        <h2 class="sth" id="nSl" style="margin-top:28px">Que serviços quer?</h2>
+        <div class="segm" id="nHomeL" role="group" aria-label="Onde" style="margin:0 0 12px" hidden><button type="button" id="nHmS" aria-pressed="true">No estúdio</button><button type="button" id="nHome" aria-pressed="false"></button></div>
+        <p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até 4).</p>
+        <div id="nS" class="scs" role="group" aria-labelledby="nSl"></div>
+        <div id="nSum"></div>
+        <div class="cta"><button type="button" class="pk big" id="mkN1"></button></div>
       </div>
-      <div id="pOld">
-        <label for="nQ">Procurar cliente</label><input id="nQ" type="search" placeholder="Nome, contacto ou email" autocomplete="off">
-        <label for="nC">Cliente</label><select id="nC"></select>
+      <div id="mk2" hidden>
+        <button type="button" class="chip" id="mkChip"></button>
+        <input id="nD" type="hidden">
+        <div class="sh"><h3 id="nHl"></h3><button type="button" class="lnk" id="mkM"></button></div>
+        <div id="nMon" hidden><div id="nCal"></div><div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div></div>
+        <div class="strip" id="nStr"></div>
+        <div class="slots" id="nH" role="group" aria-labelledby="nHl"></div>
+        <div class="cta"><button type="button" class="alt" data-mkb aria-label="Voltar"></button><button type="button" class="pk big" id="mkN2"></button></div>
       </div>
-      <div id="pNew" hidden>
-        <div class="two"><span><label for="xF">Nome</label><input id="xF" autocomplete="off" placeholder="Ex.: Ana"></span>
-        <span><label for="xL">Apelido</label><input id="xL" autocomplete="off" placeholder="Ex.: Martins"></span></div>
-        <label for="xP">Contacto (WhatsApp) <span class="muted">· contacto ou email, pelo menos um</span></label><input id="xP" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: 912 345 678">
-        <label for="xE">Email <span class="muted">· opcional se tiver contacto</span></label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
+      <div id="mk3" hidden>
+        <h2 class="sth">Confirma a marcação</h2>
+        <div class="rcpt" id="nInfo"></div>
+        <div class="cta"><button type="button" class="alt" data-mkb aria-label="Voltar"></button><button type="button" class="pk big" id="nB">Confirmar marcação</button></div>
       </div>
-      <label id="nSl">Serviços <span class="muted" style="font-weight:400">(podes escolher mais do que um)</span></label><div id="nS" class="nsl" role="group" aria-labelledby="nSl"></div>
-      <label class="nso" id="nHomeL" hidden style="margin-top:6px"><input type="checkbox" id="nHome"><span>🏠 Ao domicílio</span><small id="nHomeI"></small></label>
-      </div><div class="bcol">
-      <div class="lbl">Dia</div><input id="nD" type="hidden"><div id="nCal"></div><div class="callg"><span class="v">livre</span><span class="a">poucas vagas</span><span class="r">cheio</span><span class="f">fechado</span></div>
-      <div class="lbl" id="nHl">Horas livres</div>
-      <div class="slots" id="nH" role="group" aria-labelledby="nHl"></div>
-      <p class="muted" id="nInfo" style="margin:8px 0 0"></p>
-      <button class="pk" id="nB" style="margin-top:12px;width:100%">Marcar</button>
-      </div></div>
     </div>
   </div>
   </section>
@@ -266,7 +278,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { loyalPct, lessPct, TRAB, svcKind, hand, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
+const { ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups, svcCards, loyalPct, lessPct, TRAB, svcKind, hand, feriados, month, ymOf, ymAdd, MOL, nome, longDay, $, esc, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, toast, errMsg, freeSlots, hoursFor, dayOpen } = U;
 const hash0 = location.hash, recovering = /type=recovery/.test(hash0), linkErr = /error_description/.test(hash0);
 const db = U.sb();
 let slotsBlk = [], slotsOK = true, set = null, svcs = [], clients = [], bookings = [], closed = {}, closedOK = true, blocked = [], blockedOK = true, ui = { agDay: today(), agYm: ymOf(today()), q: '', arch: false, view: 'hor' /* o painel abre sempre na vista por horas */ };
@@ -295,7 +307,7 @@ async function loadAll() {
     db.from('bookings').select('*').gte('day', from).lte('day', to)
   ]);
   for (const r of [a, b, c, d]) if (r.error) throw r.error;
-  set = a.data; svcs = b.data; clients = c.data.map(x => ({ ...x, phone: x.phone || '', email: x.email || '' })); bookings = d.data;
+  set = a.data; svcs = b.data; if (window.LANG === 'es' && window.i18nAdd) svcs.forEach(x => { window.i18nAdd(x.name, x.name_es); window.i18nAdd(x.description, x.description_es); }); clients = c.data.map(x => ({ ...x, phone: x.phone || '', email: x.email || '' })); bookings = d.data;
   const cd = await db.from('closed_days').select('*').gte('day', from < today() ? from : iso(addD(new Date(), -31))).order('day');
   closedOK = !cd.error; closed = {}; (cd.data || []).forEach(x => closed[x.day] = x.reason);
   try { const k = await db.from('blocked_slots').select('*').gte('day', today()).order('day').order('start_min'); slotsOK = !k.error; slotsBlk = k.error ? [] : k.data || []; } catch (e) { slotsOK = false; slotsBlk = []; }
@@ -576,7 +588,7 @@ $('subnav').onclick = e => { const b = e.target.closest('[data-sub]'); if (b) su
 document.addEventListener('click', e => { if (e.target.closest('[data-save]')) $('save').click(); });
 { let s0; try { s0 = localStorage.getItem('painel-sub'); } catch (e) {} sub(s0); }
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab(b.dataset.tab); window.scrollTo({ top: 0 }); if (b.dataset.tab === 'agenda' && set) goNow(); } };
-$('agBook').onclick = () => { $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); render(); tab('marcar'); window.scrollTo({ top: 0 }); };
+$('agBook').onclick = () => { if (ui.agDay >= today()) bookFrom(ui.agDay); render(); tab('marcar'); window.scrollTo({ top: 0 }); };
 { let t0 = location.hash.slice(1); try { t0 = t0 || localStorage.getItem('painel-tab'); } catch (e) {} tab(t0); }
 // ---------- Ao domicílio ----------
 // ---------- Regras e avisos ----------
@@ -602,13 +614,15 @@ function renderRules() {
   };
 }
 const homeReady = () => 'home_fee' in (set || {});
+// taxa de deslocação desta cliente; sem valor próprio, usa a taxa normal
+const feeOf = c => Number(c && c.home_fee != null ? c.home_fee : set.home_fee) || 0;
 function renderHome() {
   if (!$('homeIn')) return;
   if (!homeReady()) { $('homeIn').innerHTML = '<p class="muted" style="margin:0">Para usar, corre primeiro <b>supabase/domicilio.sql</b> no SQL Editor.</p>'; return; }
   const yes = clients.filter(c => c.home_ok).sort((a, b) => fullName(a).localeCompare(fullName(b))), no = clients.filter(c => !c.home_ok).sort((a, b) => fullName(a).localeCompare(fullName(b)));
   const next = bookings.filter(b => b.home && live(b) && b.day >= today()).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
   const keepFee = $('hFee') && document.activeElement === $('hFee') ? $('hFee').value : null;
-  $('homeIn').innerHTML = `<div class="two"><span><label for="hFee">Taxa de deslocação (€)</label><input id="hFee" type="number" min="0" step="0.5" value="${Number(set.home_fee)}"></span>
+  $('homeIn').innerHTML = `<div class="two"><span><label for="hFee">Taxa normal (€)</label><input id="hFee" type="number" min="0" step="0.5" value="${Number(set.home_fee)}"></span>
       <span><label for="hTrv">Viagem, cada sentido (min)</label><input id="hTrv" type="number" min="0" max="120" step="5" value="${set.home_travel_min}"></span></div>
     <button class="alt" id="hSave" style="width:100%;margin-top:8px">Guardar taxa e viagem</button>
     <label for="hAdd" style="margin-top:14px">Autorizar uma cliente</label>
@@ -616,7 +630,8 @@ function renderHome() {
     <h4 style="margin:16px 0 4px">Clientes autorizadas (${yes.length})</h4>
     ${yes.length ? yes.map(c => `<div class="hrow"><b>${esc(fullName(c))}</b> <span class="muted">+${esc(c.phone)}</span>
       <label for="ha-${c.id}" class="sr">Morada de ${esc(fullName(c))}</label><textarea id="ha-${c.id}" rows="2" maxlength="300" placeholder="Morada (rua, n.º, andar, localidade)">${esc(c.address || '')}</textarea>
-      <div class="row" style="gap:8px;margin-top:6px"><button class="alt" data-hsave="${c.id}">Guardar morada</button><button class="alt" data-hrem="${c.id}">Tirar da lista</button></div></div>`).join('') : '<p class="muted" style="margin:0">Ainda nenhuma. Escolhe uma cliente acima e carrega em «Autorizar».</p>'}
+      ${'home_fee' in c ? `<div class="hfee"><label for="hf-${c.id}">Deslocação desta cliente (€)</label><input id="hf-${c.id}" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="${c.home_fee != null ? Number(c.home_fee) : ''}" placeholder="${Number(set.home_fee)}"><small class="muted">${c.home_fee != null ? 'Valor próprio. Apaga para usar a taxa normal.' : 'Sem valor próprio: usa a taxa normal.'}</small></div>` : ''}
+      <div class="row" style="gap:8px;margin-top:6px"><button class="alt" data-hsave="${c.id}">Guardar</button><button class="alt" data-hrem="${c.id}">Tirar da lista</button></div></div>`).join('') : '<p class="muted" style="margin:0">Ainda nenhuma. Escolhe uma cliente acima e carrega em «Autorizar».</p>'}
     <h4 style="margin:16px 0 4px">Próximas visitas ao domicílio</h4>
     ${next.length ? next.map(b => { const c = cli(b.client_id); return `<div class="cl"><div><b>${esc(nice(b.day))}, ${hm(b.start_min)}</b> · ${esc(fullName(c))}<br><span class="muted">${esc(bsv(b).name)} · ${esc(c.address || 'sem morada')}</span></div></div>`; }).join('') : '<p class="muted" style="margin:0">Sem visitas marcadas.</p>'}`;
   if (keepFee != null) { $('hFee').value = keepFee; $('hFee').focus(); }
@@ -863,7 +878,11 @@ $('panel').addEventListener('click', e => {
     (async () => { const r = await db.from('clients').update({ stamps: ns }).eq('id', id); if (r.error) { t.disabled = false; return toast(errMsg(r.error)); }
       c.stamps = ns; toast(`${nome(c.first_name)}: ${ns}/${N} carimbos${ns >= N - 1 ? ` · a próxima visita tem -${PCT()}%` : ''}`); render();
       const b = document.querySelector(`[data-${d.stp ? 'stp' : 'stm'}="${id}"]`); if (b && !b.disabled) b.focus(); })(); return; }
-  if (d.hsave) { const v = $('ha-' + d.hsave).value.trim(); act(() => db.from('clients').update({ address: v }).eq('id', d.hsave), 'Morada guardada'); return; }
+  if (d.hsave) {
+    const u = { address: $('ha-' + d.hsave).value.trim() }, f = $('hf-' + d.hsave);
+    if (f) { const t = f.value.trim(), n = Number(t); if (!f.validity.valid && !f.validity.stepMismatch || n < 0 || n > 500) return toast('Valor da deslocação inválido: usa de 0 a 500 €.'); u.home_fee = t === '' ? null : Math.round(n * 100) / 100; }
+    act(() => db.from('clients').update(u).eq('id', d.hsave), 'Domicílio guardado'); return;
+  }
   if (d.hrem) { const c = cli(d.hrem); if (!confirm(`Tirar ${fullName(c)} da lista do domicílio?\n\nDeixa de ver «Ao domicílio» na app. As visitas já marcadas mantêm-se.`)) return; act(() => db.from('clients').update({ home_ok: false }).eq('id', c.id), 'Tirada da lista do domicílio'); return; }
   if (d.more) { ui.more = ui.more === d.more ? null : d.more; renderClients(); return; }
   if (d.ficha) { ui.ficha = ui.ficha === d.ficha ? null : d.ficha; renderClients(); if (ui.ficha && $('fA')) $('fA').focus(); return; }
@@ -884,7 +903,7 @@ $('panel').addEventListener('click', e => {
   else if (d.sel) { ui.sel = ui.sel === d.sel ? null : d.sel; render(); }
   else if (d.gap) { // toca num espaço livre da grelha: abre «Marcar» com o dia e a primeira hora livre a partir dali
     if (ui.agDay < today() || closed[ui.agDay]) return toast('Neste dia não dá para marcar');
-    $('nD').value = ui.agDay; bk.ym = ymOf(ui.agDay); bk.h = null; bk.want = { day: ui.agDay, h: +d.gap }; render();
+    bookFrom(ui.agDay, +d.gap); render();
     tab('marcar'); window.scrollTo({ top: 0 }); }
   else if (t.id === 'vDia' || t.id === 'vSem' || t.id === 'vHor') { ui.view = t.id === 'vSem' ? 'sem' : t.id === 'vHor' ? 'hor' : 'dia'; ui.sel = null; render(); }
   else if (d.cal && t.closest('#agDays')) { ui.agDay = d.cal; if (d.cal >= today()) { $('nD').value = d.cal; bk.ym = ymOf(d.cal); } render(); }
@@ -992,7 +1011,12 @@ $('cH').onclick = () => {
   const y = nextHolidayYear(), rows = feriados(y).map(([day, reason]) => ({ day, reason }));
   act(() => db.from('closed_days').upsert(rows, { onConflict: 'day', ignoreDuplicates: true }), 'Feriados de ' + y + ' fechados');
 };
-const bk = { mode: 'old', h: null, ym: null, svcs: [] };
+// marcação feita pelo estúdio: os mesmos passos e cartões do site das clientes (serviço, dia e hora, confirmar)
+const bk = { mode: 'old', h: null, ym: null, svcs: [], step: 1, home: false, month: false, dayT: false, nailNo: null }, MAXS = 4;
+document.querySelectorAll('[data-mkb]').forEach(b => b.innerHTML = ic('back', 18));
+$('mkN1').innerHTML = $('mkN2').innerHTML = `Continuar ${ic('chev', 18)}`;
+// vir da agenda: começa no 1.º passo, já com o dia escolhido
+const bookFrom = (day, h) => { $('nD').value = day; bk.ym = ymOf(day); bk.dayT = true; bk.step = 1; bk.h = null; bk.want = h == null ? null : { day, h }; };
 // serviços escolhidos na marcação pelo painel (pela ordem em que foram escolhidos)
 const bsel = () => !bk.svcs.length ? { list: [], name: '', minutes: 0, price: 0 } : bsv({ service_id: bk.svcs[0], extra_ids: bk.svcs.slice(1) });
 function fillBook() {
@@ -1003,7 +1027,8 @@ function fillBook() {
   // começa sempre sem ninguém escolhido; se a procura só encontrar uma cliente, escolhe essa
   $('nC').value = keepC && l.some(c => c.id === keepC) ? keepC : q && l.length === 1 ? l[0].id : '';
   const act_ = svcs.filter(s => s.active); bk.svcs = bk.svcs.filter(id => act_.some(s => s.id === id));
-  $('nS').innerHTML = act_.map(s => `<label class="nso"><input type="checkbox" data-ns="${s.id}" ${bk.svcs.includes(s.id) ? 'checked' : ''}>${svcPics([s])}<span>${esc(s.name)}</span><small>${s.minutes} min · ${eur(s.price)}</small></label>`).join('');
+  // nail art: é perguntado ao continuar, como no site; se já foi escolhido, fica à vista para se poder tirar
+  $('nS').innerHTML = svcGroups(act_.filter(x => !isExtra(x) || bk.svcs.includes(x.id))).map(o => svcCards(o.it, 'pick', bk.svcs, true)).join('');
   $('nD').min = today(); $('nD').max = iso(addD(new Date(), 365));
   if (!$('nD').value || $('nD').value < today()) $('nD').value = ui.agDay >= today() ? ui.agDay : today();
   fillHours();
@@ -1011,59 +1036,129 @@ function fillBook() {
 const takenAll = skip => bookings.filter(b => b.id !== skip && (live(b) || b.status === 'concluida')).map(b => ({ ...b, start_min: b.start_min - (b.pre_min || 0) })).concat(slotsBlk.map(k => ({ day: k.day, start_min: k.start_min, end_min: k.end_min })));
 function fillHours() {
   renderBlkList();
-  const s = bsel(), day = $('nD').value, taken = takenAll(), hm_ = homeSel(), trv = hm_ ? Number(set.home_travel_min) || 0 : 0;
-  const mins = s.minutes || Number(set.slot_step) || 30; // sem serviço escolhido, o calendário mostra só se há vagas
-  const slots = d => hm_ ? freeSlots(set, d, mins + 2 * trv, taken, 0).map(h => h + trv) : freeSlots(set, d, mins, taken);
-  let free = !day || !dayOpen(set, day) || day < today() ? [] : slots(day);
-  if (day === today()) { const n = new Date(), now = n.getHours() * 60 + n.getMinutes(); free = free.filter(h => h > now); }
-  // hora pedida na agenda (tocar num espaço livre): fica guardada até escolher o serviço
-  if (bk.want && bk.want.day !== day) bk.want = null;
-  if (bk.want && s.minutes) { const h0 = free.find(h => h >= bk.want.h); if (h0 != null) bk.h = h0; else toast('Sem hora livre neste espaço: escolhe outra'); bk.want = null; }
-  if (!s.minutes || !free.includes(bk.h)) bk.h = null;
-  const max = iso(addD(new Date(), 365));
-  $('nHl').textContent = day ? 'Horas livres · ' + nice(day) : 'Horas livres';
-  if (!bk.ym || bk.ym < ymOf(today())) bk.ym = ymOf(day || today());
+  const s = bsel(), taken = takenAll(), hm_ = homeSel(), trv = hm_ ? Number(set.home_travel_min) || 0 : 0;
+  const mins = s.minutes || Number(set.slot_step) || 30, max = iso(addD(new Date(), 365)), n0 = new Date(), now = n0.getHours() * 60 + n0.getMinutes();
   const okD = d => d >= today() && d <= max && dayOpen(set, d) && !closed[d];
-  $('nCal').innerHTML = month(bk.ym, day, d => {
-    if (!okD(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : '' };
-    const n = slots(d).filter(h => d !== today() || h > new Date().getHours() * 60 + new Date().getMinutes()).length;
-    return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' };
-  }, bk.ym > ymOf(today()), bk.ym < ymOf(max));
-  $('nH').innerHTML = !s.minutes ? `<p class="muted" style="margin:0">${bk.want ? 'Escolhe o serviço e fica já marcada a hora que tocaste na agenda.' : 'Escolhe primeiro o serviço para veres as horas.'}</p>` : free.length ? free.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join('')
-    : `<p class="muted" style="margin:0">${day && !dayOpen(set, day) ? 'Fechado neste dia.' : 'Sem horas livres neste dia.'}</p>`;
+  const slots = d => !okD(d) ? [] : (hm_ ? freeSlots(set, d, mins + 2 * trv, taken, 0).map(h => h + trv) : freeSlots(set, d, mins, taken)).filter(h => d !== today() || h > now);
+  // dia que ninguém escolheu: se não tiver horas para estes serviços, salta para o primeiro que tenha
+  if (!bk.dayT && !slots($('nD').value).length) for (let k = 0; k < 90; k++) { const x = iso(addD(new Date(), k)); if (slots(x).length) { $('nD').value = x; bk.ym = ymOf(x); break; } }
+  const day = $('nD').value, free = slots(day);
+  // hora pedida na agenda (tocar num espaço livre): fica guardada até passar ao dia e hora
+  if (bk.want && bk.want.day !== day) bk.want = null;
+  if (bk.want && bk.step > 1) { const h0 = free.find(h => h >= bk.want.h); if (h0 != null) bk.h = h0; else toast('Sem hora livre neste espaço: escolhe outra'); bk.want = null; }
+  if (bk.step > 1 && !s.minutes) bk.step = 1;
+  if (bk.h !== null && (!s.minutes || !free.includes(bk.h))) bk.h = null;
+  if (bk.step > 2 && bk.h === null) bk.step = 2;
+  if (!bk.ym || bk.ym < ymOf(today())) bk.ym = ymOf(day || today());
+  const look = d => { if (!okD(d)) return { off: true, cls: closed[d] ? 'fech' : '', label: closed[d] ? 'fechado: ' + closed[d] : '' };
+    const n = slots(d).length; return n > 3 ? { cls: 'verde', label: n + ' horas livres' } : n ? { cls: 'amarelo', label: 'poucas vagas: ' + n } : { off: true, cls: 'vermelho', label: 'cheio' }; };
+  $('nHl').textContent = longDay(day).replace(/^./, c => c.toUpperCase());
+  $('mkM').innerHTML = `${ic('cal', 16)} ${bk.month ? 'Fechar mês' : 'Ver mês'}`; $('nMon').hidden = !bk.month; $('nStr').hidden = bk.month;
+  if (bk.step === 2) {
+    if (bk.month) $('nCal').innerHTML = month(bk.ym, day, look, bk.ym > ymOf(today()), bk.ym < ymOf(max));
+    else {
+      const keep = $('nStr').scrollLeft, l = []; for (let k = 0; k < 70; k++) { const d = iso(addD(new Date(), k)); if (dayOpen(set, d)) l.push(d); } if (!l.includes(day)) l.push(day);
+      $('nStr').innerHTML = l.map(d => { const o = look(d); return `<button type="button" class="dy ${o.cls || ''} ${d === day ? 'sel' : ''}" data-cal="${d}" ${o.off ? 'disabled' : ''} aria-pressed="${d === day}"><small>${WD[parse(d).getDay()]}</small><b>${parse(d).getDate()}</b><small>${MO[parse(d).getMonth()]}</small><i></i></button>`; }).join('');
+      $('nStr').scrollLeft = keep;
+    }
+    const pills = l => l.map(h => `<button type="button" aria-pressed="${h === bk.h}" data-h="${h}">${hm(h)}</button>`).join(''), am = free.filter(h => h < 780), pm = free.filter(h => h >= 780);
+    $('nH').innerHTML = free.length ? (am.length ? `<p class="slh">Manhã</p>${pills(am)}` : '') + (pm.length ? `<p class="slh">Tarde</p>${pills(pm)}` : '')
+      : `<p class="muted" style="margin:0;grid-column:1/-1">${day && !dayOpen(set, day) ? 'Fechado neste dia.' : 'Sem horas livres neste dia. Escolhe outro.'}</p>`;
+  }
+  $('mkN2').disabled = bk.h === null;
   info();
 }
-// ao domicílio: só para clientes registadas que estão na lista do domicílio
-function homeSel() {
-  const c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, can = homeReady() && !!(c && c.home_ok);
-  $('nHomeL').hidden = !can; if (!can) $('nHome').checked = false;
-  $('nHomeI').textContent = can ? '+' + eur(set.home_fee) + ' · ' + set.home_travel_min + ' min de viagem' : '';
-  return can && $('nHome').checked;
+// mudar de passo; ao abrir os dias, a fita fica logo no dia escolhido
+function mkGo(n) {
+  bk.step = n; fillHours(); window.scrollTo({ top: 0 });
+  const x = $('nStr').querySelector('.sel'); if (x) $('nStr').scrollLeft = x.offsetLeft - $('nStr').offsetLeft - 70;
 }
+// ao domicílio: só para clientes registadas que estão na lista do domicílio
+const bkCli = () => bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null;
+function homeSel() {
+  const c = bkCli(), can = homeReady() && !!(c && c.home_ok);
+  if (!can) bk.home = false;
+  $('nHomeL').hidden = !can; $('nHmS').setAttribute('aria-pressed', !bk.home); $('nHome').setAttribute('aria-pressed', bk.home);
+  $('nHome').textContent = can ? '🏠 Ao domicílio' + (feeOf(c) ? ' · +' + eur(feeOf(c)) : '') : '';
+  return bk.home;
+}
+const lab = n => svcLabel(n).split(' + ').map(x => x.split(' · ').map(y => `<span>${esc(y)}</span>`).join(' · ')).join(' + '); // cada nome à parte, para se traduzir
+// passos, resumo por baixo dos serviços e recibo final
 function info() {
-  const s = bsel(), c = bk.mode === 'old' && $('nC').value ? cli($('nC').value) : null, fee = homeSel() ? Number(set.home_fee) || 0 : 0;
-  const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length;
+  ['Serviço', 'Dia e hora', 'Confirmar'].forEach((t, i) => { $('mk' + (i + 1)).hidden = bk.step !== i + 1; });
+  $('mkS').innerHTML = ['Serviço', 'Dia e hora', 'Confirmar'].map((t, i) => `<div class="stp ${bk.step === i + 1 ? 'on' : bk.step > i + 1 ? 'done' : ''}"><i>${bk.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>');
+  const s = bsel(), c = bkCli(), home = homeSel(), fee = home ? feeOf(c) : 0, who = c ? fullName(c) : bk.mode === 'new' ? nome($('xF').value.trim()) + ' ' + nome($('xL').value.trim()) : '';
+  const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length, am = !disc && c && c.ref_credits, tot = (disc ? lessPct(s.price, PCT()) : am ? lessPct(s.price, RP()) : s.price) + fee;
+  const old = disc || am ? `<s class="muted">${eur(s.price + fee)}</s> ` : '';
+  $('nSum').innerHTML = (bk.want ? `<p class="svsum"><span>Hora escolhida na agenda:</span> <b>${nice(bk.want.day)}, ${hm(bk.want.h)}</b></p>` : '')
+    + (!s.minutes ? '' : bk.svcs.length > 1 || home ? `<p class="svsum" role="status"><b>${bk.svcs.length} ${bk.svcs.length > 1 ? 'serviços' : 'serviço'}</b> · ${dur(s.minutes)} · <b>${eur(s.price + fee)}</b>${fee ? ' <span>(com deslocação)</span>' : ''}</p>` : '')
+    + (s.minutes && (disc || am) ? `<p class="disc"><span class="tag y">${disc ? '6.ª VISITA' : 'AMIGA'} -${disc ? PCT() : RP()}%</span> Paga <b>${eur(tot)}</b> em vez de <s>${eur(s.price + fee)}</s></p>` : '');
   if (!s.minutes) { $('nInfo').innerHTML = ''; return; }
-  $('nInfo').innerHTML = (c ? `<b>${esc(fullName(c))}</b> · ` : '') + (bk.svcs.length > 1 ? esc(s.name) + '<br>' : '') + (bk.h !== null ? `<b>${nice($('nD').value)}, ${hm(bk.h)}–${hm(bk.h + s.minutes)}</b> · ` : '')
-    + (disc ? `<b style="color:#111111">6.ª visita: ${eur(lessPct(s.price, PCT()) + fee)} (-${PCT()}%)</b>` : c && c.ref_credits ? `<b style="color:#111111">Trouxe uma amiga: ${eur(lessPct(s.price, RP()) + fee)} (-${RP()}%)</b>` : eur(s.price + fee)) + (fee ? ' · com deslocação' : '');
+  $('mkChip').innerHTML = `${SVI(s.list[0].name).replace('width="28" height="28"', 'width="20" height="20"')} <span><span>${esc(who)}</span> · <span>${lab(s.name)}</span> · ${dur(s.minutes)}${home ? ' · 🏠 <span>ao domicílio</span>' : ''}</span> <u>mudar</u>`;
+  const row = (i, k, v, x) => `<div class="rr${x || ''}">${ic(i)}<span>${k}</span><b>${v}</b></div>`;
+  $('nInfo').innerHTML = bk.h === null ? '' : row('card', 'Cliente', esc(who)) + row('polish', bk.svcs.length > 1 ? 'Serviços' : 'Serviço', lab(s.name)) + row('cal', 'Dia', esc(longDay($('nD').value))) + row('clock', 'Hora', `${hm(bk.h)} – ${hm(bk.h + s.minutes)}`)
+    + (home ? row('home', 'Local', `<span>Ao domicílio</span>${fee ? ' · <span>deslocação</span> ' + eur(fee) : ''}${c.address ? `<br><small class="muted">${esc(c.address)}</small>` : ''}`) : '') + row('euro', 'Total', old + eur(tot), ' tot')
+    + (disc ? `<p class="pol">${ic('info', 16)} <span>6.ª visita:</span> -${PCT()}%</p>` : am ? `<p class="pol">${ic('info', 16)} <span>Trouxe uma amiga:</span> -${RP()}%</p>` : '');
 }
 function setMode(m) {
   bk.mode = m; $('mOld').setAttribute('aria-pressed', m === 'old'); $('mNew').setAttribute('aria-pressed', m === 'new');
-  $('pOld').hidden = m !== 'old'; $('pNew').hidden = m !== 'new'; info();
+  $('pOld').hidden = m !== 'old'; $('pNew').hidden = m !== 'new'; fillHours();
 }
 $('mOld').onclick = () => setMode('old');
 $('mNew').onclick = () => setMode('new');
 $('nQ').oninput = fillBook;
 $('nC').onchange = () => fillHours();
-$('nHome').onchange = () => { bk.h = null; fillHours(); };
-$('nS').onchange = e => { const id = +e.target.dataset.ns; if (!id) return;
-  if (e.target.checked) { if (bk.svcs.length >= 4) { e.target.checked = false; return toast('Até 4 serviços na mesma marcação'); } bk.svcs.push(id); }
-  else { bk.svcs = bk.svcs.filter(x => x !== id); }
-  fillHours(); };
-$('nCal').onclick = e => {
-  const nv = e.target.closest('[data-calnav]'); if (nv) { bk.ym = ymAdd(bk.ym, +nv.dataset.calnav); fillHours(); return; }
-  const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { $('nD').value = b.dataset.cal; fillHours(); }
+$('nHmS').onclick = () => { bk.home = false; bk.h = null; fillHours(); };
+$('nHome').onclick = () => { bk.home = true; bk.h = null; fillHours(); };
+// as mesmas regras do site: outro tamanho troca, e a limpeza de mãos só se junta com pedicure
+function bkPick(id) {
+  const f = famOf(svc(id)), same = f && bk.svcs.find(x => famOf(svc(x)) === f), k = bk.svcs.concat(id).map(i => svcKind(svc(i).name));
+  if (bk.svcs.includes(id)) bk.svcs = bk.svcs.filter(x => x !== id);
+  else if (same) bk.svcs = bk.svcs.map(x => x === same ? id : x);
+  else if (k.includes('maos') && !k.every(x => x === 'maos' || x === 'pes')) return toast('A limpeza de mãos só se junta com pedicure. Tira a outra escolha para mudares.');
+  else if (bk.svcs.length >= MAXS) return toast('Até 4 serviços na mesma marcação');
+  else bk.svcs = bk.svcs.concat(id);
+  fillBook(); const b = $('nS').querySelector(`[data-svc="${id}"]`); if (b) b.focus({ preventScroll: true });
+}
+$('nS').onclick = e => { const t = e.target.closest('[data-svc]'); if (t) bkPick(+t.dataset.svc); };
+$('nS').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.sc[data-svc]')) { e.preventDefault(); bkPick(+e.target.dataset.svc); } };
+// "Com nail art?": em todos os serviços menos pedicure e limpeza de mãos
+function bkNail(next) {
+  const ex = svcs.filter(x => x.active && isExtra(x)), l = bk.svcs.map(svc), key = bk.svcs.join();
+  if (!ex.length || l.length >= MAXS || l.some(isExtra) || bk.nailNo === key || l.every(x => ['pes', 'maos'].includes(svcKind(x.name)))) return next();
+  const d = document.createElement('div'), back = document.activeElement; d.className = 'sheet nsh cliapp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'nshT');
+  d.innerHTML = `<div class="shc"><span class="nsi">${svcArt('Nail art')}</span><h3 id="nshT">Com nail art?</h3><p>Junta já o nail art a esta marcação.</p>
+    ${ex.map(x => `<button type="button" class="pk big" data-n="${x.id}"><span>${ex.length > 1 ? esc(x.name) : 'Sim, juntar'}</span><small><i>+</i><span>${eur(x.price)}</span><i>·</i><span>${dur(x.minutes)}</span></small></button>`).join('')}
+    <button type="button" class="alt big" data-n="0">Não, sem nail art</button></div>`;
+  const key2 = e => { if (e.key === 'Escape') close(); if (e.key === 'Tab') { const b = [...d.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } };
+  const close = () => { d.remove(); document.removeEventListener('keydown', key2); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  d.onclick = e => { const b = e.target.closest('[data-n]'); if (e.target === d) return close(); if (!b) return; if (+b.dataset.n) bk.svcs = bk.svcs.concat(+b.dataset.n); else bk.nailNo = key; close(); fillBook(); next(); };
+  document.addEventListener('keydown', key2); document.body.appendChild(d); d.querySelector('button').focus({ preventScroll: true });
+}
+// dados da nova cliente, já verificados (ou null, com o aviso do que falta)
+function bkNew() {
+  const f = $('xF').value.trim(), l = $('xL').value.trim(), em = $('xE').value.trim().toLowerCase(), bad = m => { toast(m); return null; };
+  let ph = $('xP').value.replace(/\D/g, ''); if (ph.length === 9) ph = '351' + ph;
+  if (!f || !l) return bad('Escreve o nome e o apelido');
+  if (!ph && !em) return bad('Escreve o contacto ou o email (pelo menos um dos dois)');
+  if (ph && (ph.length < 9 || ph.length > 15)) return bad('Contacto inválido (pelo menos 9 algarismos)');
+  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return bad('Email inválido');
+  return { f, l, ph, em };
+}
+$('mkN1').onclick = () => {
+  if (bk.mode === 'old' ? !$('nC').value : !bkNew()) { if (bk.mode === 'old') toast('Escolhe a cliente'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (!bk.svcs.length) return toast('Escolhe pelo menos um serviço');
+  bkNail(() => mkGo(2));
 };
+$('mkN2').onclick = () => bk.h === null ? toast('Escolhe uma hora livre') : mkGo(3);
+$('mkChip').onclick = () => mkGo(1);
+document.querySelectorAll('[data-mkb]').forEach(b => b.onclick = () => mkGo(bk.step - 1));
+$('mkM').onclick = () => { bk.month = !bk.month; bk.ym = ymOf($('nD').value); mkGo(2); };
+const bkDay = e => {
+  const nv = e.target.closest('[data-calnav]'); if (nv) { bk.ym = ymAdd(bk.ym, +nv.dataset.calnav); fillHours(); return; }
+  const b = e.target.closest('[data-cal]'); if (b && !b.disabled) { $('nD').value = b.dataset.cal; bk.dayT = true; bk.h = null; fillHours(); }
+};
+$('nCal').onclick = $('nStr').onclick = bkDay;
 $('nH').onclick = e => { const t = e.target.closest('[data-h]'); if (!t) return; bk.h = +t.dataset.h; fillHours(); };
 $('nB').onclick = async () => {
   const s = bsel(), day = $('nD').value, h = bk.h;
@@ -1075,12 +1170,8 @@ $('nB').onclick = async () => {
     if (!$('nC').value) return toast('Escolhe a cliente');
     c = cli($('nC').value);
   } else {
-    const f = $('xF').value.trim(), l = $('xL').value.trim(), em = $('xE').value.trim().toLowerCase();
-    let ph = $('xP').value.replace(/\D/g, ''); if (ph.length === 9) ph = '351' + ph;
-    if (!f || !l) return toast('Escreve o nome e o apelido');
-    if (!ph && !em) return toast('Escreve o contacto ou o email (pelo menos um dos dois)');
-    if (ph && (ph.length < 9 || ph.length > 15)) return toast('Contacto inválido (pelo menos 9 algarismos)');
-    if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Email inválido');
+    const x = bkNew(); if (!x) return;
+    const { f, l, ph, em } = x;
     c = (em && clients.find(x => x.email.toLowerCase() === em)) || (ph && clients.find(x => x.phone === ph));
     if (!c) {
       const r = await db.from('clients').insert({ first_name: f, last_name: l, phone: ph || null, email: em || null }).select().single();
@@ -1090,14 +1181,14 @@ $('nB').onclick = async () => {
   }
   const disc = c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nB').disabled = true;
-  const home = homeSel(), fee = home ? Number(set.home_fee) || 0 : 0, trv = home ? Number(set.home_travel_min) || 0 : 0;
+  const home = homeSel(), fee = home ? feeOf(c) : 0, trv = home ? Number(set.home_travel_min) || 0 : 0;
   await act(() => db.from('bookings').insert({ client_id: c.id, service_id: bk.svcs[0], ...(bk.svcs.length > 1 ? { extra_ids: bk.svcs.slice(1) } : {}), day, start_min: h,
     confirmed: !!c.email, end_min: h + s.minutes + (home ? trv : (set.buffer_min || 0)), price: (disc ? lessPct(s.price, PCT()) : s.price) + fee, discount: disc,
     ...(home ? { home: true, home_fee: fee, pre_min: trv } : {}) }),
     'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
   $('nB').disabled = false;
   if (!bookings.some(b => b.client_id === c.id && b.day === day && b.start_min === h)) return;
-  bk.h = null; bk.svcs = []; $('nC').value = ''; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
+  Object.assign(bk, { h: null, svcs: [], step: 1, home: false, dayT: false, nailNo: null, month: false }); $('nC').value = ''; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
   ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); info();
   const nb = bookings.find(b => b.client_id === c.id && b.day === day && b.start_min === h);
   if (nb && c.email) $('nInfo').innerHTML = `<b>Marcado ✓</b> Confirmação enviada por email para ${esc(c.email)}.`;

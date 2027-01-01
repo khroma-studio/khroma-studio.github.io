@@ -158,5 +158,93 @@ window.U = (() => {
   };
   // trabalhos do estúdio que vêm com o site: aparecem enquanto a galeria do painel estiver vazia
   const TRAB = ['Preto com relevo', 'Traços a preto e branco', 'Bordô clássico', 'Viagem a Itália', 'País das Maravilhas', 'Azul com relevo', 'Estrelas e brilhantes', 'Bordô e dourado', 'Ondas em preto e dourado', 'Francesa com flor', 'Natal', 'Azul e prata', 'Traços a preto e branco', 'Estrelas e brilhantes', 'Viagem a Itália', 'Natal'].map((caption, i) => ({ path: 'trabalhos/' + pad(i + 1) + '.webp', caption }));
-  return { loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, hand, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
+  const dur = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 : '') : m + ' min';
+  // ---------- ícones de linha (mesmo traço em toda a app) ----------
+  const IC = {
+    cam: '<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/>',
+    home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+    plus: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>',
+    list: '<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+    polish: '<path d="M9.5 3.5h5v4h-5z"/><path d="M8 7.5h8l1 3v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8z"/><path d="M9.5 14h5"/>',
+    euro: '<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5"/><path d="M5 10.5h8M5 13.5h8"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',
+    back: '<path d="M14.5 6 8.5 12l6 6"/>',
+    chev: '<path d="M9.5 6l6 6-6 6"/>',
+    ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+    out: '<path d="M14 4.5h4.5v15H14"/><path d="M10 8l-4 4 4 4M6 12h9"/>',
+    star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>'
+  };
+  const ic = (n, s = 20) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+  // ícone do serviço conforme o nome: dedo com unha amendoada + sinal (novas ✦, manutenção ↻, nail art pincel/decoração, pés, remoção, verniz)
+  const SVI = (() => {
+    const finger = '<path d="M3.6 23v-9.3a5.4 5.4 0 0 1 10.8 0V23"/><path d="M6.8 20.2h4.4" opacity=".45"/>';
+    const nail = art => '<path d="M9 2.2c-2 1.3-3.1 4-3.1 7v4.1a1.1 1.1 0 0 0 1.1 1.1h4a1.1 1.1 0 0 0 1.1-1.1V9.2c0-3-1.1-5.7-3.1-7z" fill="currentColor" fill-opacity=".2"/>' +
+      (art ? '<path d="M9 2.2c-1.4.9-2.4 2.5-2.8 4.4 1.8.8 3.8.8 5.6 0-.4-1.9-1.4-3.5-2.8-4.4z" fill="currentColor" stroke="none"/><circle cx="9" cy="10.2" r=".9" fill="currentColor" stroke="none"/>' : '');
+    const spark = '<path d="M19 2.4l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z" fill="currentColor" fill-opacity=".3"/><path d="M20.6 12.2v2.6M19.3 13.5h2.6"/>';
+    const refill = '<path d="M22.2 7.4a3.6 3.6 0 1 1-1.1-2.6"/><path d="M21.6 2.2v2.8h-2.8"/>';
+    const brush = '<path d="M22.4 2.4l-4.6 6"/><path d="M17.8 8.4c-1.2-.4-2.5.4-2.7 1.6l-.4 2 2-.4c1.2-.2 2-1.5 1.6-2.7"/>';
+    const minus = '<path d="M17 6.5h5.5"/>';
+    const foot = '<path d="M9.3 22.6c-2.6 0-3.9-2.1-3.6-4.6.3-2.4 1.5-4.1 1.5-6.9 0-2.6 1.4-4.4 3.5-4.4 2.4 0 3.4 2 3.2 4.6-.2 2.5-1.1 4.1-1.1 6.6 0 2.8-1.1 4.7-3.5 4.7z" fill="currentColor" fill-opacity=".2"/><ellipse cx="12.6" cy="3.6" rx="1.7" ry="1.9"/><circle cx="16" cy="5" r="1.3"/><circle cx="18.2" cy="7.4" r="1.1"/><circle cx="19.4" cy="10.2" r="1"/>';
+    const bottle = '<path d="M10 1.8h4v5h-4z"/><path d="M7.5 6.8h9l1 3.2v8.6a2.6 2.6 0 0 1-2.6 2.6H9.1a2.6 2.6 0 0 1-2.6-2.6V10z"/><path d="M7.6 11.4h8.8v7.2a1.2 1.2 0 0 1-1.2 1.2H8.8a1.2 1.2 0 0 1-1.2-1.2z" fill="currentColor" fill-opacity=".25" stroke="none"/>';
+    const wrap = d => `<svg class="ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    return name => {
+      const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const art = /nail ?art|decora|desenh|arte/.test(n);
+      if (/\bpes?\b|pedicur/.test(n)) return wrap(foot);
+      if (/remoc|retir/.test(n)) return wrap(finger + nail(false) + minus);
+      if (/manut|refor|preench|reparo/.test(n)) return wrap(finger + nail(art) + refill);
+      if (/nova|aplica|alonga|extens|constru/.test(n)) return wrap(finger + nail(art) + spark);
+      if (art) return wrap(finger + nail(true) + brush);
+      if (/verniz|gelinho|semi|esmalt/.test(n)) return wrap(bottle);
+      if (/gel|acril|unha/.test(n)) return wrap(finger + nail(false) + spark);
+      return wrap(bottle);
+    };
+  })();
+  // desenho de cada tipo de serviço (desenhos/s-*.webp), escolhido pelo nome; sem desenho próprio, usa o ícone de linha
+  const svcArt = name => {
+    const f = svcKind(name);
+    return f ? `<img src="desenhos/s-${f}.webp" alt="" width="96" height="96" decoding="async">` : SVI(name);
+  };
+  const isExtra = x => /nail art/i.test(x.name);
+  // serviços iguais em vários tamanhos (S, M, L, XL) aparecem num só cartão, com botões para o tamanho
+  const SZ = ['S', 'M', 'L', 'XL'], szOf = n => (String(n).match(/^(.*\S)\s+(S|M|L|XL)$/) || []).slice(1);
+  const famOf = x => szOf(x.name)[0] || null;
+  const famName = f => { const n = f.replace(/^aplica[çc][ãa]o( de)?\s+/i, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
+  // nome do serviço igual em todo o lado: "Aplicação Unhas de gel M" → "Unhas de gel · M"
+  const svcLabel = n => String(n || '').split(' + ').map(x => { const [f, z] = szOf(x.trim()); return f ? famName(f) + ' · ' + z : x; }).join(' + ');
+  const span_ = (l, f, t) => { const v = l.map(f), a = Math.min(...v), b = Math.max(...v); return a === b ? t(a) : t(a) + ' – ' + t(b); };
+  function svcCard(x, mode, sel, mul) {
+    const on = mode === 'pick' && sel.includes(x.id);
+    return `<div class="sc ${on ? 'sel' : ''}" ${mode === 'pick' ? `role="${mul ? 'checkbox' : 'radio'}" tabindex="0" aria-checked="${on}" data-svc="${x.id}"` : ''}>
+      <span class="sci">${svcArt(x.name)}</span>
+      <span class="scb"><b>${esc(x.name)}</b>${x.description ? `<small>${esc(x.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${dur(x.minutes)}</span></span>
+      <span class="scr2"><b class="price">${eur(x.price)}</b>${mode === 'pick' ? `<span class="radio" aria-hidden="true"></span>` : `<button type="button" class="pk sm" data-res="${x.id}">${isExtra(x) ? 'Extra' : 'Reservar'}</button>`}</span>
+    </div>`;
+  }
+  function famCard(f, l, mode, sel) {
+    const pick = mode === 'pick', on = pick && l.find(x => sel.includes(x.id)), d = on || l[0];
+    return `<div class="sc fam ${on ? 'sel' : ''}">
+      <span class="sci">${svcArt(f)}</span>
+      <span class="scb"><b>${esc(famName(f))}</b>${d.description ? `<small>${esc(d.description)}</small>` : ''}<span class="scm">${ic('clock', 15)} ${on ? dur(on.minutes) : span_(l, x => Number(x.minutes), dur)}</span></span>
+      ${on ? `<span class="scr2"><b class="price">${eur(on.price)}</b></span>` : ''}
+      <div class="szs" role="group" aria-label="Tamanho" style="--n:${l.length}">${l.map(x => `<button type="button" class="sz" ${pick ? `data-svc="${x.id}" aria-pressed="${sel.includes(x.id)}"` : `data-res="${x.id}"`}><b>${szOf(x.name)[1]}</b><span>${eur(x.price)}</span></button>`).join('')}</div>
+    </div>`;
+  }
+  // junta os tamanhos do mesmo serviço, pela ordem em que aparecem
+  function svcItems(l) {
+    const out = [];
+    l.forEach(x => { const f = famOf(x), o = f && out.find(y => y.f === f); if (o) o.l.push(x); else out.push({ f, l: [x] }); });
+    return out.map(o => { o.l.sort((a, b) => SZ.indexOf(szOf(a.name)[1]) - SZ.indexOf(szOf(b.name)[1])); return o; });
+  }
+  // serviços pela ordem dos grupos; usado no site das clientes e no "Marcar" do painel
+  const SVG_ = [['Verniz gel', /^verniz gel/i], ['Aplicação', /^(aplica|gel com|fibra|unhas)/i], ['Manutenção', /^manuten/i], ['Mãos', /m[ãa]os?(?![a-zà-ú])|manicur|cut[íi]cul/i], ['Pés', /pedicure|pés/i], ['Extras', /./]];
+  const svcGroups = list => {
+    const buckets = SVG_.map(() => []); list.forEach(x => buckets[SVG_.findIndex(g => g[1].test(x.name))].push(x));
+    return SVG_.map((g, i) => ({ i, g: g[0], l: buckets[i], it: svcItems(buckets[i]) })).filter(o => o.l.length);
+  };
+  const svcCards = (it, mode, sel, mul) => it.map(o => o.l.length > 1 ? famCard(o.f, o.l, mode, sel) : svcCard(o.l[0], mode, sel, mul)).join('');
+  return { ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups, svcCards, loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, hand, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
 })();

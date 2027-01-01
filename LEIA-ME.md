@@ -147,3 +147,9 @@ Serviços com "mãos", "manicure" ou "cutícula" no nome ficam no grupo "Mãos" 
 O nail art já não aparece na lista de serviços. Depois de escolher o serviço, a app pergunta "Queres nail art?" (`askNail()` no `index.html`). Não pergunta se a cliente só escolheu pedicure ou limpeza de mãos. Mostra todos os serviços ativos com "nail art" no nome.
 
 A limpeza de mãos só se pode juntar com pedicure (`maosOk()` no `index.html`).
+
+## Domicílio: valor por cliente
+Em Clientes → Ao domicílio, cada cliente autorizada pode ter a sua taxa de deslocação. Vazio usa a taxa normal; 0 é sem taxa. Base de dados: `supabase/domicilio-por-cliente.sql`. As marcações já feitas mantêm o valor.
+
+## Marcar no painel: igual ao site das clientes
+Três passos (Serviço, Dia e hora, Confirmar), com a escolha da cliente no início. Os cartões dos serviços estão em `common.js` e são usados pelas duas apps. Regras iguais: pergunta do nail art ao continuar e limpeza de mãos só com pedicure.
