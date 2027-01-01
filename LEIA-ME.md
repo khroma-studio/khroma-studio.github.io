@@ -142,3 +142,6 @@ No Início, cada fotografia só é carregada quando a cliente se aproxima dela (
 
 ## Grupo "Mãos"
 Serviços com "mãos", "manicure" ou "cutícula" no nome ficam no grupo "Mãos" (desenho `desenhos/s-maos.webp`). Os grupos estão em `svcInner()` no `index.html` e os desenhos em `svcKind()` no `common.js`.
+
+## Nail art perguntado depois
+O nail art já não aparece na lista de serviços. Depois de escolher o serviço, a app pergunta "Queres nail art?" (`askNail()` no `index.html`). Não pergunta se a cliente só escolheu pedicure. Mostra todos os serviços ativos com "nail art" no nome.

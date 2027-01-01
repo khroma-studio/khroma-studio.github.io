@@ -1244,3 +1244,11 @@ details.sg .sgb .sc{box-shadow:none}
 .tz dl{margin:16px 0 0}.tz dl div{display:flex;align-items:baseline;gap:12px;padding:11px 4px;border-top:1px solid #ececec}
 .tz dt{flex:none;width:34px;font:600 20px/1.2 var(--fd)}.tz dd{margin:0;font-size:15px;line-height:1.4}.tz dd b{display:block}.tz dd span{color:#555}
 details.inf .tzs{margin-top:12px}
+
+/* pergunta "Queres nail art?" */
+.nsh .shc{text-align:center}
+.nsh .nsi{display:grid;place-items:center;width:92px;height:92px;margin:2px auto 12px;border-radius:24px;background:#f1f1f1}.nsh .nsi img,.nsh .nsi svg{width:72px;height:72px}
+.nsh h3{margin:0 0 6px}.nsh p{margin:0 0 18px;color:#555}
+.nsh button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:10px 0 0}
+.nsh small{display:inline-flex;gap:5px;font-size:15px;font-weight:500;opacity:.85}.nsh small i{font-style:normal}
+@media(min-width:700px){.nsh{align-items:center}.nsh .shc{border-radius:26px}}

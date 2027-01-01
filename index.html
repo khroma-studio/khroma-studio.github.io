@@ -316,6 +316,19 @@ function entryBox(intro) {
   </div>`;
 }
 const isExtra = x => /nail art/i.test(x.name), onlyExtras = ids => ids.length && ids.every(i => { const v = svcById(i); return v && isExtra(v); });
+// "Queres nail art?": aparece antes de escolher o dia, em todos os serviços menos pedicure
+function askNail(next) {
+  const ex = multi() && !ui.move ? info.services.filter(isExtra) : [], l = ui.svcs.map(svcById).filter(Boolean), key = ui.svcs.join();
+  if (!ex.length || ui.svcs.length >= MAXS || l.some(isExtra) || ui.nailNo === key || l.every(x => svcKind(x.name) === 'pes')) return next();
+  const d = document.createElement('div'), back = document.activeElement; d.className = 'sheet nsh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'nshT');
+  d.innerHTML = `<div class="shc"><span class="nsi">${svcArt('Nail art')}</span><h3 id="nshT">Queres nail art?</h3><p>Uma decoração personalizada nas tuas unhas.</p>
+    ${ex.map(x => `<button type="button" class="pk big" data-n="${x.id}"><span>${ex.length > 1 ? esc(x.name) : 'Sim, quero'}</span><small><i>+</i><span>${eur(x.price)}</span><i>·</i><span>${dur(x.minutes)}</span></small></button>`).join('')}
+    <button type="button" class="alt big" data-n="0">Não, obrigada</button></div>`;
+  const esc2 = e => { if (e.key === 'Escape') close(); if (e.key === 'Tab') { const b = [...d.querySelectorAll('button')], i = b.indexOf(document.activeElement); e.preventDefault(); b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus(); } };
+  const close = () => { d.remove(); document.removeEventListener('keydown', esc2); if (back && back.isConnected) back.focus(); };
+  d.onclick = e => { const b = e.target.closest('[data-n]'); if (e.target === d) return close(); if (!b) return; if (+b.dataset.n) { ui.svcs = ui.svcs.concat(+b.dataset.n); ui.start = null; } else ui.nailNo = key; close(); next(); };
+  document.addEventListener('keydown', esc2); document.body.appendChild(d); d.querySelector('button').focus({ preventScroll: true });
+}
 function svcCard(x, mode) {
   const on = mode === 'pick' && ui.svcs.includes(x.id);
   return `<div class="sc ${on ? 'sel' : ''}" ${mode === 'pick' ? `role="${multi() ? 'checkbox' : 'radio'}" tabindex="0" aria-checked="${on}" data-svc="${x.id}"` : ''}>
@@ -348,7 +361,8 @@ function svcItems(l) {
 }
 function svcInner(mode) {
   const G = [['Verniz gel', /^verniz gel/i], ['Aplicação', /^(aplica|gel com|fibra|unhas)/i], ['Manutenção', /^manuten/i], ['Mãos', /m[ãa]os?(?![a-zà-ú])|manicur|cut[íi]cul/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
-  info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
+  // nail art: não aparece na lista; é perguntado depois de escolher o serviço (askNail). Se já foi escolhido, fica à vista para se poder tirar
+  info.services.filter(x => !isExtra(x) || (mode === 'pick' && ui.svcs.includes(x.id))).forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
   return G.map((g, i) => {
     const l = buckets[i]; if (!l.length) return '';
     const it = svcItems(l), cards = it.map(o => o.l.length > 1 ? famCard(o.f, o.l, mode) : svcCard(o.l[0], mode)).join('');
@@ -749,9 +763,9 @@ function revealOnScroll() {
 
 function bind(who) {
   const c = $('cli');
-  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; const ex = onlyExtras(ui.svcs); if (ex) toast('O nail art é um extra: junta-o a outro serviço.'); go('marcar', { step: ex ? 1 : 2 }); });
+  c.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.svcs = [+b.dataset.res]; ui.start = null; const ex = onlyExtras(ui.svcs); if (ex) toast('O nail art é um extra: junta-o a outro serviço.'); ex ? go('marcar', { step: 1 }) : askNail(() => go('marcar', { step: 2 })); });
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const t = b.dataset.go; if (t === 'marcar') { ui.done = null; if (!ui.move) ui.step = ui.step || 1; } if (t !== 'marcar') ui.done = null; go(t); });
-  c.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.home = false; ui.svcs = b.dataset.rep.split(',').map(Number); ui.start = null; go('marcar', { step: 2 }); });
+  c.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { ui.move = null; ui.done = null; ui.home = false; ui.svcs = b.dataset.rep.split(',').map(Number); ui.start = null; askNail(() => go('marcar', { step: 2 })); });
   c.querySelectorAll('[data-story]').forEach(b => b.onclick = async () => { b.disabled = true; try { await story(b.dataset.story); } catch (e) { toast('Não foi possível criar a imagem. Tenta outra vez.'); } b.disabled = false; });
   // promo: roda sozinha
   clearInterval(window.__promoT);
@@ -763,7 +777,7 @@ function bind(who) {
   if ($('svc')) $('svc').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.svc) { e.preventDefault(); e.target.click(); } };
   if ($('hmS')) $('hmS').onclick = () => { ui.home = false; ui.start = null; render(); };
   if ($('hmH')) $('hmH').onclick = () => { ui.home = true; ui.start = null; render(); };
-  if ($('next1')) $('next1').onclick = () => onlyExtras(ui.svcs) ? toast('O nail art é um extra: escolhe também outro serviço.') : go('marcar', { step: 2 });
+  if ($('next1')) $('next1').onclick = () => onlyExtras(ui.svcs) ? toast('O nail art é um extra: escolhe também outro serviço.') : askNail(() => go('marcar', { step: 2 }));
   if ($('chSvc')) $('chSvc').onclick = () => { if (!ui.move) go('marcar', { step: 1 }); };
   if ($('tgMonth')) $('tgMonth').onclick = () => { ui.showMonth = !ui.showMonth; ui.ym = ymOf(ui.day); render(); };
   if ($('strip')) { $('strip').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) { ui.day = b.dataset.day; ui.dayAuto = false; ui.start = null; render(); } }; const sel = $('strip').querySelector('.sel'); if (sel) $('strip').scrollLeft = sel.offsetLeft - $('strip').clientWidth / 2 + sel.clientWidth / 2; }
@@ -868,7 +882,7 @@ async function book() {
   await ideaAfter(bid); setLast(); ui.start = null; await refresh(); finishDone();
 }
 // depois de marcar: ecrã de sucesso com o visto animado
-function finishDone() { drop(); ui.svcs = []; ui.home = false; // a próxima marcação começa do zero
+function finishDone() { drop(); ui.svcs = []; ui.nailNo = null; ui.home = false; // a próxima marcação começa do zero
   const l = ui.last, b = me && (me.bookings || []).find(x => x.day === l.day && x.start_min === l.start);
   ui.done = { ...l, status: b ? b.status : 'marcada', price: b ? b.price : 0 }; ui.step = 1; go('marcar');
 }
