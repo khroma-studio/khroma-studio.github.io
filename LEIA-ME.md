@@ -139,3 +139,6 @@ No Início da app das clientes (caixa "Tamanhos") e em "Que tamanho escolher?": 
 
 ## Fotografias da galeria mais leves
 No Início, cada fotografia só é carregada quando a cliente se aproxima dela (`galLazy()` no `index.html`).
+
+## Grupo "Mãos"
+Serviços com "mãos", "manicure" ou "cutícula" no nome ficam no grupo "Mãos" (desenho `desenhos/s-maos.webp`). Os grupos estão em `svcInner()` no `index.html` e os desenhos em `svcKind()` no `common.js`.

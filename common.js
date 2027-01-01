@@ -154,7 +154,7 @@ window.U = (() => {
   // tipo de serviço pelo nome (escolhe o desenho desenhos/s-*.webp); '' = sem desenho próprio
   const svcKind = name => {
     const n = String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    return /remoc|retir/.test(n) ? '' : /\bpes?\b|pedicur/.test(n) ? 'pes' : /manut|refor|preench|reparo/.test(n) ? 'manutencao' : /nail ?art|decora|desenh/.test(n) ? 'nailart' : /fibra/.test(n) ? 'fibra' : /verniz|gelinho|semi|esmalt/.test(n) ? 'verniz' : /gel|acril|unha|aplica/.test(n) ? 'gel' : '';
+    return /remoc|retir/.test(n) ? '' : /\bpes?\b|pedicur/.test(n) ? 'pes' : /\bmaos?\b|manicur|cuticul/.test(n) && !/gel|verniz|esmalt/.test(n) ? 'maos' : /manut|refor|preench|reparo/.test(n) ? 'manutencao' : /nail ?art|decora|desenh/.test(n) ? 'nailart' : /fibra/.test(n) ? 'fibra' : /verniz|gelinho|semi|esmalt/.test(n) ? 'verniz' : /gel|acril|unha|aplica/.test(n) ? 'gel' : '';
   };
   // trabalhos do estúdio que vêm com o site: aparecem enquanto a galeria do painel estiver vazia
   const TRAB = ['Preto com relevo', 'Traços a preto e branco', 'Bordô clássico', 'Viagem a Itália', 'País das Maravilhas', 'Azul com relevo', 'Estrelas e brilhantes', 'Bordô e dourado', 'Ondas em preto e dourado', 'Francesa com flor', 'Natal', 'Azul e prata', 'Traços a preto e branco', 'Estrelas e brilhantes', 'Viagem a Itália', 'Natal'].map((caption, i) => ({ path: 'trabalhos/' + pad(i + 1) + '.webp', caption }));

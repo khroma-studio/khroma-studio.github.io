@@ -347,14 +347,14 @@ function svcItems(l) {
   return out.map(o => { o.l.sort((a, b) => SZ.indexOf(szOf(a.name)[1]) - SZ.indexOf(szOf(b.name)[1])); return o; });
 }
 function svcInner(mode) {
-  const G = [['Verniz gel', /^verniz gel/i], ['Aplicação', /^(aplica|gel com|fibra|unhas)/i], ['Manutenção', /^manuten/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
+  const G = [['Verniz gel', /^verniz gel/i], ['Aplicação', /^(aplica|gel com|fibra|unhas)/i], ['Manutenção', /^manuten/i], ['Mãos', /m[ãa]os?(?![a-zà-ú])|manicur|cut[íi]cul/i], ['Pés', /pedicure|pés/i], ['Extras', /./]], buckets = G.map(() => []);
   info.services.forEach(x => buckets[G.findIndex(g => g[1].test(x.name))].push(x));
   return G.map((g, i) => {
     const l = buckets[i]; if (!l.length) return '';
     const it = svcItems(l), cards = it.map(o => o.l.length > 1 ? famCard(o.f, o.l, mode) : svcCard(o.l[0], mode)).join('');
     if (mode === 'pick') return cards; // a marcar: tudo à vista, sem abrir e fechar
     const k = 'gh' + i, op = ui.dopen && ui.dopen[k];
-    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><i class="sgi">${svcArt(['Verniz gel', 'Unhas de gel', 'Manutenção', 'Pedicure', 'Nail art'][i])}</i><b>${g[0]}</b><span>${it.length} ${it.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}</span></summary><div class="sgb">${cards}</div></details>`;
+    return `<details class="sg" data-k="${k}"${op ? ' open' : ''}><summary><i class="sgi">${svcArt(['Verniz gel', 'Unhas de gel', 'Manutenção', 'Limpeza de mãos', 'Pedicure', 'Nail art'][i])}</i><b>${g[0]}</b><span>${it.length} ${it.length > 1 ? 'opções' : 'opção'} · desde ${eur(Math.min(...l.map(x => Number(x.price))))}</span></summary><div class="sgb">${cards}</div></details>`;
   }).join('');
 }
 const dop = k => ui.dopen && ui.dopen[k] ? ' open' : '';
