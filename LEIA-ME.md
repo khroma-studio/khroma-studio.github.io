@@ -159,3 +159,4 @@ Três passos (Serviço, Dia e hora, Confirmar), com a escolha da cliente no iní
 - Horário: uma linha por dia, que abre ao tocar. As outras caixas abrem ao tocar no título.
 - Clientes: separadores Clientes, Ao domicílio e Bloqueadas; tocar numa cliente mostra o contacto, os carimbos, a ficha e o resto.
 - Depois de marcar no painel, o aviso e o botão do WhatsApp aparecem no topo.
+- Horas bloqueadas: aparecem na agenda (Horas, Dia, Semana e folha de imprimir) como um bloco "Bloqueado", com o motivo; tocar mostra o botão Desbloquear.

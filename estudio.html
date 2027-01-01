@@ -500,15 +500,16 @@ function render() {
       ${dep ? `<p class="dep">Reservado até pagar a caução de <b>${eur(b.price)}</b>.</p><div class="a"><button class="gr" data-dep="${b.id}">Caução paga ✓</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button></div>` : ''}
       ${done || dep ? '' : `<div class="a">${disc ? `<button class="pk" data-done="${b.id}">Concluir com -${bPct(b)}%</button>` : `<button class="gr" data-done="${b.id}">Concluir +1 carimbo</button>`}<button class="alt" data-miss="${b.id}">Faltou</button><button class="alt" data-mv="${b.id}">Mudar hora</button><button class="alt" data-del="${b.id}">Cancelar</button>${confBtn(b, '💬 WhatsApp')}</div>`}
     </div></div>`; };
-  $('agenda').innerHTML = list.length ? list.map(bkCard).join('') + wlDay(ui.agDay) : '<p class="muted">Sem marcações neste dia.</p>' + wlDay(ui.agDay);
-  $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
+  const ks = slotsBlk.filter(k => k.day === ui.agDay); // horas bloqueadas: aparecem na agenda como uma marcação
+  $('agenda').innerHTML = (list.length ? '' : '<p class="muted">Sem marcações neste dia.</p>') + [...list.map(b => [b.start_min, bkCard(b)]), ...ks.map(k => [k.start_min, blkCard(k)])].sort((a, b) => a[0] - b[0]).map(x => x[1]).join('') + wlDay(ui.agDay);
   if (ui.view === 'hor') {
     // vista por horas: o dia inteiro numa grelha, cada marcação é um bloco com o tamanho do serviço
     const w = hoursFor(set, ui.agDay), ob = (w && !w.x ? w.o : set.open_min) || 540, cb = (w && !w.x ? w.c : set.close_min) || 1200;
     const ls = (w && !w.x ? w.ls : set.lunch_start) || 0, le = (w && !w.x ? w.le : set.lunch_end) || 0;
     const end = b => b.home ? b.end_min - (b.pre_min || 0) : Math.min(b.end_min, b.start_min + bsv(b).minutes);
-    const o = Math.floor(Math.min(ob, ...list.map(b => b.start_min)) / 60) * 60, e = Math.ceil(Math.max(cb, ...list.map(end)) / 60) * 60, K = 1.25;
-    if (!list.some(b => b.id === ui.sel)) ui.sel = null;
+    const kout = ks.filter(k => k.end_min <= ob || k.start_min >= cb); // bloqueio todo fora do horário: a grelha estica para o mostrar
+    const o = Math.floor(Math.min(ob, ...list.map(b => b.start_min), ...kout.map(k => k.start_min)) / 60) * 60, e = Math.ceil(Math.max(cb, ...list.map(end), ...kout.map(k => k.end_min)) / 60) * 60, K = 1.25;
+    if (!list.some(b => b.id === ui.sel) && !ks.some(k => 'k' + k.id === ui.sel)) ui.sel = null;
     const dur = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + pad2(m % 60) : '') : m + ' min'), pad2 = n => String(n).padStart(2, '0');
     const y = m => (m - o) * K;
     const lines = []; for (let m = o; m <= e; m += 60) { lines.push(`<div class="hl" style="top:${y(m)}px"><span>${hm(m)}</span></div>`); if (m < e) lines.push(`<div class="hl half" style="top:${y(m + 30)}px"></div>`); }
@@ -518,26 +519,28 @@ function render() {
     if (cb < e) shade += `<div class="hx" style="top:${y(cb)}px;height:${y(e) - y(cb)}px"></div>`;
     if (le > ls) shade += `<div class="hx lunch" style="top:${y(ls)}px;height:${y(le) - y(ls)}px"><span>Almoço</span></div>`;
     // tempo livre entre marcações
-    const busy = list.map(b => [b.start_min, end(b)]), gaps = []; let cur = ob;
+    const busy = [...list.map(b => [b.start_min, end(b)]), ...ks.filter(k => !kout.includes(k)).map(k => [k.start_min, k.end_min])].sort((a, b) => a[0] - b[0]), gaps = []; let cur = ob;
     busy.forEach(([s0, e0]) => { if (s0 - cur >= 45) gaps.push([cur, s0]); cur = Math.max(cur, e0); }); if (cb - cur >= 45) gaps.push([cur, cb]);
     const free = gaps.map(([g0, g1]) => `<button type="button" class="hf" data-gap="${g0}" aria-label="Marcar às ${hm(g0)}" style="top:${y(g0)}px;height:${y(g1) - y(g0)}px"><span>livre · ${dur(g1 - g0)}${ui.agDay >= t && !closed[ui.agDay] ? ' · marcar' : ''}</span></button>`).join('');
     // linha da hora de agora
     const nw = new Date(), nm = nw.getHours() * 60 + nw.getMinutes(), now = ui.agDay === t && nm >= o && nm <= e ? `<div class="hnow" style="top:${y(nm)}px"><i></i></div>` : '';
-    const blocks = list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(40, (en - b.start_min) * K - 4), tall = h >= 78, st = b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · concluída ✓' : '';
+    const kblocks = ks.map(k => { const a = Math.max(o, k.start_min), z = Math.min(e, k.end_min), h = Math.max(40, (z - a) * K - 4), id = 'k' + k.id;
+      return `<button type="button" class="hb blq ${h < 64 ? 'sm' : ''} ${ui.sel === id ? 'sel' : ''}" data-sel="${id}" style="top:${y(a) + 2}px;height:${h}px"><em>${hm(k.start_min)}–${hm(k.end_min)}</em><b>Bloqueado</b>${k.reason ? `<span>${esc(k.reason)}</span>` : ''}</button>`; }).join('');
+    const blocks = kblocks + list.map(b => { const c = cli(b.client_id), s = bsv(b), en = end(b), h = Math.max(40, (en - b.start_min) * K - 4), tall = h >= 78, st = b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · concluída ✓' : '';
       return `<button type="button" class="hb ${h < 64 ? 'sm' : ''} ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'} ${ui.sel === b.id ? 'sel' : ''}" data-sel="${b.id}" style="top:${y(b.start_min) + 2}px;height:${h}px"><em>${hm(b.start_min)}–${hm(en)}</em><b>${b.home ? '🏠 ' : ''}${esc(fullName(c))}${c.allergies ? ' <u>⚠</u>' : ''}${ideaSet.has(b.id) ? ' <u class="idm" title="Tem foto da ideia">📷</u>' : ''}</b><span>${esc(s.name)}${st}</span>${tall && live(b) && (b.discount || c.stamps >= N - 1) ? `<small>6.ª visita -${bPct(b)}%</small>` : ''}<i class="hbp">${svcPics(s.list)}</i></button>`; }).join('');
     const used = list.filter(live).reduce((a, b) => a + (end(b) - b.start_min), 0), open = Math.max(0, cb - ob - Math.max(0, le - ls));
-    const chips = `<div class="hsum"><span><b>${list.length}</b> marcaç${list.length === 1 ? 'ão' : 'ões'}</span><span><b>${dur(used)}</b> ocupadas</span><span><b>${dur(Math.max(0, open - used))}</b> livres</span></div>`;
-    const pick = list.find(b => b.id === ui.sel);
+    let kmin = 0; for (let m = ob; m < cb; m += 5) if (!(m >= ls && m < le) && ks.some(k => m >= k.start_min && m < k.end_min) && !list.some(b => live(b) && m >= b.start_min && m < end(b))) kmin += 5;
+    const chips = `<div class="hsum"><span><b>${list.length}</b> marcaç${list.length === 1 ? 'ão' : 'ões'}</span><span><b>${dur(used)}</b> ocupadas</span>${kmin ? `<span><b>${dur(kmin)}</b> bloqueadas</span>` : ''}<span><b>${dur(Math.max(0, open - used - kmin))}</b> livres</span></div>`;
+    const pick = list.find(b => b.id === ui.sel), kpick = ks.find(k => 'k' + k.id === ui.sel);
     $('agenda').innerHTML = chips + `<div class="hgw"><div class="hg" style="height:${y(e)}px">${lines.join('')}${shade}${free}${now}${blocks}</div></div>` + (list.length ? '' : '<p class="muted">Sem marcações neste dia.</p>')
-      + (pick ? `<div class="hpick" role="dialog" aria-label="Marcação escolhida"><button type="button" class="hpx" data-sel="${pick.id}" aria-label="Fechar">✕</button>${bkCard(pick)}</div>` : list.length ? '<p class="muted" style="margin:12px 0 0;text-align:center">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
-    $('agenda').innerHTML = blkDay(ui.agDay) + $('agenda').innerHTML;
+      + (pick ? `<div class="hpick" role="dialog" aria-label="Marcação escolhida"><button type="button" class="hpx" data-sel="${pick.id}" aria-label="Fechar">✕</button>${bkCard(pick)}</div>` : kpick ? `<div class="hpick" role="dialog" aria-label="Horas bloqueadas"><button type="button" class="hpx" data-sel="k${kpick.id}" aria-label="Fechar">✕</button>${blkCard(kpick)}</div>` : list.length ? '<p class="muted" style="margin:12px 0 0;text-align:center">Toca numa marcação para ver os detalhes e os botões.</p>' : '') + wlDay(ui.agDay);
   }
   if (ui.view === 'sem') {
     const mon = addD(parse(ui.agDay), -((parse(ui.agDay).getDay() + 6) % 7)), sun = iso(addD(mon, 6)), days = [0, 1, 2, 3, 4, 5].map(i => iso(addD(mon, i))).concat(dayOpen(set, sun) || bookings.some(b => b.day === sun && active(b)) ? [sun] : []);
     $('agDay').textContent = 'SEMANA ' + nice(days[0]).toUpperCase().replace(/^\S+ /, '') + ' – ' + nice(days[days.length - 1]).toUpperCase().replace(/^\S+ /, '');
     $('agenda').innerHTML = `<div class="row" style="justify-content:space-between;margin:6px 0 8px"><button class="alt" data-wk="-7" style="min-height:36px;font-size:13px">‹ Semana anterior</button><button class="alt" data-wk="7" style="min-height:36px;font-size:13px">Semana seguinte ›</button></div>
     <div class="wk${days.length > 6 ? ' d7' : ''}">${days.map(d => { const l = bookings.filter(b => b.day === d && active(b)).sort((a, b) => a.start_min - b.start_min);
-      return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${l.map(b => { const c = cli(b.client_id), s = bsv(b);
+      return `<div class="wd ${d === t ? 'hoje' : ''}"><h4><span>${esc(nice(d))}</span><span>${closed[d] ? '🔒' : l.length || ''}</span></h4>${closed[d] ? `<p class="muted" style="font-size:13px;margin:0">${esc(closed[d])}</p>` : ''}${[...l, ...slotsBlk.filter(k => k.day === d).map(k => ({ ...k, blq: 1 }))].sort((a, b) => a.start_min - b.start_min).map(b => { if (b.blq) return `<button class="wb blq" data-wday="${d}"><b>${hm(b.start_min)}–${hm(b.end_min)}</b> <span>Bloqueado</span>${b.reason ? `<br><span class="muted">${esc(b.reason)}</span>` : ''}</button>`; const c = cli(b.client_id), s = bsv(b);
         return `<button class="wb ${b.status === 'caucao' ? 'dep' : live(b) ? '' : 'off'}" data-wday="${d}"><b>${hm(b.start_min)}</b> ${b.home ? '🏠 ' : ''}${esc(nome(c.first_name))} ${c.allergies ? '⚠' : ''}<br><span class="muted">${esc(s.name)}${b.status === 'caucao' ? ' · caução' : b.status === 'faltou' ? ' · faltou' : b.status === 'concluida' ? ' · ✓' : ''}</span></button>`; }).join('')}</div>`; }).join('')}</div>`;
   }
 
@@ -1294,8 +1297,9 @@ $('loginF').onsubmit = async e => {
 $('agPrint').onclick = () => {
   const d = ui.agDay, list = bookings.filter(b => b.day === d && b.status !== 'cancelada').sort((a, b) => a.start_min - b.start_min);
   const total = list.filter(b => b.status !== 'faltou').reduce((t, b) => t + Number(b.price || 0), 0);
+  const kp = slotsBlk.filter(k => k.day === d);
   const st = b => b.status === 'concluida' ? 'Concluída' : b.status === 'faltou' ? 'Faltou' : b.status === 'caucao' ? 'Aguarda caução' : '';
-  $('printSheet').innerHTML = `<h1>${esc(set.name)}</h1><h2>Agenda de ${esc(longDay(d))}</h2>` + (list.length ? `<table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviços</th><th>Notas</th><th>€</th></tr></thead><tbody>${list.map(b => { const c = cli(b.client_id), s = bsv(b);
+  $('printSheet').innerHTML = `<h1>${esc(set.name)}</h1><h2>Agenda de ${esc(longDay(d))}</h2>` + (list.length || kp.length ? `<table><thead><tr><th>Hora</th><th>Cliente</th><th>Serviços</th><th>Notas</th><th>€</th></tr></thead><tbody>${[...list, ...kp.map(k => ({ ...k, blq: 1 }))].sort((a, b) => a.start_min - b.start_min).map(b => { if (b.blq) return `<tr><td class="h">${hm(b.start_min)}–${hm(b.end_min)}</td><td><b>Bloqueado</b></td><td></td><td>${esc(b.reason || '')}</td><td></td></tr>`; const c = cli(b.client_id), s = bsv(b);
     const notas = [b.home ? '🏠 Domicílio: ' + (c.address || 'sem morada') + ' (sai às ' + hm(b.start_min - (b.pre_min || 0)) + ')' : '', c.allergies ? '⚠ Alergias: ' + c.allergies : '', c.prefs || '', c.notes || '', b.discount || c.stamps >= N - 1 ? `6.ª visita: -${bPct(b)}%` : b.ref_pct ? `Trouxe uma amiga: -${b.ref_pct}%` : '', st(b)].filter(Boolean);
     return `<tr><td class="h">${hm(b.start_min)}–${hm(Math.min(b.end_min, b.start_min + s.minutes))}</td><td><b>${esc(fullName(c))}</b><br>+${esc(c.phone)}</td><td>${esc(s.name)}</td><td>${notas.map(esc).join('<br>')}</td><td class="r">${eur(b.price)}</td></tr>`; }).join('')}</tbody></table><p class="tot"><b>${list.length}</b> marcaç${list.length > 1 ? 'ões' : 'ão'} · total previsto <b>${eur(total)}</b></p>` : '<p>Sem marcações neste dia.</p>');
   window.print();
@@ -1363,8 +1367,8 @@ function readWeek() {
 }
 
 // ---------- Bloquear horas ----------
-function blkDay(d) {
-  return slotsBlk.filter(k => k.day === d).map(k => `<div class="bk"><div class="t">${hm(k.start_min)}</div><div><b>🚫 Horas bloqueadas</b> <span class="muted">· ${hm(k.start_min)}–${hm(k.end_min)}${k.reason ? ' · ' + esc(k.reason) : ''}</span><div class="a"><button class="alt" data-ksd="${k.id}">Desbloquear</button></div></div></div>`).join('');
+function blkCard(k) {
+  return `<div class="bk blqc"><div class="t">${hm(k.start_min)}</div><div><b>Bloqueado</b> <span class="muted">· ${hm(k.start_min)}–${hm(k.end_min)}</span>${k.reason ? `<br><span class="muted">${esc(k.reason)}</span>` : ''}<div class="a"><button class="alt" data-ksd="${k.id}">Desbloquear</button></div></div></div>`;
 }
 function renderBlkList() {
   const el = $('kList'); if (!el) return; $('slotBoxN').textContent = slotsBlk.length || '';
