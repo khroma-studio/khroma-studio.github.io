@@ -83,6 +83,8 @@
           <label for="xP">Contacto (WhatsApp) <span class="muted">· contacto ou email, pelo menos um</span></label><input id="xP" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: 912 345 678">
           <label for="xE">Email <span class="muted">· opcional se tiver contacto</span></label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
         </div>
+        <div id="nLgL" hidden><p class="lbl" id="nLgT">Língua dos emails da cliente</p>
+          <div class="segm" id="nLg" role="group" aria-labelledby="nLgT" style="margin:0"><button type="button" data-lg="pt" aria-pressed="true">Português</button><button type="button" data-lg="en" aria-pressed="false" lang="en">English</button><button type="button" data-lg="es" aria-pressed="false" lang="es">Español</button></div></div>
         <h2 class="sth" id="nSl" style="margin-top:28px">Que serviços quer?</h2>
         <div class="segm" id="nHomeL" role="group" aria-label="Onde" style="margin:0 0 12px" hidden><button type="button" id="nHmS" aria-pressed="true">No estúdio</button><button type="button" id="nHome" aria-pressed="false"></button></div>
         <p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até 4).</p>
@@ -667,7 +669,7 @@ function renderClients() {
       ${!on ? '' : `<div class="clb">
         ${c.phone ? `<div class="fidr"><span>Contacto</span><b>+${esc(c.phone)}</b></div>` : ''}<div class="fidr"><span>Email</span>${c.email ? `<b>${esc(c.email)}</b>` : '<span class="tag">SEM EMAIL</span>'}</div>
         <div class="fidr"><span>Última visita</span><b>${c.last_visit ? nice(c.last_visit) : 'ainda sem visitas'}</b></div>
-        ${c.lang && c.lang !== 'pt' ? `<div class="fidr"><span>Língua da app</span><b>${c.lang.toUpperCase()}</b></div>` : ''}${byRef(c) ? `<div class="fidr"><span>Recomendada por</span><b>${esc(fullName(byRef(c)))}</b></div>` : ''}
+        ${c.lang && c.lang !== 'pt' ? `<div class="fidr"><span>Língua dos emails</span><b>${c.lang.toUpperCase()}</b></div>` : ''}${byRef(c) ? `<div class="fidr"><span>Recomendada por</span><b>${esc(fullName(byRef(c)))}</b></div>` : ''}
         <div class="fidr"><span>Carimbos</span><span class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><b>${c.stamps}/${N}</b><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button></span></div>
         ${G ? `<div class="fidr"><span>Visitas para o brinde</span><b>🎁 ${(gifts[c.id] || 0) % G}/${G}</b></div>` : ''}
         <div class="cact"><button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button><button type="button" class="alt delc" data-more="${c.id}" aria-expanded="${ui.more === c.id}">${ui.more === c.id ? 'Menos' : 'Mais'}</button>${ui.more === c.id ? `<div class="cmais">${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc apg" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>` : ''}</div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`}</div>`; }).join('')
@@ -1127,12 +1129,20 @@ function homeSel() {
   $('nHome').textContent = can ? '🏠 Ao domicílio' + (feeOf(c) ? ' · +' + eur(feeOf(c)) : '') : '';
   return bk.home;
 }
+// língua dos emails desta cliente: a que já tem na ficha, ou a que se escolher aqui (só vale para ela)
+const LGN = { pt: 'Português', en: 'English', es: 'Español' }, lgKey = () => bk.mode + (bk.mode === 'old' ? $('nC').value : '');
+const bkPickedLang = () => bk.lang && bk.lang.k === lgKey() ? bk.lang.v : null;
+const bkLang = () => { const c = bkCli(); return bkPickedLang() || (c && c.lang) || 'pt'; };
+const langOn = () => !clients.length || 'lang' in clients[0];
+$('nLg').onclick = e => { const b = e.target.closest('[data-lg]'); if (b) { bk.lang = { k: lgKey(), v: b.dataset.lg }; info(); } };
 const lab = n => svcLabel(n).split(' + ').map(x => x.split(' · ').map(y => `<span>${esc(y)}</span>`).join(' · ')).join(' + '); // cada nome à parte, para se traduzir
 // passos, resumo por baixo dos serviços e recibo final
 function info() {
   ['Serviço', 'Dia e hora', 'Confirmar'].forEach((t, i) => { $('mk' + (i + 1)).hidden = bk.step !== i + 1; });
   $('mkS').innerHTML = ['Serviço', 'Dia e hora', 'Confirmar'].map((t, i) => `<div class="stp ${bk.step === i + 1 ? 'on' : bk.step > i + 1 ? 'done' : ''}"><i>${bk.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>');
   const s = bsel(), c = bkCli(), home = homeSel(), fee = home ? feeOf(c) : 0, who = c ? fullName(c) : bk.mode === 'new' ? nome($('xF').value.trim()) + ' ' + nome($('xL').value.trim()) : '';
+  $('nLgL').hidden = !langOn() || (bk.mode === 'old' && !c);
+  $('nLg').querySelectorAll('[data-lg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lg === bkLang()));
   const disc = c && c.stamps >= N - 1 && !upcoming(c.id).length, p1 = disc ? 0 : PP(c), am = !disc && !p1 && c && c.ref_credits, tot = (disc ? lessPct(s.price, PCT()) : p1 ? lessPct(s.price, p1) : am ? lessPct(s.price, RP()) : s.price) + fee;
   const old = disc || p1 || am ? `<s class="muted">${eur(s.price + fee)}</s> ` : '';
   $('nSum').innerHTML = (bk.want ? `<p class="svsum"><span>Hora escolhida na agenda:</span> <b>${nice(bk.want.day)}, ${hm(bk.want.h)}</b></p>` : '')
@@ -1142,7 +1152,7 @@ function info() {
   $('mkChip').innerHTML = `${SVI(s.list[0].name).replace('width="28" height="28"', 'width="20" height="20"')} <span><span>${esc(who)}</span> · <span>${lab(s.name)}</span> · ${dur(s.minutes)}${home ? ' · 🏠 <span>ao domicílio</span>' : ''}</span> <u>mudar</u>`;
   const row = (i, k, v, x) => `<div class="rr${x || ''}">${ic(i)}<span>${k}</span><b>${v}</b></div>`;
   $('nInfo').innerHTML = bk.h === null ? '' : row('card', 'Cliente', esc(who)) + row('polish', bk.svcs.length > 1 ? 'Serviços' : 'Serviço', lab(s.name)) + row('cal', 'Dia', esc(longDay($('nD').value))) + row('clock', 'Hora', `${hm(bk.h)} – ${hm(bk.h + s.minutes)}`)
-    + (home ? row('home', 'Local', `<span>Ao domicílio</span>${fee ? ' · <span>deslocação</span> ' + eur(fee) : ''}${c.address ? `<br><small class="muted">${esc(c.address)}</small>` : ''}`) : '') + row('euro', 'Total', old + eur(tot), ' tot')
+    + (home ? row('home', 'Local', `<span>Ao domicílio</span>${fee ? ' · <span>deslocação</span> ' + eur(fee) : ''}${c.address ? `<br><small class="muted">${esc(c.address)}</small>` : ''}`) : '') + (langOn() && (c ? c.email : $('xE').value.trim()) ? row('globe', 'Email em', `<span lang="${bkLang()}">${LGN[bkLang()]}</span>`) : '') + row('euro', 'Total', old + eur(tot), ' tot')
     + (disc ? `<p class="pol">${ic('info', 16)} <span>6.ª visita:</span> -${PCT()}%</p>` : p1 ? `<p class="pol">${ic('info', 16)} <span>1.ª visita:</span> -${p1}%</p>` : am ? `<p class="pol">${ic('info', 16)} <span>Trouxe uma amiga:</span> -${RP()}%</p>` : '');
 }
 function setMode(m) {
@@ -1208,7 +1218,7 @@ $('nB').onclick = async () => {
   if (bk.mode === 'old' && !$('nC').value) return toast('Escolhe a cliente');
   if (!bk.svcs.length) return toast('Escolhe pelo menos um serviço');
   if (h === null) return toast('Escolhe uma hora livre');
-  let c;
+  let c; const lg = langOn() ? bkPickedLang() : null;
   if (bk.mode === 'old') {
     if (!$('nC').value) return toast('Escolhe a cliente');
     c = cli($('nC').value);
@@ -1217,13 +1227,15 @@ $('nB').onclick = async () => {
     const { f, l, ph, em } = x;
     c = (em && clients.find(x => x.email.toLowerCase() === em)) || (ph && clients.find(x => x.phone === ph));
     if (!c) {
-      const r = await db.from('clients').insert({ first_name: f, last_name: l, phone: ph || null, email: em || null }).select().single();
+      const r = await db.from('clients').insert({ first_name: f, last_name: l, phone: ph || null, email: em || null, ...(lg ? { lang: lg } : {}) }).select().single();
       if (r.error) return toast(errMsg(r.error));
       c = r.data;
     } else toast('Esta cliente já tem cartão: marcado para ' + fullName(c));
   }
   const disc = c.stamps >= N - 1 && !upcoming(c.id).length;
   $('nB').disabled = true;
+  // a língua grava-se antes da marcação, porque o email sai logo a seguir
+  if (lg && c.lang !== lg) { const r = await db.from('clients').update({ lang: lg }).eq('id', c.id); if (r.error) { $('nB').disabled = false; return toast(errMsg(r.error)); } c.lang = lg; }
   const home = homeSel(), fee = home ? feeOf(c) : 0, trv = home ? Number(set.home_travel_min) || 0 : 0;
   await act(() => db.from('bookings').insert({ client_id: c.id, service_id: bk.svcs[0], ...(bk.svcs.length > 1 ? { extra_ids: bk.svcs.slice(1) } : {}), day, start_min: h,
     confirmed: !!c.email, end_min: h + s.minutes + (home ? trv : (set.buffer_min || 0)), price: (disc ? lessPct(s.price, PCT()) : s.price) + fee, discount: disc,
@@ -1231,7 +1243,7 @@ $('nB').onclick = async () => {
     'Marcado: ' + fullName(c) + ', ' + nice(day) + ' às ' + hm(h));
   $('nB').disabled = false;
   if (!bookings.some(b => b.client_id === c.id && b.day === day && b.start_min === h)) return;
-  Object.assign(bk, { h: null, svcs: [], step: 1, home: false, dayT: false, nailNo: null, month: false }); $('nC').value = ''; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
+  Object.assign(bk, { h: null, svcs: [], step: 1, home: false, dayT: false, nailNo: null, month: false, lang: null }); $('nC').value = ''; ['xF', 'xL', 'xP', 'xE', 'nQ'].forEach(k => $(k).value = ''); setMode('old');
   ui.agDay = day; if (ymOf(day) !== ui.agYm) { ui.agYm = ymOf(day); await reload(); } else render(); info();
   const nb = bookings.find(b => b.client_id === c.id && b.day === day && b.start_min === h);
   if (nb && c.email) $('mkOk').innerHTML = `<b>Marcado ✓</b> Confirmação enviada por email para ${esc(c.email)}.`;

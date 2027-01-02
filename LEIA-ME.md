@@ -143,6 +143,9 @@ Ao marcar, a cliente pode juntar uma foto das unhas que quer (ou mais tarde, na 
 Quando uma cliente marca, muda os serviços, muda a hora ou cancela pela app, sai um email para o endereço escrito no painel, em **Regras e avisos** (vazio = desligado). As marcações feitas no painel não avisam.
 - Para funcionar: publica a função `supabase/functions/avisar-estudio` (sem verificação de JWT) e corre uma vez `supabase/aviso-marcacao.sql` e `supabase/aviso-mudanca.sql` (cancelar e mudar a hora).
 
+## Língua dos emails da cliente
+No painel, em **Marcar**, depois de escolheres a cliente (ou ao criar uma nova) escolhes Português, English ou Español. Fica gravada na cliente (`clients.lang`) e vale para todos os emails dela: confirmação, lembrete, mudanças e manutenção. Se a cliente mudar a língua na app, passa a valer a da app.
+
 ## Guia dos tamanhos
 No Início da app das clientes (caixa "Tamanhos") e em "Que tamanho escolher?": só informação, a preto e branco. Fotografias de unhas ovais em `desenhos/t-*.webp`; textos em `TZ` no `index.html`.
 
