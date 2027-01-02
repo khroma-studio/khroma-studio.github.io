@@ -303,7 +303,15 @@ async function sendOne(id: string, studio: string, k: Kind = 'confirmacao') {
   }
 }
 
+// o painel chama esta função a partir do navegador: sem estas autorizações (CORS) o navegador bloqueia o pedido e o email não sai
+const CORS = { 'Access-Control-Allow-Origin': new URL(APP).origin, 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
 Deno.serve(async req => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const r = await handle(req);
+  for (const [k, v] of Object.entries(CORS)) r.headers.set(k, v);
+  return r;
+});
+async function handle(req: Request): Promise<Response> {
   try {
     const body = await req.json().catch(() => ({}));
     if (body.push_key) return Response.json({ key: (await webpush()).pub }); // chave pública para a cliente ativar os avisos
@@ -324,4 +332,4 @@ Deno.serve(async req => {
   } catch (e) {
     return Response.json({ ok: false, erro: (e as Error).message }, { status: 500 });
   }
-});
+}
