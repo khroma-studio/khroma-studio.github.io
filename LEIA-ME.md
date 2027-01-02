@@ -169,3 +169,9 @@ Três passos (Serviço, Dia e hora, Confirmar), com a escolha da cliente no iní
 - Clientes: separadores Clientes, Ao domicílio e Bloqueadas; tocar numa cliente mostra o contacto, os carimbos, a ficha e o resto.
 - Depois de marcar no painel, o aviso e o botão do WhatsApp aparecem no topo.
 - Horas bloqueadas: aparecem na agenda (Horas, Dia, Semana e folha de imprimir) como um bloco "Bloqueado", com o motivo; tocar mostra o botão Desbloquear.
+
+## Antecedência mínima para marcar
+As clientes só podem marcar (ou mudar) para hoje com pelo menos 30 minutos de antecedência. No painel não há mínimo. Base de dados: `supabase/antecedencia-marcar.sql`; o valor está em `settings.book_notice_min` (0 = sem mínimo).
+
+## Último passo da marcação
+O menu de baixo desaparece no passo «Confirmar», para não tapar o formulário. Os formulários de registo têm a ligação para a política de privacidade.

@@ -269,6 +269,7 @@ function entryBox(intro) {
       <label for="sP">Contacto (WhatsApp)</label><input id="sP" type="tel" required inputmode="tel" autocomplete="tel" pattern="[0-9 +()-]{9,}" title="Pelo menos 9 algarismos" placeholder="Ex.: 912 345 678">
       <label for="sE">Email</label><input id="sE" type="email" required autocomplete="email" placeholder="Ex.: ana@email.com">
       <label for="sC">${codeLbl()} <span class="muted">(opcional)</span></label><input id="sC" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${promoS() ? 'Escreve aqui o código' : 'Se uma amiga te deu um código'}" value="${esc(refSaved())}">
+      <p class="muted privl">Usamos os teus dados só para as marcações e o cartão. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>
       <button class="pk big" id="sB" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A criar…' : 'Criar o meu cartão'}</button>
       <p class="muted" style="margin:10px 0 0;font-size:14px">Preferes marcar já? <button type="button" class="lnk" id="goBook">Começar a marcar</button></p>
     </form>` : ''}
@@ -406,6 +407,8 @@ function promo(who, left, prize) {
     { d: 's-nailart', k: 'NOVIDADES', t: (info.settings && info.settings.news_text) || 'Nail art de inverno ❄️ Vê os trabalhos mais recentes', b: 'Ver no Instagram', a: `href="${IG}" target="_blank" rel="noopener"`, link: true },
     { d: 'v-agenda', k: 'MARCAÇÃO ONLINE', t: 'Marca em 1 minuto, a qualquer hora do dia', b: 'Marcar agora', a: 'data-go="marcar"' }
   ].slice(who ? 0 : 1); // sem conta, o cartão já aparece logo acima
+  const pc = !who && promoS(); // código da primeira visita: só para quem ainda não tem cartão
+  if (pc) s.unshift({ d: 's-verniz', k: 'PRIMEIRA VISITA', t: `${pc.pct}% de desconto com o código ${pc.code}`, b: 'Marcar agora', a: 'data-go="marcar"' });
   return `<div class="promo" id="promo">${s.map(x => `<div class="ps"><img class="pd" src="desenhos/${x.d}.webp" alt=""><span class="pk2">${x.k}</span><b>${esc(x.t)}</b>${x.link ? `<a class="pb" ${x.a}>${x.b} ›</a>` : `<button type="button" class="pb" ${x.a}>${x.b} ›</button>`}</div>`).join('')}</div>
     <div class="dots" aria-hidden="true">${s.map((_, i) => `<i data-dot="${i}"></i>`).join('')}</div>`;
 }
@@ -543,6 +546,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <label for="rE">Email</label><input id="rE" type="email" required autocomplete="email" placeholder="Ex.: ana@email.com">
       <label for="rC">${codeLbl()} <span class="muted">(opcional)</span></label><input id="rC" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${promoS() ? 'Escreve aqui o código' : 'Se uma amiga te deu um código'}" value="${esc(refSaved())}">
       <p class="muted" style="font-size:13px;margin:10px 0 0">Já tens cartão? <button type="button" class="lnk" id="toLogin">Entra com o teu email</button></p>
+      <p class="muted privl">Usamos os teus dados só para as marcações e o cartão. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>
     </form>`}
     ${!mv && ideaOn() ? `<div class="box ideab" id="ideaN">${ideaNew()}</div>` : ''}
     <div class="cta"><button class="alt" id="back" aria-label="Voltar">${ic('back', 18)}</button>${who
@@ -678,9 +682,11 @@ function render() {
   document.body.classList.toggle('semrod', ui.tab === 'marcar' && !ui.done); // sem morada enquanto marca
   document.body.classList.toggle('toppq', ui.tab !== 'inicio'); // logo grande só no Início
   const body = ui.tab === 'marcar' ? scrMarcar(who, up, set, mv, s, tk, disc) : ui.tab === 'marcacoes' ? scrMarcacoes(who, up) : ui.tab === 'cartao' ? scrCartao(who, set, left, prize) : scrInicio(who, up, set, left, prize);
+  // último passo da marcação: sem o menu de baixo, para não tapar o formulário
+  const last = ui.tab === 'marcar' && !ui.done && ui.step === 3; document.body.classList.toggle('semnav', last);
   // movimento só quando se muda de separador (não a cada toque dentro do mesmo ecrã)
   const chg = ui.tab !== window.__lastTab, prevI = TABS.indexOf(window.__lastTab); if (chg) window.__entT = Date.now(); const ent = chg, again = !chg && Date.now() - (window.__entT || 0) < 900; window.__lastTab = ui.tab;
-  $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${tabbar(who, up, ent)}`; galLazy();
+  $('cli').innerHTML = `<div class="view${ent ? ' enter' : again ? ' enter again' : ''} v-${ui.tab}">${body}</div>${last ? '' : tabbar(who, up, ent)}`; galLazy();
   // unhas a pintar: se o ecrã for redesenhado a meio, a animação continua de onde ia (não recomeça nem salta)
   const nk = ui.done || ui.tab; if (ent || window.__nailK !== nk) { window.__nailK = nk; window.__nailT = Date.now() + (ui.done && calm() ? 380 : 0); }
   document.querySelectorAll('.view .hand, .view .paint').forEach(x => x.style.setProperty('--t', (window.__nailT - Date.now()) + 'ms'));
@@ -860,7 +866,9 @@ const homeOn = () => !!(info && info.home && me && me.home_ok);
 const homeFee = () => Number(me && me.home_fee != null ? me.home_fee : info.settings.home_fee) || 0;
 const travelMin = () => Number(info.settings.home_travel_min) || 0;
 // horas livres: ao domicílio a agenda fica ocupada também com a viagem de ida (antes) e de volta (depois)
-const slotsFor = (set, d, s, tk) => s.home ? freeSlots(set, d, s.minutes + 2 * s.travel, tk, 0).map(h => h + s.travel) : freeSlots(set, d, s.minutes, tk);
+// no próprio dia, só com a antecedência mínima (30 min; a base de dados confirma: supabase/antecedencia-marcar.sql)
+const leadMin = set => set.book_notice_min == null ? 30 : Number(set.book_notice_min) || 0;
+const slotsFor = (set, d, s, tk) => s.home ? freeSlots(set, d, s.minutes + 2 * s.travel, tk, 0, leadMin(set)).map(h => h + s.travel) : freeSlots(set, d, s.minutes, tk, undefined, leadMin(set));
 // limpeza de mãos: é para quem não quer gel nem acrílico, por isso só se junta com pedicure
 const maosOk = id => { const k = ui.svcs.concat(id).map(i => svcKind((svcById(i) || {}).name)); return !k.includes('maos') || k.every(x => x === 'maos' || x === 'pes'); };
 const sameFam = id => { const f = famOf(svcById(id) || { name: '' }); return f && ui.svcs.find(x => famOf(svcById(x) || { name: '' }) === f); };

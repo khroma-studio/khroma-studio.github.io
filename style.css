@@ -1294,3 +1294,8 @@ details.wkr{padding:0}.wkr>summary{list-style:none;font:inherit;font-size:16px;g
 @media(min-width:900px){.subp[data-sub=horario] .grid2{margin-top:18px}}
 .hg .hb.blq{background:repeating-linear-gradient(135deg,#f3f3f3 0 8px,#e4e4e4 8px 16px);color:#111;box-shadow:inset 0 0 0 1.5px #8a8a8a}.hg .hb.blq em{color:#444}.hg .hb.blq span{opacity:1;color:#444}
 .wk .wb.blq{background:repeating-linear-gradient(135deg,#f3f3f3 0 8px,#e4e4e4 8px 16px);color:#111;border-color:#8a8a8a}.wk .wb.blq .muted{color:#444}
+/* último passo da marcação: o menu de baixo sai e o botão desce para o fundo */
+.cliapp.semnav .cta{bottom:max(10px,env(safe-area-inset-bottom))}
+.cliapp.semnav main{padding-bottom:24px!important}
+.cliapp.semnav #regF input{scroll-margin-bottom:96px}
+.privl{font-size:13px;line-height:1.45;margin:12px 0 0}.privl a{color:var(--ink);text-decoration:underline;white-space:nowrap}

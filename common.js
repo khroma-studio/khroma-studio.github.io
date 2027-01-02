@@ -53,6 +53,7 @@ window.U = (() => {
     ocupado: 'Essa hora acabou de ser marcada por outra pessoa. Escolhe outra.',
     hora_invalida: 'Essa hora não cabe no horário do estúdio para este serviço.',
     hora_passada: 'Essa hora já passou.',
+    muito_em_cima: 'Já falta pouco para essa hora. Escolhe uma mais tarde.',
     dia_invalido: 'Não é possível marcar nesse dia.',
     limite_marcacoes: 'Já tens 2 marcações futuras. Cancela uma para marcar outra.',
     cliente_desconhecida: 'Não encontrámos o teu cartão. Regista-te outra vez.',
@@ -98,13 +99,14 @@ window.U = (() => {
     return { o: set.open_min, c: set.close_min, ls: set.lunch_start, le: set.lunch_end };
   };
   const dayOpen = (set, day) => !!hoursFor(set, day);
-  const freeSlots = (set, day, minutes, taken, buf = set.buffer_min || 0) => {
+  // lead: minutos de antecedência mínima para marcar no próprio dia (só na app das clientes; no painel é 0)
+  const freeSlots = (set, day, minutes, taken, buf = set.buffer_min || 0, lead = 0) => {
     const out = [], now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), h = hoursFor(set, day);
     if (!h) return out;
     for (let s = h.o; s + minutes <= h.c; s += set.slot_step) {
       const e = s + minutes;
       if (h.le > h.ls && s < h.le && e > h.ls) continue;
-      if (day === today() && s <= nowMin) continue;
+      if (day === today() && (s <= nowMin || s < nowMin + lead)) continue;
       if (taken.some(t => t.day === day && s < t.end_min && e + buf > t.start_min)) continue;
       out.push(s);
     }
