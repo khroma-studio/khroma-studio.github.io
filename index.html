@@ -210,7 +210,8 @@ async function loadTr() {
 }
 function syncLang() {
   if (!token) return; const k = TK + '-lang', v = token + window.LANG;
-  try { if (localStorage.getItem(k) === v) return; } catch (e) {}
+  // sem língua escolhida na app fica a que o estúdio pôs no painel
+  try { if (!localStorage.getItem('lang') || localStorage.getItem(k) === v) return; } catch (e) {}
   db.rpc('set_lang', { p_token: token, p_lang: window.LANG }).then(r => { if (!r.error) try { localStorage.setItem(k, v); } catch (e) {} }, () => {});
 }
 async function loadMe() {

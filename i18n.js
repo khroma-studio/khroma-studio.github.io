@@ -2,6 +2,8 @@
 // Os textos continuam em português no código; quando a língua é inglês, este ficheiro traduz o que aparece no ecrã.
 // Para acrescentar uma frase: junta uma linha em D (texto exato) ou em P (com {x} para as partes que mudam).
 (() => {
+  // as ligações enviadas pelo estúdio trazem ?lang=en ou ?lang=es: só conta se ela ainda não tiver escolhido a língua
+  try { const u = new URLSearchParams(location.search).get('lang'); if ((u === 'en' || u === 'es') && !localStorage.getItem('lang')) localStorage.setItem('lang', u); } catch (e) {}
   let L = 'pt'; try { const v = localStorage.getItem('lang'); L = v === 'en' || v === 'es' ? v : 'pt'; } catch (e) {}
   window.LANG = L;
   document.documentElement.lang = L === 'es' ? 'es-419' : L;

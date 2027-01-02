@@ -83,7 +83,7 @@
           <label for="xP">Contacto (WhatsApp) <span class="muted">· contacto ou email, pelo menos um</span></label><input id="xP" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: 912 345 678">
           <label for="xE">Email <span class="muted">· opcional se tiver contacto</span></label><input id="xE" type="email" autocomplete="off" placeholder="Ex.: ana@email.com">
         </div>
-        <div id="nLgL" hidden><p class="lbl" id="nLgT">Língua dos emails da cliente</p>
+        <div id="nLgL" hidden><p class="lbl" id="nLgT">Língua da cliente <span class="muted">· emails e WhatsApp</span></p>
           <div class="segm" id="nLg" role="group" aria-labelledby="nLgT" style="margin:0"><button type="button" data-lg="pt" aria-pressed="true">Português</button><button type="button" data-lg="en" aria-pressed="false" lang="en">English</button><button type="button" data-lg="es" aria-pressed="false" lang="es">Español</button></div></div>
         <h2 class="sth" id="nSl" style="margin-top:28px">Que serviços quer?</h2>
         <div class="segm" id="nHomeL" role="group" aria-label="Onde" style="margin:0 0 12px" hidden><button type="button" id="nHmS" aria-pressed="true">No estúdio</button><button type="button" id="nHome" aria-pressed="false"></button></div>
@@ -421,22 +421,61 @@ let promoIds = new Set(); // clientes com o código da primeira visita por usar 
 const PP = c => c && promoIds.has(c.id) ? Number(set.promo_pct) || 0 : 0;
 const isDue = c => c.last_visit && diff(c.last_visit, today()) >= set.reminder_days - 2 && !upcoming(c.id).length;
 
-function waLink(c) {
-  const left = Math.max(0, N - 1 - c.stamps), p = set.prize.toLowerCase();
-  const msg = left ? `Olá ${nome(c.first_name)}! Hora da manutenção! Faltam só ${left} visita${left > 1 ? 's' : ''} para teres ${p} 💅 Marca aqui: ${cliUrl}`
-                   : `Olá ${nome(c.first_name)}! Hora da manutenção! A tua próxima visita tem ${p} 💅 Marca aqui: ${cliUrl}`;
-  return 'https://wa.me/' + encodeURIComponent(c.phone) + '?text=' + encodeURIComponent(msg);
-}
+// ---------- Mensagens de WhatsApp, na língua da cliente ----------
+const waL = c => c && (c.lang === 'en' || c.lang === 'es') ? c.lang : 'pt', WLOC = { pt: 'pt-PT', en: 'en-GB', es: 'es-MX' };
+const wDay = (d, l) => parse(d).toLocaleDateString(WLOC[l], { weekday: 'long', day: 'numeric', month: 'long' });
+const wEur = (v, l) => { const t = (Math.round(Number(v) * 100) / 100).toLocaleString(WLOC[l], { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 }); return l === 'pt' ? t + '\u00a0€' : '€' + t; };
+// nomes dos serviços: a tradução escrita no painel ou, nos de origem, a mesma dos emails
+const WSV = { en: { 'Verniz gel': 'Gel polish', 'Gel com Fibra de Vidro': 'Fibreglass gel' }, es: { 'Verniz gel': 'Esmalte en gel', 'Gel com Fibra de Vidro': 'Gel con fibra de vidrio' } };
+const wSvc = (x, l) => {
+  if (l === 'pt') return x.name; const own = (x['name_' + l] || '').trim(); if (own) return own; let m;
+  if ((m = x.name.match(/^Aplicação Unhas (?:de )?gel (\w+)$/))) return (l === 'en' ? 'Gel nails (new set) ' : 'Uñas de gel (nuevas) ') + m[1];
+  if ((m = x.name.match(/^Manutenção de gel (\w+)$/))) return (l === 'en' ? 'Gel infill ' : 'Mantenimiento de gel ') + m[1];
+  if ((m = x.name.match(/^Fibra de vidro (\w+)$/i))) return (l === 'en' ? 'Fibreglass nails ' : 'Uñas de fibra de vidrio ') + m[1];
+  return WSV[l][x.name] || x.name;
+};
+const wSvcs = (b, l) => bsv(b).list.map(x => wSvc(x, l)).join(' + ');
+const wPrize = l => { const m = set.prize.match(/^(\d+)\s*%/); return l === 'pt' || !m ? set.prize.toLowerCase() : m[1] + (l === 'en' ? '% off' : '% de descuento'); };
+const wApp = l => l === 'pt' ? cliUrl : cliUrl + '?lang=' + l; // a app abre logo na língua dela
+const WT = {
+  pt: {
+    due: (n, k, p, u) => `Olá ${n}! Hora da manutenção! ${k ? `${k > 1 ? 'Faltam' : 'Falta'} só ${k} visita${k > 1 ? 's' : ''} para teres ${p}` : `A tua próxima visita tem ${p}`} 💅 Marca aqui: ${u}`,
+    conf: (n, st) => `Olá ${n}! A tua marcação no ${st} está confirmada ✅`, when: (d, h) => `${d}, às ${h}`, home: 'Ao domicílio',
+    six: p => `6.ª visita, -${p}%`, first: p => `1.ª visita, -${p}%`, ref: p => `-${p}% por trazer uma amiga`,
+    end: u => `Precisas de remarcar ou cancelar? Usa a app: ${u}\n\nAté já! 💛`,
+    move: (n, st, w, s, u) => `Olá ${n}! Mudámos a tua marcação no ${st} 📅\n\nNova data: ${w}\n💅 ${s}\n\nSe esta hora não te der jeito, diz-nos e combinamos outra. Também podes ver ou alterar na app: ${u}\n\nObrigado! 💛`,
+    svcs: (n, st, w, s, e, u) => `Olá ${n}! Mudámos os serviços da tua marcação no ${st} 💅\n\n📅 ${w}\n💅 ${s}\n💶 ${e}\n\nPodes ver tudo na app: ${u}\n\nAté já! 💛`,
+    key: (n, st, u) => `Olá ${n}! Este é o teu acesso pessoal à app do ${st} 💅 Abre no teu telemóvel para veres o teu cartão e as tuas marcações (guarda esta mensagem): ${u}` },
+  en: {
+    due: (n, k, p, u) => `Hi ${n}! Time for your infill! ${k ? `Only ${k} more visit${k > 1 ? 's' : ''} to get ${p}` : `Your next visit gets ${p}`} 💅 Book here: ${u}`,
+    conf: (n, st) => `Hi ${n}! Your booking at ${st} is confirmed ✅`, when: (d, h) => `${d}, at ${h}`, home: 'At your home',
+    six: p => `6th visit, -${p}%`, first: p => `1st visit, -${p}%`, ref: p => `-${p}% for bringing a friend`,
+    end: u => `Need to reschedule or cancel? Use the app: ${u}\n\nSee you soon! 💛`,
+    move: (n, st, w, s, u) => `Hi ${n}! We have changed your booking at ${st} 📅\n\nNew date: ${w}\n💅 ${s}\n\nIf this time doesn't suit you, let us know and we'll find another. You can also see or change it in the app: ${u}\n\nThank you! 💛`,
+    svcs: (n, st, w, s, e, u) => `Hi ${n}! We have changed the services in your booking at ${st} 💅\n\n📅 ${w}\n💅 ${s}\n💶 ${e}\n\nYou can see everything in the app: ${u}\n\nSee you soon! 💛`,
+    key: (n, st, u) => `Hi ${n}! This is your personal access to the ${st} app 💅 Open it on your phone to see your card and your bookings (keep this message): ${u}` },
+  es: {
+    due: (n, k, p, u) => `¡Hola ${n}! ¡Es hora del mantenimiento! ${k ? `Solo ${k > 1 ? 'faltan' : 'falta'} ${k} visita${k > 1 ? 's' : ''} para tener ${p}` : `Tu próxima visita tiene ${p}`} 💅 Reserva aquí: ${u}`,
+    conf: (n, st) => `¡Hola ${n}! Tu reserva en ${st} está confirmada ✅`, when: (d, h) => `${d}, a las ${h}`, home: 'A domicilio',
+    six: p => `6.ª visita, -${p}%`, first: p => `1.ª visita, -${p}%`, ref: p => `-${p}% por traer a una amiga`,
+    end: u => `¿Necesitas cambiar o cancelar? Usa la app: ${u}\n\n¡Hasta pronto! 💛`,
+    move: (n, st, w, s, u) => `¡Hola ${n}! Cambiamos tu reserva en ${st} 📅\n\nNueva fecha: ${w}\n💅 ${s}\n\nSi este horario no te acomoda, avísanos y acordamos otro. También puedes verla o cambiarla en la app: ${u}\n\n¡Gracias! 💛`,
+    svcs: (n, st, w, s, e, u) => `¡Hola ${n}! Cambiamos los servicios de tu reserva en ${st} 💅\n\n📅 ${w}\n💅 ${s}\n💶 ${e}\n\nPuedes ver todo en la app: ${u}\n\n¡Hasta pronto! 💛`,
+    key: (n, st, u) => `¡Hola ${n}! Este es tu acceso personal a la app de ${st} 💅 Ábrelo en tu celular para ver tu tarjeta y tus reservas (guarda este mensaje): ${u}` },
+};
+const waUrl = (c, msg) => 'https://wa.me/' + encodeURIComponent(c.phone) + '?text=' + encodeURIComponent(msg);
+const waLink = c => { const l = waL(c); return waUrl(c, WT[l].due(nome(c.first_name), Math.max(0, N - 1 - c.stamps), wPrize(l), wApp(l))); };
+const keyMsg = c => { const l = waL(c); return WT[l].key(nome(c.first_name), set.name, wApp(l) + '#entrar=' + c.token); };
 
 // Confirmações: guardadas na base de dados (coluna confirmed); sem a coluna, ficam neste aparelho
 const LS = 'az-confirmadas', localConf = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } };
 const isConf = b => 'confirmed' in b ? !!b.confirmed : localConf().includes(b.id);
 const toConfirm = () => bookings.filter(b => b.status === 'marcada' && b.day >= today() && !isConf(b)).sort((a, b) => a.day.localeCompare(b.day) || a.start_min - b.start_min);
 function confMsg(b) {
-  const c = cli(b.client_id), s = bsv(b);
-  return `Olá ${nome(c.first_name)}! A tua marcação no ${set.name} está confirmada ✅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${s.name}${b.home ? '\n🏠 Ao domicílio' + (c.address ? ': ' + c.address : '') : ''}\n💶 ${eur(b.price)}${b.discount ? ` (6.ª visita, -${bPct(b)}%)` : b.promo_pct ? ` (1.ª visita, -${b.promo_pct}%)` : b.ref_pct ? ` (-${b.ref_pct}% por trazer uma amiga)` : ''}\n\nPrecisas de remarcar ou cancelar? Usa a app: ${cliUrl}\n\nAté já! 💛`;
+  const c = cli(b.client_id), l = waL(c), X = WT[l], off = b.discount ? X.six(bPct(b)) : b.promo_pct ? X.first(b.promo_pct) : b.ref_pct ? X.ref(b.ref_pct) : '';
+  return `${X.conf(nome(c.first_name), set.name)}\n\n📅 ${X.when(wDay(b.day, l), hm(b.start_min))}\n💅 ${wSvcs(b, l)}${b.home ? `\n🏠 ${X.home}${c.address ? ': ' + c.address : ''}` : ''}\n💶 ${wEur(b.price, l)}${off ? ` (${off})` : ''}\n\n${X.end(wApp(l))}`;
 }
-const confLink = b => 'https://wa.me/' + encodeURIComponent(cli(b.client_id).phone) + '?text=' + encodeURIComponent(confMsg(b));
+const confLink = b => waUrl(cli(b.client_id), confMsg(b));
 async function markConf(id) {
   const b = bookings.find(x => x.id === id); if (!b || isConf(b)) return;
   if ('confirmed' in b) { const r = await db.from('bookings').update({ confirmed: true }).eq('id', id); if (r.error) return toast(errMsg(r.error)); b.confirmed = true; }
@@ -669,7 +708,7 @@ function renderClients() {
       ${!on ? '' : `<div class="clb">
         ${c.phone ? `<div class="fidr"><span>Contacto</span><b>+${esc(c.phone)}</b></div>` : ''}<div class="fidr"><span>Email</span>${c.email ? `<b>${esc(c.email)}</b>` : '<span class="tag">SEM EMAIL</span>'}</div>
         <div class="fidr"><span>Última visita</span><b>${c.last_visit ? nice(c.last_visit) : 'ainda sem visitas'}</b></div>
-        ${c.lang && c.lang !== 'pt' ? `<div class="fidr"><span>Língua dos emails</span><b>${c.lang.toUpperCase()}</b></div>` : ''}${byRef(c) ? `<div class="fidr"><span>Recomendada por</span><b>${esc(fullName(byRef(c)))}</b></div>` : ''}
+        ${c.lang && c.lang !== 'pt' ? `<div class="fidr"><span>Língua da cliente</span><b>${c.lang.toUpperCase()}</b></div>` : ''}${byRef(c) ? `<div class="fidr"><span>Recomendada por</span><b>${esc(fullName(byRef(c)))}</b></div>` : ''}
         <div class="fidr"><span>Carimbos</span><span class="stmp"><button type="button" class="alt qb" data-stm="${c.id}" aria-label="Tirar um carimbo a ${esc(fullName(c))}" ${c.stamps > 0 ? '' : 'disabled'}>−</button><b>${c.stamps}/${N}</b><button type="button" class="alt qb" data-stp="${c.id}" aria-label="Dar um carimbo a ${esc(fullName(c))}" ${c.stamps < N - 1 ? '' : 'disabled'}>+</button></span></div>
         ${G ? `<div class="fidr"><span>Visitas para o brinde</span><b>🎁 ${(gifts[c.id] || 0) % G}/${G}</b></div>` : ''}
         <div class="cact"><button class="alt delc" data-ficha="${c.id}" aria-expanded="${ui.ficha === c.id}">Ficha${c.allergies || c.prefs || c.notes ? ' ●' : ''}</button><button type="button" class="alt delc" data-more="${c.id}" aria-expanded="${ui.more === c.id}">${ui.more === c.id ? 'Menos' : 'Mais'}</button>${ui.more === c.id ? `<div class="cmais">${blockedOK ? (isBlocked(c) ? `<button class="alt delc" data-unblk="${c.id}">Desbloquear</button>` : `<button class="alt delc" data-blk="${c.id}">Bloquear</button>`) : ''}${faltas(c) ? `<button class="alt delc" data-forgive="${c.id}">Perdoar faltas</button>` : ''}<button class="alt delc" data-${c.archived_at ? 'unarc' : 'arc'}="${c.id}">${c.archived_at ? 'Restaurar' : 'Arquivar'}</button><button class="alt delc apg" data-delc="${c.id}" aria-label="Apagar ${esc(fullName(c))}">Apagar</button></div>` : ''}</div>${ui.ficha === c.id ? fichaForm(c) : ''}</div>`}</div>`; }).join('')
@@ -707,7 +746,7 @@ function fichaForm(c) {
     <label for="fA">⚠ Alergias e cuidados</label><textarea id="fA" rows="2" maxlength="500" placeholder="Ex.: alergia ao acrílico, unhas frágeis">${esc(c.allergies)}</textarea>
     <label for="fP">💅 Preferências</label><textarea id="fP" rows="3" maxlength="500" placeholder="Ex.: formato amêndoa, comprimento médio, cores nude; última cor: OPI Bubble Bath">${esc(c.prefs)}</textarea>
     <label for="fN">🔒 Notas privadas</label><textarea id="fN" rows="3" maxlength="1500" placeholder="Só tu vês isto">${esc(c.notes)}</textarea>
-    ${c.phone && c.token ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Cliente sem email? Envia-lhe o acesso pessoal à app: ela abre o link e vê o cartão e as marcações. É só dela, não o partilhes.</p><a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent('Olá ' + nome(c.first_name) + '! Este é o teu acesso pessoal à app do ' + set.name + ' 💅 Abre no teu telemóvel para veres o teu cartão e as tuas marcações (guarda esta mensagem): ' + cliUrl + '#entrar=' + c.token))}">Enviar acesso por WhatsApp</a>` : ''}
+    ${c.phone && c.token ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Cliente sem email? Envia-lhe o acesso pessoal à app: ela abre o link e vê o cartão e as marcações. É só dela, não o partilhes.</p><a class="wa" target="_blank" rel="noopener" href="${esc(waUrl(c, keyMsg(c)))}">Enviar acesso por WhatsApp</a>` : ''}
     ${'gift_extra' in c ? `<div class="fid"><label>🎁 Fidelidade</label>
       <div class="fidr"><span>Visitas seguidas para o brinde</span><span class="stmp"><button type="button" class="alt qb" data-gfm="${c.id}" aria-label="Tirar uma visita ao brinde">−</button><b id="gfN">${giftTxt(c)}</b><button type="button" class="alt qb" data-gfp="${c.id}" aria-label="Dar uma visita ao brinde">+</button></span></div>
       <div class="fidr"><span>Descontos de amiga por usar (-${RP()}%)</span><span class="stmp"><button type="button" class="alt qb" data-rfm="${c.id}" aria-label="Tirar um desconto de amiga">−</button><b id="rfN">${c.ref_credits || 0}</b><button type="button" class="alt qb" data-rfp="${c.id}" aria-label="Dar um desconto de amiga">+</button></span></div></div>` : ''}
@@ -1152,7 +1191,7 @@ function info() {
   $('mkChip').innerHTML = `${SVI(s.list[0].name).replace('width="28" height="28"', 'width="20" height="20"')} <span><span>${esc(who)}</span> · <span>${lab(s.name)}</span> · ${dur(s.minutes)}${home ? ' · 🏠 <span>ao domicílio</span>' : ''}</span> <u>mudar</u>`;
   const row = (i, k, v, x) => `<div class="rr${x || ''}">${ic(i)}<span>${k}</span><b>${v}</b></div>`;
   $('nInfo').innerHTML = bk.h === null ? '' : row('card', 'Cliente', esc(who)) + row('polish', bk.svcs.length > 1 ? 'Serviços' : 'Serviço', lab(s.name)) + row('cal', 'Dia', esc(longDay($('nD').value))) + row('clock', 'Hora', `${hm(bk.h)} – ${hm(bk.h + s.minutes)}`)
-    + (home ? row('home', 'Local', `<span>Ao domicílio</span>${fee ? ' · <span>deslocação</span> ' + eur(fee) : ''}${c.address ? `<br><small class="muted">${esc(c.address)}</small>` : ''}`) : '') + (langOn() && (c ? c.email : $('xE').value.trim()) ? row('globe', 'Email em', `<span lang="${bkLang()}">${LGN[bkLang()]}</span>`) : '') + row('euro', 'Total', old + eur(tot), ' tot')
+    + (home ? row('home', 'Local', `<span>Ao domicílio</span>${fee ? ' · <span>deslocação</span> ' + eur(fee) : ''}${c.address ? `<br><small class="muted">${esc(c.address)}</small>` : ''}`) : '') + (langOn() ? row('globe', 'Língua', `<span lang="${bkLang()}">${LGN[bkLang()]}</span>`) : '') + row('euro', 'Total', old + eur(tot), ' tot')
     + (disc ? `<p class="pol">${ic('info', 16)} <span>6.ª visita:</span> -${PCT()}%</p>` : p1 ? `<p class="pol">${ic('info', 16)} <span>1.ª visita:</span> -${p1}%</p>` : am ? `<p class="pol">${ic('info', 16)} <span>Trouxe uma amiga:</span> -${RP()}%</p>` : '');
 }
 function setMode(m) {
@@ -1441,7 +1480,7 @@ function openMove(id) {
     const r = await db.from('bookings').update({ day, start_min: pick, end_min: pick + dur, reminder_sent_at: null, email_sent_at: null }).eq('id', b.id);
     if (r.error) { toast(errMsg(r.error)); $('mvOk').disabled = false; return; }
     const nb = { ...b, day, start_min: pick, end_min: pick + dur };
-    const msg = `Olá ${nome(c.first_name)}! Mudámos a tua marcação no ${set.name} 📅\n\nNova data: ${longDay(day)}, às ${hm(pick)}\n💅 ${sv.name}\n\nSe esta hora não te der jeito, diz-nos e combinamos outra. Também podes ver ou alterar na app: ${cliUrl}\n\nObrigado! 💛`;
+    const l = waL(c), msg = WT[l].move(nome(c.first_name), set.name, WT[l].when(wDay(day, l), hm(pick)), wSvcs(b, l), wApp(l));
     $('mvH').innerHTML = ''; $('mvD').closest('.mvb').querySelectorAll('label,input').forEach(x => x.remove());
     // se a cliente tem email, a app avisa-a sozinha; senão fica o botão do WhatsApp
     let mailed = '';
@@ -1449,7 +1488,7 @@ function openMove(id) {
       try { const fr = await db.functions.invoke('confirmar-marcacao', { body: { booking_id: b.id, remarcada: true } });
         const res = fr && fr.data && fr.data.resultado && fr.data.resultado[b.id]; mailed = !fr.error && res === 'enviado' ? 'ok' : 'falhou'; } catch (_) { mailed = 'falhou'; } }
     const note = mailed === 'ok' ? '<br>✓ A cliente recebeu um email com a nova hora.' : mailed === 'falhou' ? '<br>⚠ Não consegui enviar o email. Avisa pelo WhatsApp.' : c.email ? '' : '<br>Esta cliente não tem email: avisa pelo WhatsApp.';
-    $('mvMsg').innerHTML = `<p><b>Hora mudada ✓</b><br>Agora: ${esc(longDay(day))}, às ${hm(pick)}.${note}</p>` + (mailed === 'ok' ? '' : c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent(msg))}">💬 Avisar a cliente no WhatsApp</a>` : '<p class="muted">Esta cliente não tem contacto: avisa-a por email ou por outro meio.</p>');
+    $('mvMsg').innerHTML = `<p><b>Hora mudada ✓</b><br>Agora: ${esc(longDay(day))}, às ${hm(pick)}.${note}</p>` + (mailed === 'ok' ? '' : c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc(waUrl(c, msg))}">💬 Avisar a cliente no WhatsApp</a>` : '<p class="muted">Esta cliente não tem contacto: avisa-a por email ou por outro meio.</p>');
     $('mvOk').remove(); $('mvX').textContent = 'Fechar'; $('mvX').className = 'pk'; ui.agDay = day; ui.agYm = ymOf(day); reload();
   };
 }
@@ -1471,9 +1510,9 @@ function openSvcs(id) {
       let sent = false;
       if (mail) try { const f = await db.functions.invoke('confirmar-marcacao', { body: { booking_id: b.id, servicos: true } }); sent = !f.error && !!(f.data && f.data.resultado && f.data.resultado[b.id] === 'enviado'); } catch (_) {}
       reload();
-      const msg = `Olá ${nome(c.first_name)}! Mudámos os serviços da tua marcação no ${set.name} 💅\n\n📅 ${longDay(b.day)}, às ${hm(b.start_min)}\n💅 ${tot.name}\n💶 ${eur(n.price)}\n\nPodes ver tudo na app: ${cliUrl}\n\nAté já! 💛`;
+      const g = waL(c), msg = WT[g].svcs(nome(c.first_name), set.name, WT[g].when(wDay(b.day, g), hm(b.start_min)), wSvcs({ service_id: l[0], extra_ids: l.slice(1) }, g), wEur(n.price, g), wApp(g));
       return { html: `<p><b>Serviços mudados ✓</b><br><span>${lab(tot.name)}</span> · <b>${eur(n.price)}</b></p><p class="muted">${sent ? '✓ A cliente recebeu um email com os novos serviços.' : mail ? '⚠ Não consegui enviar o email. Avisa pelo WhatsApp.' : 'A cliente não recebeu email desta mudança.'}</p>`
-        + (!sent && c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc('https://wa.me/' + c.phone + '?text=' + encodeURIComponent(msg))}">💬 Avisar a cliente no WhatsApp</a>` : '') };
+        + (!sent && c.phone ? `<a class="wa" target="_blank" rel="noopener" href="${esc(waUrl(c, msg))}">💬 Avisar a cliente no WhatsApp</a>` : '') };
     }
   });
 }
