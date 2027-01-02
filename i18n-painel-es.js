@@ -2,6 +2,8 @@
 // Para acrescentar uma frase: junta uma linha em D (texto exato) ou em P (com {x} para as partes que mudam; {n} é um número).
 window.I18N_PAINEL = {
   D: {
+    // mudar os serviços de uma marcação
+    'Mudar serviços': 'Cambiar servicios', 'A guardar…': 'Guardando…', 'Antes': 'Antes', 'Escolhe pelo menos um serviço.': 'Elige al menos un servicio.', 'Serviços mudados ✓': 'Servicios cambiados ✓', 'Não há tempo para estes serviços a esta hora. Escolhe menos serviços ou muda primeiro a hora.': 'No hay tiempo para estos servicios a esta hora. Elige menos servicios o cambia primero la hora.', 'Já pagaste a caução desta marcação. Para mudar os serviços, fala com o estúdio.': 'Ya pagaste el depósito de esta reserva. Para cambiar los servicios, habla con el estudio.', 'Esta cliente já pagou a caução. Acerta com ela a diferença.': 'Esta clienta ya pagó el depósito. Ajusta con ella la diferencia.', '✓ A cliente recebeu um email com os novos serviços.': '✓ La clienta recibió un email con los nuevos servicios.', 'A cliente não recebeu email desta mudança.': 'La clienta no recibió email de este cambio.', 'CAUÇÃO PAGA ✓': 'DEPÓSITO PAGADO ✓', 'Podes escolher até 4 serviços.': 'Puedes elegir hasta 4 servicios.',
     // topo e entrada
     'PAINEL DO ESTÚDIO': 'PANEL DEL ESTUDIO', '⬇ Instalar': '⬇ Instalar', 'Sair': 'Salir', 'Instalar': 'Instalar',
     'Entrar no painel': 'Entrar al panel', 'Email': 'Correo', 'Palavra-passe': 'Contraseña', 'Entrar': 'Entrar',
@@ -196,6 +198,7 @@ window.I18N_PAINEL = {
     'Segunda': 'Lunes', 'Quarta': 'Miércoles', 'Quinta': 'Jueves', 'Sexta': 'Viernes', 'Domingo': 'Domingo'
   },
   P: [
+    ['Não cabe: esta hora só está livre até às {h}. Escolhe menos serviços ou muda primeiro a hora.', 'No cabe: esta hora solo está libre hasta las {h}. Elige menos servicios o cambia primero la hora.'],
     ['Aberto: {x}', 'Abierto: {x}'],
     ['Dia fechado: {x}', 'Día cerrado: {x}'],
     ['Já há {n} marcação(ões) nesse dia. Elas não são canceladas sozinhas: cancela-as na agenda e avisa as clientes.\n\nFechar o dia na mesma?', 'Ya hay {n} reserva(s) ese día. No se cancelan solas: cancélalas en la agenda y avisa a las clientas.\n\n¿Cerrar el día de todos modos?'],

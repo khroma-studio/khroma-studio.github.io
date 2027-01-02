@@ -175,3 +175,9 @@ As clientes só podem marcar (ou mudar) para hoje com pelo menos 30 minutos de a
 
 ## Último passo da marcação
 O menu de baixo desaparece no passo «Confirmar», para não tapar o formulário. Os formulários de registo têm a ligação para a política de privacidade.
+
+## Mudar os serviços de uma marcação
+- **No painel:** cada marcação tem o botão «Mudar serviços», ao lado de «Mudar hora». O dia e a hora ficam; o preço, o desconto e a duração ajustam-se sozinhos. Se já não couber antes da marcação seguinte, de uma hora bloqueada, do almoço ou do fecho, o painel avisa e não deixa guardar.
+- **Na app das clientes:** em «As minhas marcações» aparece o mesmo botão, com as mesmas regras, até às horas de antecedência definidas (como para mudar a hora). Com a caução já paga, tem de falar com o estúdio. A cliente e o estúdio recebem um email.
+- Para funcionar na app das clientes: corre uma vez `supabase/mudar-servicos.sql` e atualiza as funções `confirmar-marcacao` e `avisar-estudio`. Até lá, o botão só aparece no painel.
+- O resumo do dia (email da manhã) mostra todos os serviços de cada marcação, com o preço e o desconto. Os emails em português tratam a cliente por «tu».

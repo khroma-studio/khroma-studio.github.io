@@ -84,6 +84,8 @@ window.U = (() => {
     promo_so_novas: 'Este código é só para a primeira visita, e tu já és cliente.',
     promo_com_amiga: 'Já usaste o código de uma amiga. Não se junta com este.',
     amiga_com_promo: 'Já tens o código da primeira visita. Não se junta com o de uma amiga.',
+    sem_tempo: 'Não há tempo para estes serviços a esta hora. Escolhe menos serviços ou muda primeiro a hora.',
+    caucao_paga: 'Já pagaste a caução desta marcação. Para mudar os serviços, fala com o estúdio.',
     sem_permissao: 'Sem permissão. Entra com o email do estúdio.'
   };
   const errMsg = e => { const m = (e && (e.message || e.details)) || ''; const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : 'Não foi possível ligar ao servidor. Tenta outra vez.'; };
@@ -254,5 +256,53 @@ window.U = (() => {
     return SVG_.map((g, i) => ({ i, g: g[0], l: buckets[i], it: svcItems(buckets[i]) })).filter(o => o.l.length);
   };
   const svcCards = (it, mode, sel, mul) => it.map(o => o.l.length > 1 ? famCard(o.f, o.l, mode, sel) : svcCard(o.l[0], mode, sel, mul)).join('');
-  return { ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups, svcCards, loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, hand, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
+  // ---------- mudar os serviços de uma marcação (igual na app das clientes e no painel) ----------
+  // tocar num serviço: junta, tira ou troca de tamanho. Devolve a lista nova, ou 'maos' / 'max' se não puder
+  const svcPick = (ids, id, byId, max = 4) => {
+    const f = famOf(byId(id)), same = f && ids.find(x => famOf(byId(x)) === f), k = ids.concat(id).map(i => svcKind(byId(i).name));
+    if (ids.includes(id)) return ids.filter(x => x !== id);
+    if (same) return ids.map(x => x === same ? id : x);
+    if (k.includes('maos') && !k.every(x => x === 'maos' || x === 'pes')) return 'maos';
+    return ids.length >= max ? 'max' : ids.concat(id);
+  };
+  // até que minuto os serviços podem ir: fecho, almoço ou a marcação seguinte. b = {day, start, home, pre}
+  const svcLimit = (set, b, taken) => {
+    const h = hoursFor(set, b.day), pre = b.home ? b.pre || 0 : 0, post = b.home ? pre : set.buffer_min || 0;
+    let lim = h ? h.c - pre : 1440; if (h && h.le > h.ls && b.start < h.ls) lim = Math.min(lim, h.ls - pre);
+    taken.forEach(t => { if (t.day === b.day && t.start_min >= b.start) lim = Math.min(lim, t.start_min - post); });
+    return lim;
+  };
+  // o = {title, sub, all, ids, b, price, pct, tag, taken, set, warn, save(ids, {price, minutes}) → {error} ou {html}}
+  function svcSheet(o) {
+    const byId = id => o.all.find(x => x.id === id), sum = (l, k) => l.reduce((a, i) => a + Number(byId(i)[k]), 0), key = l => [...l].sort().join();
+    const d = document.createElement('div'), back = document.activeElement, m0 = sum(o.ids, 'minutes'), lim = svcLimit(o.set, o.b, o.taken); let ids = [...o.ids], busy = false;
+    d.className = 'sheet msv cliapp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'msvT');
+    d.innerHTML = `<div class="shc"><button type="button" class="x" aria-label="Fechar">×</button><h3 id="msvT">${o.title}</h3><p class="muted">${o.sub}</p><div class="scs" id="msvL" role="group" aria-labelledby="msvT"></div><div class="msf"><div id="msvI" role="status"></div><button type="button" class="pk big" id="msvOk" disabled>Guardar serviços</button></div></div>`;
+    const q = s => d.querySelector(s), price = l => lessPct(sum(l, 'price'), o.pct || 0) + (o.fee || 0);
+    const draw = () => {
+      q('#msvL').innerHTML = svcGroups(o.all).map(g => svcCards(g.it, 'pick', ids, true)).join('');
+      const min = ids.length ? sum(ids, 'minutes') : 0, same = key(ids) === key(o.ids), late = min > m0 && o.b.start + min > lim, ex = ids.length && ids.every(i => isExtra(byId(i)));
+      const why = !ids.length ? '<span>Escolhe pelo menos um serviço.</span>' : ex ? '<span>O nail art é um extra: escolhe também outro serviço.</span>' : late ? `<span>Não cabe: esta hora só está livre até às ${hm(lim)}. Escolhe menos serviços ou muda primeiro a hora.</span>` : '';
+      q('#msvI').innerHTML = `<p class="msr"><span>Antes</span><span><span>${hm(o.b.start)} – ${hm(o.b.start + m0)}</span> · <b>${eur(o.price)}</b></span></p>`
+        + (same || !ids.length ? '' : `<p class="msr now"><span>Agora</span><span><span>${hm(o.b.start)} – ${hm(o.b.start + min)}</span> · <b>${eur(price(ids))}</b>${o.pct ? ` <span class="tag y">-${o.pct}%</span>` : ''}</span></p>`)
+        + (why ? `<p class="mse">${why}</p>` : o.warn && !same ? `<p class="msw"><span>${o.warn}</span></p>` : '');
+      q('#msvOk').disabled = busy || same || !!why; q('#msvOk').textContent = busy ? 'A guardar…' : 'Guardar serviços';
+    };
+    const close = () => { if (busy) return; d.remove(); document.removeEventListener('keydown', kd); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+    const pick = id => { if (busy) return; const r = svcPick(ids, id, byId); if (r === 'maos') return toast('A limpeza de mãos só se junta com pedicure. Tira a outra escolha para mudares.'); if (r === 'max') return toast('Podes escolher até 4 serviços.');
+      ids = r.filter(i => !isExtra(byId(i))).concat(r.filter(i => isExtra(byId(i)))); draw(); const f = q(`[data-svc="${id}"]`); if (f) f.focus({ preventScroll: true }); };
+    const kd = e => { if (e.key === 'Escape') return close(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.msv .sc[data-svc]')) { e.preventDefault(); return pick(+e.target.dataset.svc); }
+      if (e.key === 'Tab') { const b = [...d.querySelectorAll('button:not(:disabled),a[href],[tabindex="0"]')], a = document.activeElement, i = b.indexOf(a); if (i < 0 || (e.shiftKey ? i === 0 : i === b.length - 1)) { e.preventDefault(); b[e.shiftKey ? b.length - 1 : 0].focus(); } } };
+    d.onclick = async e => {
+      if (e.target === d || e.target.closest('.x,[data-msx]')) return close();
+      const s = e.target.closest('[data-svc]'); if (s) return pick(+s.dataset.svc);
+      if (!e.target.closest('#msvOk') || busy) return;
+      busy = true; draw(); let r; try { r = await o.save(ids, { price: price(ids), minutes: sum(ids, 'minutes') }); } catch (x) { r = { error: x }; }
+      busy = false; if (r && r.error) { toast(errMsg(r.error)); return draw(); }
+      if (!r || !r.html) return close();
+      q('#msvL').remove(); q('.msf').innerHTML = r.html + '<button type="button" class="pk big" data-msx>Fechar</button>'; q('[data-msx]').focus();
+    };
+    document.addEventListener('keydown', kd); document.body.appendChild(d); draw(); q('.x').focus({ preventScroll: true });
+  }
+  return { svcPick, svcSheet, ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups, svcCards, loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, hand, feriados, month, ymOf, ymAdd, MOL, nome, calLink, longDay, $, esc, pad, iso, parse, addD, today, diff, WD, MO, nice, hm, eur, N, bottle, card, toast, errMsg, freeSlots, hoursFor, dayOpen, sb };
 })();

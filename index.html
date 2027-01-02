@@ -67,7 +67,7 @@
 <script src="common.js"></script>
 <script>
 {
-const { ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups, svcCards, loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
+const { svcPick, svcSheet, ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups, svcCards, loyalPct, lessPct, TRAB, svcKind, NAILS, STAR, month, ymOf, ymAdd, nome, calLink, longDay, $, esc, iso, parse, addD, today, WD, MO, nice, hm, eur, N, card, toast, errMsg, freeSlots, hoursFor, dayOpen, bottle, pad, diff } = U;
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
@@ -317,6 +317,23 @@ const faqBox = () => `<div class="sh"><h3>Perguntas frequentes</h3></div>
   <details class="inf" data-k="d7"${dop('d7')}><summary>Como tratam os meus dados?</summary><p>Podes ler a <a href="privacidade.html">política de privacidade</a>.</p></details>`;
 // foto da ideia (só depois de o estúdio correr supabase/foto-ideia.sql): a cliente mostra as unhas que quer
 let ideas = null; // { id da marcação: foto } · null = ainda não disponível
+// serviços de cada marcação que ainda se podem mudar (só depois de o estúdio correr supabase/mudar-servicos.sql)
+let svEd = null;
+async function loadSvEd() {
+  svEd = null; if (!token || !me || !(me.bookings || []).length) return;
+  try { const r = await db.rpc('my_booking_services', { p_token: token }); svEd = r.error ? null : r.data; } catch (e) {}
+}
+function openSvcs(id) {
+  const b = (me.bookings || []).find(x => x.id === id), x = svEd && svEd[id]; if (!b || !x || !x.ids.every(svcById)) return;
+  svcSheet({
+    title: 'Mudar serviços', sub: `<span>${esc(longDay(b.day))}</span>, ${hm(b.start_min)}`, set: info.settings, all: info.services, ids: x.ids, fee: Number(x.fee) || 0, pct: Number(x.pct) || 0, price: Number(b.price),
+    b: { day: b.day, start: b.start_min, home: b.home, pre: x.pre }, taken: taken.filter(t => !(t.day === b.day && t.start_min === b.start_min - (x.pre || 0))),
+    save: async l => {
+      const r = await db.rpc('change_booking_services', { p_token: token, p_booking: id, p_services: l }); if (r.error) { await refresh(); return { error: r.error }; }
+      toast('Serviços mudados ✓'); await refresh();
+    }
+  });
+}
 async function loadIdeas() {
   if (!token || !me) { ideas = null; return; }
   try { const r = await db.rpc('my_booking_photos', { p_token: token }); ideas = !r.error && r.data && !Array.isArray(r.data) ? r.data : null; } catch (e) { ideas = null; }
@@ -378,7 +395,7 @@ function nextCard(b) {
       : `<span class="tag ok">CONFIRMADA ✓</span>${refI && (refI.promo_booked || {})[b.id] ? ` <span class="tag y">1.ª VISITA -${refI.promo_booked[b.id]}%</span>` : refPct(b) ? ` <span class="tag y">AMIGA -${RP()}%</span>` : ''}`}
     ${ideaCard(b)}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
-      : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
+      : `<button class="alt" data-move="${esc(b.id)}">Mudar hora</button>${svEd && svEd[b.id] ? `<button class="alt" data-msv="${esc(b.id)}">Mudar serviços</button>` : ''}<button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
       ${dep ? '' : `<a class="cal" ${calA({ day: b.day, start: b.start_min, service: b.service, minutes: b.minutes })}>${ic('cal', 16)} Calendário</a>`}</div>
   </div>`;
 }
@@ -738,6 +755,7 @@ function bind(who) {
   if ($('book')) $('book').onclick = book;
   if ($('toLogin')) $('toLogin').onclick = () => { ui.mode = 'login'; go('inicio'); setTimeout(() => $('lE') && $('lE').focus(), 50); };
   // marcações
+  c.querySelectorAll('[data-msv]').forEach(b => b.onclick = () => openSvcs(b.dataset.msv));
   c.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
     const bk = (me.bookings || []).find(x => x.id === b.dataset.move); if (!bk) return;
     ui.move = { id: bk.id }; ui.day = bk.day; ui.dayAuto = false; ui.ym = ymOf(bk.day); ui.start = null; ui.done = null; go('marcar', { step: 2 });
@@ -869,16 +887,12 @@ const travelMin = () => Number(info.settings.home_travel_min) || 0;
 // no próprio dia, só com a antecedência mínima (30 min; a base de dados confirma: supabase/antecedencia-marcar.sql)
 const leadMin = set => set.book_notice_min == null ? 30 : Number(set.book_notice_min) || 0;
 const slotsFor = (set, d, s, tk) => s.home ? freeSlots(set, d, s.minutes + 2 * s.travel, tk, 0, leadMin(set)).map(h => h + s.travel) : freeSlots(set, d, s.minutes, tk, undefined, leadMin(set));
-// limpeza de mãos: é para quem não quer gel nem acrílico, por isso só se junta com pedicure
-const maosOk = id => { const k = ui.svcs.concat(id).map(i => svcKind((svcById(i) || {}).name)); return !k.includes('maos') || k.every(x => x === 'maos' || x === 'pes'); };
-const sameFam = id => { const f = famOf(svcById(id) || { name: '' }); return f && ui.svcs.find(x => famOf(svcById(x) || { name: '' }) === f); };
 function pickSvc(id) {
   if (!multi()) { ui.svcs = [id]; return; }
-  if (ui.svcs.includes(id)) ui.svcs = ui.svcs.filter(x => x !== id);
-  else if (sameFam(id)) ui.svcs = ui.svcs.map(x => x === sameFam(id) ? id : x); // outro tamanho do mesmo serviço: troca
-  else if (!maosOk(id)) toast('A limpeza de mãos só se junta com pedicure. Tira a outra escolha para mudares.');
-  else if (ui.svcs.length >= MAXS) toast(`Podes escolher até ${MAXS} serviços.`);
-  else ui.svcs = ui.svcs.concat(id);
+  const r = svcPick(ui.svcs, id, svcById, MAXS);
+  if (r === 'maos') toast('A limpeza de mãos só se junta com pedicure. Tira a outra escolha para mudares.');
+  else if (r === 'max') toast(`Podes escolher até ${MAXS} serviços.`);
+  else ui.svcs = r;
 }
 // o 1.º serviço vai em p_service; os outros em p_extra (só se houver)
 function bookArgs() {
@@ -894,7 +908,7 @@ function cal(x) {
   return calLink(info.settings.name, svcLabel(x.service), x.day, x.start, x.start + min, new URL('./', location.href).href);
 }
 async function refresh() {
-  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush(), loadGift(), loadIdeas()]); render(); }
+  try { await Promise.all([loadMe(), loadTaken()]); await Promise.all([loadRef(), loadPush(), loadGift(), loadIdeas(), loadSvEd()]); render(); }
   catch (e) { toast(errMsg(e)); }
 }
 if (db) {
@@ -907,7 +921,7 @@ if (db) {
       await Promise.race([loadInfo(), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
       const err = await main; await tr; await Promise.race([extras, new Promise(r => setTimeout(r, 400))]);
       render(); if (err instanceof Error || (err && err.message)) toast(errMsg(err));
-      Promise.all([extras, loadRef(), loadPush(), loadGift(), loadIdeas()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
+      Promise.all([extras, loadRef(), loadPush(), loadGift(), loadIdeas(), loadSvEd()]).then(() => { if (!ui.busy) render(); }).catch(() => {});
     } catch (e) {
       $('cli').innerHTML = `<div class="box center offl">${vart('entornado')}<h3>Sem ligação</h3><p class="muted">Não conseguimos falar com o servidor. Verifica a internet e tenta outra vez.</p><button class="pk big" id="retry">Tentar outra vez</button></div>`;
       $('retry').onclick = () => { $('cli').innerHTML = SKEL; boot(); };

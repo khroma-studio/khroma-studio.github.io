@@ -3,6 +3,7 @@ window.I18N_ES = {
   D: {
     'Instala a app': 'Instala la app', 'Fica no teu telemóvel, com o cartão e as marcações sempre à mão.': 'Queda en tu celular, con la tarjeta y las reservas siempre a mano.',
     'Instalar': 'Instalar', 'Fechar': 'Cerrar', 'Abre este link no navegador para instalares a app.': 'Abre este enlace en el navegador para instalar la app.',
+    'Mudar hora': 'Cambiar hora', 'Mudar serviços': 'Cambiar servicios', 'Guardar serviços': 'Guardar servicios', 'Antes': 'Antes', 'Agora': 'Ahora', 'Escolhe pelo menos um serviço.': 'Elige al menos un servicio.', 'Serviços mudados ✓': 'Servicios cambiados ✓', 'Não há tempo para estes serviços a esta hora. Escolhe menos serviços ou muda primeiro a hora.': 'No hay tiempo para estos servicios a esta hora. Elige menos servicios o cambia primero la hora.', 'Já pagaste a caução desta marcação. Para mudar os serviços, fala com o estúdio.': 'Ya pagaste el depósito de esta reserva. Para cambiar los servicios, habla con el estudio.',
     'Fica no teu ecrã, como uma app. Vê como em 3 passos.': 'Queda en tu pantalla, como una app. Mira cómo en 3 pasos.',
     'Como?': '¿Cómo?', 'Ver como': 'Ver cómo', 'Como instalar': 'Cómo instalar', 'Instalar no telemóvel': 'Instalar en el celular', 'Abre no navegador': 'Abre en el navegador',
     'Toca em': 'Toca', 'Partilhar': 'Compartir', ', o quadrado com a seta para cima (em baixo no Safari, ou ao lado do endereço).': ', el cuadrado con la flecha hacia arriba (abajo en Safari, o junto a la dirección).',
@@ -168,7 +169,7 @@ window.I18N_ES = {
     ['Faltam', 'Faltan'], ['visitas para', 'visitas para'], ['visita para', 'visita para'],
     ['{n} visitas', '{n} visitas'], ['{n} visita(s)', '{n} visita(s)'], ['{n} visita', '{n} visita'], ['{n} serviços', '{n} servicios'], ['{n} escolhidos', '{n} elegidos'], ['{n} escolhido', '{n} elegido'],
     ['{n} opções · desde {p}', '{n} opciones · desde {p}'], ['{n} opção · desde {p}', '{n} opción · desde {p}'], ['{n} opções', '{n} opciones'], ['{n} opção', '{n} opción'], ['desde {p}', 'desde {p}'],
-    ['{n} horas livres', '{n} horarios libres'], ['poucas vagas: {n}', 'pocos cupos: {n}'], ['fechado: {r}', 'cerrado: {r}'],
+    ['{n} horas livres', '{n} horarios libres'], ['Não cabe: esta hora só está livre até às {h}. Escolhe menos serviços ou muda primeiro a hora.', 'No cabe: esta hora solo está libre hasta las {h}. Elige menos servicios o cambia primero la hora.'], ['poucas vagas: {n}', 'pocos cupos: {n}'], ['fechado: {r}', 'cerrado: {r}'],
     ['{n}/6 visitas', '{n}/6 visitas'], ['{n} estrela', '{n} estrella'], ['{n} estrelas', '{n} estrellas'],
     ['Sim, na app, até {n} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.', 'Sí, en la app, hasta {n} horas antes. Después, habla con el estudio por WhatsApp.'],
     ['Podes alterar ou cancelar na app até {n} horas antes. Depois disso, fala com o estúdio.', 'Puedes cambiar o cancelar en la app hasta {n} horas antes. Después, habla con el estudio.'],

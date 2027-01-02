@@ -12,6 +12,7 @@
     // topo, instalar
     'Instala a app': 'Install the app', 'Fica no teu telemóvel, com o cartão e as marcações sempre à mão.': 'Keep it on your phone, with your card and bookings always at hand.',
     'Instalar': 'Install', 'Fechar': 'Close', 'Abre este link no navegador para instalares a app.': 'Open this link in your browser to install the app.',
+    'Mudar hora': 'Change time', 'Mudar serviços': 'Change services', 'Guardar serviços': 'Save services', 'Antes': 'Before', 'Agora': 'Now', 'Escolhe pelo menos um serviço.': 'Choose at least one service.', 'Serviços mudados ✓': 'Services changed ✓', 'Não há tempo para estes serviços a esta hora. Escolhe menos serviços ou muda primeiro a hora.': 'There isn’t enough time for these services at this time. Choose fewer services or change the time first.', 'Já pagaste a caução desta marcação. Para mudar os serviços, fala com o estúdio.': 'You’ve already paid the deposit for this booking. To change the services, talk to the studio.',
     'Fica no teu ecrã, como uma app. Vê como em 3 passos.': 'Keep it on your home screen like an app. See how in 3 steps.',
     'Como?': 'How?', 'Ver como': 'Show me how', 'Como instalar': 'How to install', 'Instalar no telemóvel': 'Install on your phone', 'Abre no navegador': 'Open in your browser',
     'Toca em': 'Tap', 'Partilhar': 'Share', ', o quadrado com a seta para cima (em baixo no Safari, ou ao lado do endereço).': ', the square with an arrow pointing up (at the bottom in Safari, or next to the address).',
@@ -184,7 +185,7 @@
     ['Faltam', 'Only'], ['visitas para', 'visits to go for'], ['visita para', 'visit to go for'],
     ['{n} visitas', '{n} visits'], ['{n} visita(s)', '{n} visit(s)'], ['{n} visita', '{n} visit'], ['{n} serviços', '{n} services'], ['{n} escolhidos', '{n} selected'], ['{n} escolhido', '{n} selected'],
     ['{n} opções · desde {p}', '{n} options · from {p}'], ['{n} opção · desde {p}', '{n} option · from {p}'], ['{n} opções', '{n} options'], ['{n} opção', '{n} option'], ['desde {p}', 'from {p}'],
-    ['{n} horas livres', '{n} free times'], ['poucas vagas: {n}', 'few spots: {n}'], ['fechado: {r}', 'closed: {r}'],
+    ['{n} horas livres', '{n} free times'], ['Não cabe: esta hora só está livre até às {h}. Escolhe menos serviços ou muda primeiro a hora.', 'Doesn’t fit: this time is only free until {h}. Choose fewer services or change the time first.'], ['poucas vagas: {n}', 'few spots: {n}'], ['fechado: {r}', 'closed: {r}'],
     ['{n}/6 visitas', '{n}/6 visits'], ['{n}/6', '{n}/6'], ['{n} estrela', '{n} star'], ['{n} estrelas', '{n} stars'],
     ['Sim, na app, até {n} horas antes. Depois disso, fala com o estúdio pelo WhatsApp.', 'Yes, in the app, up to {n} hours before. After that, talk to the studio on WhatsApp.'],
     ['Podes alterar ou cancelar na app até {n} horas antes. Depois disso, fala com o estúdio.', 'You can change or cancel in the app up to {n} hours before. After that, talk to the studio.'],
