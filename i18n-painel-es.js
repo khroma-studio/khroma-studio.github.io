@@ -124,6 +124,8 @@ window.I18N_PAINEL = {
     'De': 'Desde', 'Até (opcional)': 'Hasta (opcional)', 'Motivo': 'Motivo', 'Fechar estes dias': 'Cerrar estos días', 'Nenhum dia fechado.': 'Ningún día cerrado.',
     'Ex.: Consulta médica': 'Ej.: Consulta médica', 'Ex.: Férias, Feriado municipal': 'Ej.: Vacaciones, Feriado local',
     'Regras e avisos': 'Reglas y avisos', 'Coisas que as clientes veem na app. Mudas aqui e fica logo atualizado.': 'Cosas que las clientas ven en la app. Lo cambias aquí y se actualiza al instante.',
+    'Antecedência mínima para marcar (minutos)': 'Anticipación mínima para reservar (minutos)', 'Só para as clientes: quanto tempo antes podem marcar para hoje. 0 = sem mínimo. No painel podes marcar sempre.': 'Solo para las clientas: con cuánto tiempo pueden reservar para hoy. 0 = sin mínimo. En el panel puedes reservar siempre.',
+    'Email para receber os avisos das marcações (vazio = não envia)': 'Correo para recibir los avisos de las reservas (vacío = no envía)', 'Recebes um email quando uma cliente marca, muda ou cancela pela app. O que fazes no painel não avisa. As clientes não veem este email.': 'Recibes un correo cuando una clienta reserva, cambia o cancela por la app. Lo que haces en el panel no avisa. Las clientas no ven este correo.', 'Confirma o email dos avisos': 'Confirma el correo de los avisos',
     'Faltas até pedir caução': 'Faltas hasta pedir depósito', 'Aviso para cancelar (horas)': 'Aviso para cancelar (horas)',
     'Número MB Way (para as cauções)': 'Número MB Way (para los depósitos)', 'Frase das novidades (início da app)': 'Frase de novedades (inicio de la app)',
     // Marcar: passos iguais ao site das clientes

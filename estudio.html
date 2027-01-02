@@ -611,19 +611,22 @@ function renderRules() {
   const el = $('rulesIn'); if (!el) return;
   if (!('news_text' in (set || {}))) { el.innerHTML = '<p class="muted" style="margin:0">Para usar, corre primeiro <b>supabase/regras-e-avisos.sql</b> no SQL Editor.</p>'; return; }
   if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-  el.innerHTML = `<div class="two"><span><label for="rFal">Faltas até pedir caução</label><input id="rFal" type="number" min="0" max="20" value="${set.max_faltas ?? 3}"></span>
+  el.innerHTML = `<div class="two" style="align-items:end"><span><label for="rFal">Faltas até pedir caução</label><input id="rFal" type="number" min="0" max="20" value="${set.max_faltas ?? 3}"></span>
       <span><label for="rNot">Aviso para cancelar (horas)</label><input id="rNot" type="number" min="0" max="168" value="${set.min_notice_hours ?? 24}"></span></div>
+    ${'book_notice_min' in set ? `<label for="rAnt">Antecedência mínima para marcar (minutos)</label><input id="rAnt" type="number" min="0" max="1440" step="5" inputmode="numeric" value="${set.book_notice_min}">
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Só para as clientes: quanto tempo antes podem marcar para hoje. 0 = sem mínimo. No painel podes marcar sempre.</p>` : ''}
     <label for="rMb">Número MB Way (para as cauções)</label><input id="rMb" maxlength="30" value="${esc(set.mbway || '')}" placeholder="Ex.: 939 226 238">
     <label for="rGg">Ligação para avaliar no Google (vazio = não mostra)</label><input id="rGg" type="url" maxlength="300" value="${esc(set.google_url || '')}" placeholder="https://maps.app.goo.gl/...">
     <label for="rNw">Frase das novidades (início da app)</label><input id="rNw" maxlength="120" value="${esc(set.news_text || '')}" placeholder="Ex.: Nail art de primavera 🌸 Vê os trabalhos mais recentes">
-    ${studioMail == null ? '' : `<label for="rEm">Email para receber as marcações novas (vazio = não envia)</label><input id="rEm" type="email" maxlength="120" autocomplete="off" value="${esc(studioMail)}" placeholder="Ex.: nome@email.com">
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Recebes um email quando uma cliente marca pela app. As marcações feitas no painel não avisam. As clientes não veem este email.</p>`}
+    ${studioMail == null ? '' : `<label for="rEm">Email para receber os avisos das marcações (vazio = não envia)</label><input id="rEm" type="email" maxlength="120" autocomplete="off" value="${esc(studioMail)}" placeholder="Ex.: nome@email.com">
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Recebes um email quando uma cliente marca, muda ou cancela pela app. O que fazes no painel não avisa. As clientes não veem este email.</p>`}
     <button class="pk" id="rSave" style="width:100%;margin-top:12px">Guardar</button>`;
   $('rSave').onclick = () => {
     const g = $('rGg').value.trim(); if (g && !/^https:\/\//.test(g)) { toast('A ligação do Google tem de começar por https://'); return; }
-    const em = $('rEm') ? $('rEm').value.trim() : null; if (em && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(em)) { toast('Confirma o email das marcações novas'); return; }
+    const em = $('rEm') ? $('rEm').value.trim() : null; if (em && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(em)) { toast('Confirma o email dos avisos'); return; }
     act(async () => { if (em !== null && em !== studioMail) { const r = await db.from('studio_notify').update({ email: em }).eq('id', 1); if (r.error) return r; }
       return db.from('settings').update({ max_faltas: Math.min(20, Math.max(0, Math.round(+$('rFal').value || 0))), min_notice_hours: Math.min(168, Math.max(0, Math.round(+$('rNot').value || 0))),
+      ...($('rAnt') ? { book_notice_min: Math.min(1440, Math.max(0, Math.round(+$('rAnt').value || 0))) } : {}),
       mbway: $('rMb').value.trim(), google_url: g, news_text: $('rNw').value.trim() }).eq('id', 1); }, 'Regras e avisos guardados');
   };
 }

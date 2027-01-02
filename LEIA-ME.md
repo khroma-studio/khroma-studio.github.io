@@ -140,8 +140,8 @@ Ao marcar, a cliente pode juntar uma foto das unhas que quer (ou mais tarde, na 
 - Para funcionar, corre uma vez `supabase/foto-ideia.sql`.
 
 ## Email ao estúdio por cada marcação
-Quando uma cliente marca pela app, sai um email para o endereço escrito no painel, em **Regras e avisos** (vazio = desligado). As marcações feitas no painel não avisam.
-- Para funcionar: publica a função `supabase/functions/avisar-estudio` (sem verificação de JWT) e corre uma vez `supabase/aviso-marcacao.sql`.
+Quando uma cliente marca, muda os serviços, muda a hora ou cancela pela app, sai um email para o endereço escrito no painel, em **Regras e avisos** (vazio = desligado). As marcações feitas no painel não avisam.
+- Para funcionar: publica a função `supabase/functions/avisar-estudio` (sem verificação de JWT) e corre uma vez `supabase/aviso-marcacao.sql` e `supabase/aviso-mudanca.sql` (cancelar e mudar a hora).
 
 ## Guia dos tamanhos
 No Início da app das clientes (caixa "Tamanhos") e em "Que tamanho escolher?": só informação, a preto e branco. Fotografias de unhas ovais em `desenhos/t-*.webp`; textos em `TZ` no `index.html`.
@@ -171,7 +171,7 @@ Três passos (Serviço, Dia e hora, Confirmar), com a escolha da cliente no iní
 - Horas bloqueadas: aparecem na agenda (Horas, Dia, Semana e folha de imprimir) como um bloco "Bloqueado", com o motivo; tocar mostra o botão Desbloquear.
 
 ## Antecedência mínima para marcar
-As clientes só podem marcar (ou mudar) para hoje com pelo menos 30 minutos de antecedência. No painel não há mínimo. Base de dados: `supabase/antecedencia-marcar.sql`; o valor está em `settings.book_notice_min` (0 = sem mínimo).
+As clientes só podem marcar (ou mudar) para hoje com pelo menos 30 minutos de antecedência. No painel não há mínimo. Base de dados: `supabase/antecedencia-marcar.sql`; o valor muda-se no painel, em **Regras e avisos** (`settings.book_notice_min`, 0 = sem mínimo).
 
 ## Último passo da marcação
 O menu de baixo desaparece no passo «Confirmar», para não tapar o formulário. Os formulários de registo têm a ligação para a política de privacidade.
