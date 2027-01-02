@@ -56,7 +56,7 @@ async function send(id: string) {
     const sv: { id: number; name: string }[] = await rest(`services?id=in.(${ids.join(',')})&select=id,name`);
     const service = ids.map(i => sv.find(s => s.id === i)?.name).filter(Boolean).join(' + ');
     const c = b.clients ?? {}, who = line(nome(String(c.first_name ?? '').trim()) + ' ' + nome(String(c.last_name ?? '').trim())) || 'Cliente';
-    const when = longDay(b.day), dep = b.status === 'caucao', off = b.discount ? ` (6.ª visita -${b.loyal_pct || 50}%)` : b.ref_pct ? ` (amiga -${b.ref_pct}%)` : '';
+    const when = longDay(b.day), dep = b.status === 'caucao', off = b.discount ? ` (6.ª visita -${b.loyal_pct || 50}%)` : b.promo_pct ? ` (1.ª visita -${b.promo_pct}%)` : b.ref_pct ? ` (amiga -${b.ref_pct}%)` : '';
     const rows: [string, string][] = [['Dia', when], ['Hora', hm(b.start_min)], ['Serviço', service], ['Preço', eur(b.price) + off]];
     if (b.home) rows.push(['Local', 'Ao domicílio']);
     if (c.phone) rows.push(['Contacto', '+' + c.phone]);

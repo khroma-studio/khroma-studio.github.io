@@ -109,6 +109,15 @@ Quando a amiga nova vem à primeira visita (carregas em **Concluir**), quem a tr
 - Se a marcação for cancelada ou a cliente faltar, o desconto volta para ela.
 - Para funcionar, corre uma vez `supabase/amiga-15.sql` no SQL Editor. Até lá, a app continua com o carimbo.
 
+## Código PRIMEIRA10: 10% na primeira visita
+- Só para clientes novas (sem visitas nem carimbos). Escrevem `PRIMEIRA10` no campo do código ao registar, ao marcar ou no separador Cartão. Também dá por link: `https://khroma-studio.github.io/?ref=PRIMEIRA10`.
+- Vale uma vez por pessoa: não volta a dar com outro registo que tenha o mesmo telemóvel ou email, nem depois de a ficha ser apagada.
+- Entra numa só marcação. Se for cancelada ou a cliente faltar, volta a ficar disponível. Se remarcar, mantém-se.
+- Não se junta à 6.ª visita, nem ao desconto «Traz uma amiga» (esse fica guardado), nem ao código de uma amiga. A deslocação ao domicílio não leva desconto.
+- No painel: etiqueta «1.ª VISITA -10%» na agenda, código na ficha da cliente (Recomendações) e desconto na mensagem de WhatsApp. As marcações feitas no painel também levam o desconto.
+- Ligar, desligar e mudar a percentagem: Estúdio → Serviços → Estúdio e cartão. Desligar não muda as marcações já feitas.
+- Para funcionar: corre uma vez `supabase/primeira10.sql` no SQL Editor (depois de todos os outros) e atualiza as funções `confirmar-marcacao` e `avisar-estudio`, para o email dizer o motivo do desconto. Até lá, a app continua como estava.
+
 ## Desconto da 6.ª visita
 A percentagem muda-se no painel, em **Estúdio → Serviços → Estúdio e cartão**. As 6.ªs visitas já marcadas ficam com o preço que a cliente viu.
 - Para funcionar: atualiza a função `confirmar-marcacao` e corre uma vez `supabase/sexta-visita-25.sql` (depois de `supabase/amiga-15.sql`).

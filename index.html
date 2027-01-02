@@ -71,17 +71,24 @@ const { ic, SVI, svcArt, dur, isExtra, szOf, famOf, famName, svcLabel, svcGroups
 const db = U.sb();
 const TK = 'cartao-token';
 // link de uma amiga (?ref=CÓDIGO): guarda o código até a cliente ter cartão
-try { const r0 = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); if (r0.length >= 4) localStorage.setItem('ref-code', r0); } catch (e) {}
+try { const r0 = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20); if (r0.length >= 4) localStorage.setItem('ref-code', r0); } catch (e) {}
 const refSaved = () => { try { return localStorage.getItem('ref-code') || ''; } catch (e) { return ''; } };
-// código de amiga escrito ao registar: devolve '' (sem código), 'ok' ou a frase a mostrar
+// código promocional da primeira visita (só depois de correr supabase/primeira10.sql, e enquanto estiver ligado no painel)
+const promoS = () => { const s = (info && info.settings) || {}; return s.promo_on && s.promo_code ? { code: s.promo_code, pct: Number(s.promo_pct) || 0 } : null; };
+const codeLbl = () => promoS() ? 'Código de amiga ou promocional' : 'Código de uma amiga';
+const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const promoTxt = () => `${refI.promo} aplicado: ${Object.values(refI.promo_booked || {})[0] || refI.promo_pct}% na tua primeira visita`;
+// desconto da primeira visita na próxima marcação: com cartão, quem diz é a base de dados; sem cartão, conta o código escrito
+const promoPct = () => { if (me) return refI && refI.promo_open ? Number(refI.promo_pct) || 0 : 0; const p = promoS(); return p && cleanCode($('rC') ? $('rC').value : refSaved()) === p.code ? p.pct : 0; };
+// código (de amiga ou promocional) escrito ao registar: devolve '' (sem código), 'ok', 'promo' ou a frase a mostrar
 async function regCode(v) {
-  v = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  v = cleanCode(v);
   try { localStorage.removeItem('ref-code'); } catch (e) {}
   if (!v) return '';
-  const { error } = await db.rpc('apply_referral', { p_token: token, p_code: v });
-  if (!error) return 'ok';
-  if (!/codigo_invalido|proprio_codigo|ja_indicada|ja_tem_visitas/.test(error.message || '')) try { localStorage.setItem('ref-code', v); } catch (e) {} // falhou a ligação: tenta outra vez ao abrir
-  return /codigo_invalido/.test(error.message || '') ? 'O código da amiga não existe. Podes corrigi-lo no separador Cartão.' : errMsg(error);
+  const { data, error } = await db.rpc('apply_referral', { p_token: token, p_code: v });
+  if (!error) return data === 'promo' ? 'promo' : 'ok';
+  if (!/promo|codigo_invalido|proprio_codigo|ja_indicada|ja_tem_visitas/.test(error.message || '')) try { localStorage.setItem('ref-code', v); } catch (e) {} // falhou a ligação: tenta outra vez ao abrir
+  return /codigo_invalido/.test(error.message || '') ? 'Esse código não existe. Podes corrigi-lo no separador Cartão.' : errMsg(error);
 }
 const PCT = () => loyalPct(info && info.settings); // desconto da 6.ª visita
 let refI = null, pushSt = null, pushErr = '';
@@ -96,10 +103,12 @@ async function loadRef() {
   try {
     let r = await db.rpc('my_referral', { p_token: token }); refI = r.error ? null : r.data;
     let saved = ''; try { saved = localStorage.getItem('ref-code') || ''; } catch (e) {}
-    if (saved && refI && refI.can_apply) {
+    const pr = promoS(), isP = !!pr && saved === pr.code; // código promocional que veio no link: se não der, diz porquê
+    if (saved && refI && (refI.can_apply || (isP && !refI.promo))) {
       const a = await db.rpc('apply_referral', { p_token: token, p_code: saved });
       try { localStorage.removeItem('ref-code'); } catch (e) {}
-      if (!a.error) { toast('Código da amiga aplicado 🎉'); r = await db.rpc('my_referral', { p_token: token }); refI = r.error ? null : r.data; }
+      if (!a.error) { r = await db.rpc('my_referral', { p_token: token }); refI = r.error ? null : r.data; toast(a.data === 'promo' && refI ? promoTxt() : 'Código da amiga aplicado 🎉'); }
+      else if (isP) toast(errMsg(a.error));
     } else if (saved && refI && !refI.can_apply) { try { localStorage.removeItem('ref-code'); } catch (e) {} }
   } catch (e) { refI = null; }
 }
@@ -259,7 +268,7 @@ function entryBox(intro) {
       </div>
       <label for="sP">Contacto (WhatsApp)</label><input id="sP" type="tel" required inputmode="tel" autocomplete="tel" pattern="[0-9 +()-]{9,}" title="Pelo menos 9 algarismos" placeholder="Ex.: 912 345 678">
       <label for="sE">Email</label><input id="sE" type="email" required autocomplete="email" placeholder="Ex.: ana@email.com">
-      <label for="sC">Código de uma amiga <span class="muted">(opcional)</span></label><input id="sC" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Se uma amiga te deu um código" value="${esc(refSaved())}">
+      <label for="sC">${codeLbl()} <span class="muted">(opcional)</span></label><input id="sC" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${promoS() ? 'Escreve aqui o código' : 'Se uma amiga te deu um código'}" value="${esc(refSaved())}">
       <button class="pk big" id="sB" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A criar…' : 'Criar o meu cartão'}</button>
       <p class="muted" style="margin:10px 0 0;font-size:14px">Preferes marcar já? <button type="button" class="lnk" id="goBook">Começar a marcar</button></p>
     </form>` : ''}
@@ -365,7 +374,7 @@ function nextCard(b) {
     <div class="nd">${esc(nice(b.day))}</div>
     <div class="nt">${ic('clock', 17)} ${hm(b.start_min)} · ${esc(svcLabel(b.service))}${b.home ? ' · 🏠 ao domicílio' : ''}</div>
     ${dep ? `<p class="dep" style="color:var(--ink)">Paga a caução de <b>${eur(b.price)}</b> por MB Way para o <b>${mbway()}</b> para confirmar.<br><button type="button" class="alt mbw" data-mbw>Copiar número MB Way</button></p>`
-      : `<span class="tag ok">CONFIRMADA ✓</span>${refPct(b) ? ` <span class="tag y">AMIGA -${RP()}%</span>` : ''}`}
+      : `<span class="tag ok">CONFIRMADA ✓</span>${refI && (refI.promo_booked || {})[b.id] ? ` <span class="tag y">1.ª VISITA -${refI.promo_booked[b.id]}%</span>` : refPct(b) ? ` <span class="tag y">AMIGA -${RP()}%</span>` : ''}`}
     ${ideaCard(b)}
     <div class="na">${b.locked ? `<p class="lock">Faltam menos de ${notice()} horas. Para alterar ou cancelar, fala com o estúdio.</p>`
       : `<button class="alt" data-move="${esc(b.id)}">Alterar</button><button class="alt" data-cancel="${esc(b.id)}">Cancelar</button>`}
@@ -492,15 +501,13 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
   const steps = ['Serviço', 'Dia e hora', 'Confirmar'];
   const head = `<div class="stepper">${steps.map((t, i) => `<div class="stp ${ui.step === i + 1 ? 'on' : ui.step > i + 1 ? 'done' : ''}"><i>${ui.step > i + 1 ? '✓' : i + 1}</i><span>${t}</span></div>`).join('<b></b>')}</div>
     ${mv ? `<div class="movebar"><div>A mudar <b>${nice(mv.day)}, ${hm(mv.start_min)}</b><br><span class="muted">${esc(svcLabel(mv.service))}</span></div><button type="button" class="alt" id="mvX">Não alterar</button></div>` : ''}`;
-  // desconto por ter trazido uma amiga: não se junta ao desconto da 6.ª visita (a base de dados faz a mesma conta)
-  const r15 = !disc && !mv && s && ref15() && refI.credits > 0, p15 = r15 ? lessPct(s.price, RP()) : 0;
-  const price = s ? (disc ? lessPct(s.price, PCT()) : r15 ? p15 : s.price) + s.fee : 0;
+  const dl = deal(s), price = s ? dl.price : 0; ui.shown = price;
   if (ui.step === 1) return head + `<h2 class="sth">${multi() ? 'Que serviços queres?' : 'Que serviço queres?'}</h2>
     ${homeOn() ? `<div class="segm" role="group" aria-label="Onde" style="margin:0 0 12px"><button type="button" id="hmS" aria-pressed="${!ui.home}">No estúdio</button><button type="button" id="hmH" aria-pressed="${!!ui.home}">🏠 Ao domicílio${homeFee() ? ' · +' + eur(homeFee()) : ''}</button></div>` : ''}
     ${multi() ? `<p class="muted" style="margin:-4px 0 10px">Podes escolher mais do que um (até ${MAXS}).</p>` : ''}
     <div class="scs" id="svc" role="${multi() ? 'group' : 'radiogroup'}" aria-label="Serviços">${sizeHelp()}${svcInner('pick')}</div>
     ${multi() && s && s.ids.length > 1 ? `<p class="svsum" role="status"><b>${s.ids.length} serviços</b> · ${dur(s.minutes)} · <b>${eur(s.price + s.fee)}</b>${s.home ? ' (com deslocação)' : ''}</p>` : ''}
-    ${disc && s ? `<p class="disc"><span class="tag y">6.ª VISITA -${PCT()}%</span> Pagas <b>${eur(lessPct(s.price, PCT()) + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : r15 ? `<p class="disc"><span class="tag y">AMIGA -${RP()}%</span> Pagas <b>${eur(p15 + s.fee)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
+    ${dl && dl.tag ? `<p class="disc"><span class="tag y">${dl.tag}</span> Pagas <b>${eur(price)}</b> em vez de <s>${eur(s.price + s.fee)}</s></p>` : ''}
     <div class="cta"><button class="pk big" id="next1" ${s ? '' : 'disabled'}>Continuar ${ic('chev', 18)}</button></div>`;
   if (ui.step === 2) {
     const strip = []; for (let i = 0; i < 70; i++) { const d = iso(addD(new Date(), i)); if (!dayOpen(set, d)) continue; const o = ok(d), n = o ? nFree(d) : 0; strip.push({ d, o: o && (n > 0 || wlOn()), cls: closed[d] ? 'fech' : !o ? '' : n > 3 ? 'verde' : n ? 'amarelo' : 'vermelho' }); }
@@ -523,7 +530,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       <div class="rr">${ic('cal')}<span>Dia</span><b>${esc(longDay(ui.day))}</b></div>
       <div class="rr">${ic('clock')}<span>Hora</span><b>${hm(ui.start)} – ${hm(ui.start + s.minutes)}</b></div>
       ${s.home ? `<div class="rr">${ic('home')}<span>Local</span><b>Ao domicílio${s.fee ? ' · deslocação ' + eur(s.fee) : ''}</b></div>` : ''}
-      <div class="rr tot">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${(disc && !mv) || r15 ? `<s class="muted">${eur(s.price + s.fee)}</s> ` : ''}${eur(price)}</b></div>
+      <div id="rcTot" class="rctot">${totRows(s, dep)}</div>
       <p class="pol">${ic('info', 16)} Podes alterar ou cancelar na app até ${notice()} horas antes. Depois disso, fala com o estúdio.${dep ? ` A hora fica reservada até o estúdio receber a caução por MB Way (${mbway()}).` : ''}</p>
     </div>
     ${who ? '' : `<form class="box" id="regF">
@@ -534,7 +541,7 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       </div>
       <label for="rP">Contacto (WhatsApp)</label><input id="rP" type="tel" required inputmode="tel" autocomplete="tel" pattern="[0-9 +()-]{9,}" title="Pelo menos 9 algarismos" placeholder="Ex.: 912 345 678">
       <label for="rE">Email</label><input id="rE" type="email" required autocomplete="email" placeholder="Ex.: ana@email.com">
-      <label for="rC">Código de uma amiga <span class="muted">(opcional)</span></label><input id="rC" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Se uma amiga te deu um código" value="${esc(refSaved())}">
+      <label for="rC">${codeLbl()} <span class="muted">(opcional)</span></label><input id="rC" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${promoS() ? 'Escreve aqui o código' : 'Se uma amiga te deu um código'}" value="${esc(refSaved())}">
       <p class="muted" style="font-size:13px;margin:10px 0 0">Já tens cartão? <button type="button" class="lnk" id="toLogin">Entra com o teu email</button></p>
     </form>`}
     ${!mv && ideaOn() ? `<div class="box ideab" id="ideaN">${ideaNew()}</div>` : ''}
@@ -542,6 +549,22 @@ function scrMarcar(who, up, set, mv, s, tk, disc) {
       ? `<button class="pk big" id="book" ${ui.busy ? 'disabled' : ''}>${ui.busy ? (mv ? 'A alterar…' : 'A marcar…') : mv ? 'Mudar para este horário' : dep ? 'Reservar (com caução)' : 'Confirmar marcação'}</button>`
       : `<button class="pk big" id="regB" form="regF" ${ui.busy ? 'disabled' : ''}>${ui.busy ? 'A marcar…' : 'Marcar e criar o meu cartão'}</button>`}</div>`;
 }
+// preço final: um só desconto por marcação (6.ª visita, depois primeira visita, depois amiga) e nunca sobre a deslocação.
+// A base de dados faz a mesma conta.
+function deal(s) {
+  if (!s) return null;
+  const mv = ui.move, up = me ? me.bookings || [] : [], six = me && me.stamps >= N - 1 && !up.length, p1 = promoPct();
+  const [pct, tag] = mv ? [0, ''] : six ? [PCT(), '6.ª VISITA'] : p1 ? [p1, '1.ª VISITA'] : ref15() && refI.credits > 0 ? [RP(), 'AMIGA'] : [0, ''];
+  return { price: Math.round(((pct ? lessPct(s.price, pct) : s.price) + s.fee) * 100) / 100, tag: pct ? `${tag} -${pct}%` : '' };
+}
+function totRows(s, dep) {
+  const d = deal(s);
+  return `${d.tag ? `<div class="rr">${ic('card')}<span>Desconto</span><b><span class="tag y">${d.tag}</span></b></div>` : ''}
+      <div class="rr tot" role="status">${ic('euro')}<span>${dep ? 'Caução (MB Way)' : 'Total'}</span><b>${d.tag ? `<s class="muted">${eur(s.price + s.fee)}</s> ` : ''}${eur(d.price)}</b></div>`;
+}
+// antes de gravar: confirma na base de dados que o preço é mesmo o que está no ecrã
+async function samePrice() { const p = ui.shown; await loadRef(); const d = deal(ui.cur); return !d || Math.abs(d.price - p) < .005; }
+const PRMUD = 'O preço mudou. Vê o total e confirma outra vez.';
 function scrDone() {
   const l = ui.done, dep = l.status === 'caucao';
   return `<div class="done okbox" role="status">
@@ -582,7 +605,7 @@ function refBox() {
     <div class="rcode" aria-label="O teu código">${esc(refI.code)}</div>
     <div class="row2"><button type="button" class="pk" data-refshare>Partilhar</button><button type="button" class="alt" data-refcopy>Copiar</button></div>
     ${Number(refI.rewarded) ? `<p class="center" style="margin:12px 0 0">${ref15() ? 'Amigas que já vieram:' : 'Amigas que já te deram carimbo:'} <b>${Number(refI.rewarded)}</b></p>` : ''}
-    ${refI.can_apply ? `<div class="refuse"><p class="muted" style="margin:14px 0 6px">Tens o código de uma amiga?</p><div class="row2"><input id="refIn" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="Código"><button type="button" class="alt" data-refuse>Usar código</button></div></div>` : refI.applied ? `<p class="center" style="margin:12px 0 0"><b>Código de amiga aplicado ✓</b></p>` : ''}</div>`;
+    ${refI.promo && (refI.promo_open || Object.keys(refI.promo_booked || {}).length) ? `<p class="center" style="margin:12px 0 0" role="status"><b>${esc(promoTxt())}</b></p>` : refI.can_apply ? `<div class="refuse"><p class="muted" style="margin:14px 0 6px">${promoS() ? 'Tens um código de amiga ou promocional?' : 'Tens o código de uma amiga?'}</p><div class="row2"><input id="refIn" maxlength="24" autocapitalize="characters" autocomplete="off" placeholder="Código"><button type="button" class="alt" data-refuse>Usar código</button></div></div>` : refI.applied ? `<p class="center" style="margin:12px 0 0"><b>Código de amiga aplicado ✓</b></p>` : ''}</div>`;
 }
 const pushBtn = () => '<button type="button" class="pk big" data-pushon>Ativar avisos</button>' + (pushErr ? `<p class="muted" style="margin:10px 0 0">Não deu. Fecha a app, abre-a outra vez e tenta de novo.</p><p class="muted" style="margin:4px 0 0;font-size:13px">Código do erro: ${esc(pushErr)}</p>` : '');
 const PUSHIOS = '<p class="muted" style="margin:0">No iPhone, primeiro instala a app: toca em Partilhar e depois em «Adicionar ao ecrã principal». Depois abre-a pelo ícone e ativa aqui.</p>';
@@ -724,9 +747,9 @@ function bind(who) {
     const msg = () => ref15() ? 'Marca as tuas unhas no KHRÔMA Nail & Beauty com o meu código ' + refI.code + ' 💅 ' + refLink(refI.code) : 'Marca no KHRÔMA Nail & Beauty com o meu código ' + refI.code + ' e ganhamos as duas +1 carimbo! ' + refLink(refI.code);
     if (rs) rs.onclick = async () => { try { if (navigator.share) { await navigator.share({ title: 'KHRÔMA Nail & Beauty', text: msg() }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } window.open('https://wa.me/?text=' + encodeURIComponent(msg()), '_blank', 'noopener'); };
     if (rc) rc.onclick = async () => { try { await navigator.clipboard.writeText(msg()); toast('Código copiado'); } catch (e) { toast(refI.code); } };
-    if (ru) ru.onclick = async () => { const v = ($('refIn').value || '').trim(); if (v.length < 4) return toast('Escreve o código da tua amiga'); ru.disabled = true;
-      const { error } = await db.rpc('apply_referral', { p_token: token, p_code: v }); if (error) { ru.disabled = false; return toast(errMsg(error)); }
-      toast('Código aplicado 🎉'); await loadRef(); render(); };
+    if (ru) ru.onclick = async () => { const v = ($('refIn').value || '').trim(); if (v.length < 4) return toast(promoS() ? 'Escreve o código' : 'Escreve o código da tua amiga'); ru.disabled = true;
+      const { data, error } = await db.rpc('apply_referral', { p_token: token, p_code: v }); if (error) { ru.disabled = false; return toast(errMsg(error)); }
+      await loadRef(); toast(data === 'promo' && refI ? promoTxt() : 'Código aplicado 🎉'); render(); };
     if (po) po.onclick = () => { po.disabled = true; po.textContent = 'A ativar…'; pushOn(); };
     if (pf) pf.onclick = () => { pf.disabled = true; pushOff(); }; }
   if ($('out')) $('out').onclick = () => { token = null; me = null; ideas = null; ui.idea = null; try { localStorage.removeItem(TK); localStorage.removeItem(TK + '-lang'); } catch (e) {} ui.mode = 'login'; ui.done = null; ui.move = null; go('inicio'); };
@@ -757,7 +780,7 @@ function bind(who) {
     ui.busy = false;
     if (error) { toast(errMsg(error)); render(); return; }
     token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
-    const rc = await regCode(code); await refresh(); toast(rc && rc !== 'ok' ? 'Cartão criado. ' + rc : 'Cartão criado! Bem-vinda, ' + nome(me ? me.first_name : '') + ' 💅');
+    const rc = await regCode(code); await refresh(); toast(rc === 'promo' && refI ? promoTxt() : rc && rc !== 'ok' && rc !== 'promo' ? 'Cartão criado. ' + rc : 'Cartão criado! Bem-vinda, ' + nome(me ? me.first_name : '') + ' 💅');
     go(ui.tab === 'marcar' ? 'inicio' : ui.tab);
   };
   if ($('loginF')) $('loginF').onsubmit = async e => {
@@ -773,15 +796,20 @@ function bind(who) {
     await refresh(); toast('Olá, ' + nome(me ? me.first_name : '') + '!');
     if (ui.tab === 'marcar') render(); else go(ui.tab);
   };
+  if ($('rC')) $('rC').oninput = () => { if (!me && ui.cur && $('rcTot')) { $('rcTot').innerHTML = totRows(ui.cur); ui.shown = deal(ui.cur).price; } };
   if ($('regF')) $('regF').onsubmit = async e => {
     e.preventDefault(); ui.busy = true; const b = $('regB'); b.disabled = true; b.textContent = 'A guardar…';
     const code = $('rC').value, { data, error } = await db.rpc('register_client', { p_first: $('rF').value, p_last: $('rL').value, p_phone: $('rP').value, p_email: $('rE').value });
     if (error) { ui.busy = false; toast(errMsg(error)); render(); return; }
     token = data; try { localStorage.setItem(TK, token); localStorage.setItem(TK + '-ja', '1'); } catch (e) {}
-    const rc = await regCode(code), r = await db.rpc('book', bookArgs());
+    const rc = await regCode(code), bad = rc && rc !== 'ok' && rc !== 'promo';
+    // o código não deu, ou este email já tinha cartão: se o preço já não é o mesmo, mostra o novo e pede para confirmar
+    let same = true; try { await loadMe(); same = await samePrice(); } catch (e) {}
+    if (!same) { ui.busy = false; render(); toast(bad ? rc : PRMUD); return; }
+    const r = await db.rpc('book', bookArgs());
     ui.busy = false;
     if (r.error) { toast('Cartão criado. ' + errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
-    await ideaAfter(r.data); setLast(); ui.start = null; await refresh(); finishDone(); if (rc && rc !== 'ok') toast(rc);
+    await ideaAfter(r.data); setLast(); ui.start = null; await refresh(); finishDone(); if (bad) toast(rc);
   };
 }
 
@@ -793,6 +821,7 @@ async function book() {
     if (r.error) { toast(errMsg(r.error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }
     setLast(); ui.last.moved = true; ui.move = null; ui.start = null; await refresh(); finishDone(); return;
   }
+  if (!(await samePrice())) { ui.busy = false; render(); return toast(PRMUD); }
   const { data: bid, error } = await db.rpc('book', bookArgs());
   ui.busy = false;
   if (error) { toast(errMsg(error)); ui.start = null; await refresh(); go('marcar', { step: 2 }); return; }

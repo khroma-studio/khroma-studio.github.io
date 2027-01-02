@@ -37,7 +37,7 @@ window.U = (() => {
   };
   // desconto da 6.ª visita, das definições (50 até correr supabase/sexta-visita-25.sql)
   const loyalPct = set => Number(set && set.loyal_pct) || 50;
-  const lessPct = (price, pct) => Math.round(Number(price) * (100 - pct)) / 100;
+  const lessPct = (price, pct) => Math.round(Math.round(Number(price) * 100) * (100 - pct) / 100) / 100; // em cêntimos certos, para dar sempre igual à base de dados
   const card = (studio, name, stamps, pct = 50) => {
     const next = stamps >= N - 1;
     return `<div class="lcard${next ? ' win' : ''}" aria-label="Cartão fidelidade: ${stamps} de ${N} visitas">
@@ -73,10 +73,16 @@ window.U = (() => {
     servicos_a_mais: 'Podes escolher até 4 serviços na mesma marcação.',
     foto_invalida: 'Essa foto não serve. Tenta outra.',
     ja_tratada: 'Esta marcação já foi tratada.',
-    codigo_invalido: 'Esse código não existe. Confirma com a tua amiga.',
+    codigo_invalido: 'Esse código não existe. Vê se está bem escrito.',
     ja_indicada: 'Já usaste o código de uma amiga.',
     ja_tem_visitas: 'O código de amiga só vale antes da primeira visita.',
     proprio_codigo: 'Esse é o teu próprio código. Dá-o a uma amiga.',
+    promo_ja_aplicada: 'Já tens este código. O desconto entra sozinho na tua primeira visita.',
+    promo_inativa: 'Esta promoção já terminou.',
+    promo_usada: 'Este código já foi usado com este telemóvel ou email. Só vale uma vez.',
+    promo_so_novas: 'Este código é só para a primeira visita, e tu já és cliente.',
+    promo_com_amiga: 'Já usaste o código de uma amiga. Não se junta com este.',
+    amiga_com_promo: 'Já tens o código da primeira visita. Não se junta com o de uma amiga.',
     sem_permissao: 'Sem permissão. Entra com o email do estúdio.'
   };
   const errMsg = e => { const m = (e && (e.message || e.details)) || ''; const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : 'Não foi possível ligar ao servidor. Tenta outra vez.'; };
